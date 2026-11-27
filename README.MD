@@ -8,6 +8,23 @@
 
 [技术说明文档](./TECHNICAL_DOC.MD)
 
+## 📌 本 Fork 修改說明
+
+本倉庫 Fork 自原專案 [HandsomeMJZ/R2-Cloud-Drive](https://github.com/HandsomeMJZ/R2-Cloud-Drive)（保留原作者署名與原有文件），**僅針對 [worker.js](./worker.js) 進行修補與多語系增強，無需修改既有 D1 資料表結構**：
+
+1. **修復一次上傳多個檔案時目錄只顯示單一檔案的問題**（[`a7018c6`](https://github.com/marker1111014/R2-Cloud-Drive/commit/a7018c6bd80afd24a96327c1b7a7f8f347ac4a80)）
+   - 前端將多檔批次上傳改為循序排隊處理，保留佇列狀態顯示。
+   - 後端為 D1 KV 加入條件寫入（`putIfAbsent` / `compareAndSwap`）與目錄索引更新重試機制，防止並發請求互相覆蓋目錄索引。
+2. **新增預設繁體中文（`zh-TW`）與繁／簡體中文即時切換**（[`228e1d7`](https://github.com/marker1111014/R2-Cloud-Drive/commit/228e1d7e6703f8eb1b06a6bbe5416e9ea58ebfc5)）
+   - 預設顯示繁體中文介面、台北時區日期格式與預設標題「R2 雲端硬碟」。
+   - 支援於頁面右上角「**繁 / 简**」按鈕、主介面「**介面設定**」選單或 `?lang=zh-TW` / `?lang=zh-CN` 即時切換，並持久化至 Cookie（`r2drive_lang`）、`localStorage` 與 D1 `ui_settings`（保留原有主題與自訂桌布）。
+   - 順帶修正分享紀錄清單在瀏覽器端缺少 `formatDate` 的問題。
+
+- **檢視改動差異**：[與原專案逐行對比（Compare）](https://github.com/marker1111014/R2-Cloud-Drive/compare/HandsomeMJZ:R2-Cloud-Drive:main...marker1111014:R2-Cloud-Drive:main) ｜ [完整 Commit 紀錄](https://github.com/marker1111014/R2-Cloud-Drive/commits/main)
+- **更新提醒說明**：程式內的版本更新檢查連結與頁尾來源仍指向原專案 `HandsomeMJZ/R2-Cloud-Drive`；若日後畫面提示有新版本，請留意直接套用原版會覆蓋本 Fork 的修復與繁中介面。
+
+---
+
 ![截图](https://cloud.mjz.qzz.io/api/download?path=shared%2F%E6%9C%8D%E5%8A%A1%E7%AB%AF.png)
 
 适用于桌面版的客户端[R2-Cloud-Driver-Client](https://github.com/HandsomeMJZ/R2-Cloud-Drive-Client):
