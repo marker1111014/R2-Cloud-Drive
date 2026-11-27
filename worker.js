@@ -99,12 +99,759 @@ function formatSize(bytes) {
   return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
 }
 
-function formatDate(date) {
+const DEFAULT_LANG = 'zh-TW';
+const LANG_COOKIE = 'r2drive_lang';
+
+function normalizeLang(lang = '') {
+  return String(lang || '').trim() === 'zh-CN' ? 'zh-CN' : 'zh-TW';
+}
+
+const I18N_MESSAGES = {
+  'zh-TW': {
+    'common.siteTitle': 'R2 雲端硬碟',
+    'common.langToggleBadge': '繁',
+    'common.langToggleTitle': '目前語言：繁體中文（點擊切換為简体中文）',
+    'common.footerDisclaimer': '使用者儲存之內容須符合當地法律法規，本程式不承擔法律責任。',
+    'common.mainAccount': '主控帳號',
+    'common.localBucket': '本機 R2 儲存桶',
+    'common.close': '關閉',
+    'common.cancel': '取消',
+    'common.save': '儲存',
+    'common.copy': '複製',
+    'common.edit': '編輯',
+    'common.delete': '刪除',
+    'common.refresh': '重新整理',
+    'common.unknownError': '未知錯誤',
+    'common.loading': '載入中...',
+    'common.folder': '資料夾',
+    'common.done': '完成',
+
+    'login.titleSuffix': '登入',
+    'login.subtitle': '安全存取您的雲端檔案',
+    'login.pwdLabel': '存取密碼',
+    'login.pwdPlaceholder': '請輸入密碼',
+    'login.submit': '登入',
+    'login.visitShared': '前往共享資料夾',
+    'login.invalidPwd': '密碼錯誤，請重試',
+
+    'shared.titleSuffix': '共享',
+    'shared.folder': '共享資料夾',
+    'shared.loginManage': '登入管理',
+    'shared.tipLabel': '提示',
+    'shared.notice': '此資料夾內容公開共享，僅支援下載檢視。如需管理檔案，請登入帳號。',
+    'shared.emptyTitle': '共享資料夾為空',
+    'shared.emptyDesc': '管理員尚未分享任何檔案到共享資料夾',
+
+    'share.titleSuffix': '分享',
+    'share.accessTitleSuffix': '分享驗證',
+    'share.fileTitleSuffix': '分享檔案',
+    'share.folderTitleSuffix': '分享目錄',
+    'share.notFoundTitle': '分享不存在',
+    'share.notFoundMsg': '這個分享連結不存在或已被刪除。',
+    'share.unavailableTitle': '分享不可用',
+    'share.accessLimitMsg': '這個分享連結的存取次數已用完。',
+    'share.expiredMsg': '這個分享連結已過期。',
+    'share.fileNotFoundTitle': '檔案不存在',
+    'share.fileNotFoundMsg': '分享的檔案已被移動或刪除。',
+    'share.protectedTitle': '受保護的分享',
+    'share.pwdLabel': '分享密碼',
+    'share.pwdPlaceholder': '請輸入分享密碼',
+    'share.unlockBtn': '開啟分享',
+    'share.unlockInvalid': '密碼錯誤或分享不可用',
+    'share.unlockFailed': '開啟失敗，請稍後重試',
+    'share.errNotFound': '分享不存在',
+    'share.errLimitReached': '分享存取次數已達上限',
+    'share.errExpired': '分享已過期',
+    'share.errPasswordIncorrect': '分享密碼錯誤',
+    'share.suffixInvalid': '分享後綴須為 1–64 位英文字母、數字、底線或短橫線，且以字母或數字開頭',
+    'share.suffixTaken': '分享後綴已被使用，請更換',
+    'share.fileBreadcrumb': '分享檔案',
+    'share.copyDirectLink': '複製下載直鏈',
+    'share.directLinkHint': '直鏈無須登入或密碼，分享過期、存取次數用完或取消分享後失效。',
+    'share.folderSidebar': '分享目錄',
+    'share.ruleLabel': '分享規則',
+    'share.dirEmptyTitle': '目錄為空',
+    'share.dirEmptyDesc': '這個分享目錄下暫無可存取檔案',
+    'share.expiresAt': '有效期限至 {date}',
+    'share.permanent': '永久有效',
+    'share.accessCountLimit': '已存取 {count} / {max} 次',
+    'share.accessCount': '已存取 {count} 次',
+    'share.modalManageTitle': '分享管理',
+    'share.modalSettingsTitle': '分享設定',
+    'share.targetLabel': '分享對象',
+    'share.allTargets': '全部檔案和目錄的分享',
+    'share.searchPlaceholder': '搜尋分享路徑或後綴',
+    'share.searchAria': '搜尋分享',
+    'share.suffixLabel': '分享連結後綴 /s/',
+    'share.suffixPlaceholder': '例如 my-file，留空自動產生',
+    'share.suffixHint': '1–64 位字母、數字、底線或短橫線，以字母或數字開頭，統一轉為小寫。修改後舊分享連結與直鏈將失效；重新產生連結會換成隨機後綴。',
+    'share.pwdPlaceholderDefault': '留空表示無需密碼',
+    'share.pwdHintCreate': '建立新分享時留空表示無需密碼',
+    'share.clearPwd': '移除目前密碼',
+    'share.daysLabel': '有效天數',
+    'share.daysHint': '0 或留空表示永久有效',
+    'share.maxAccessLabel': '存取次數',
+    'share.maxAccessHint': '0 或留空表示不限次數',
+    'share.createdHint': '分享連結已建立',
+    'share.loadingRecords': '正在載入分享紀錄...',
+    'share.newBtn': '新增分享',
+    'share.createBtn': '建立分享',
+    'share.saveChanges': '儲存修改',
+    'share.saving': '儲存中...',
+    'share.creating': '建立中...',
+    'share.invalidDays': '有效天數格式不正確',
+    'share.invalidMaxAccess': '存取次數格式不正確',
+    'share.updated': '分享設定已更新',
+    'share.createdAndCopied': '分享連結已建立並複製',
+    'share.updateFailed': '更新分享失敗：',
+    'share.createFailed': '建立分享失敗：',
+    'share.linkCopied': '分享連結已複製',
+    'share.directLinkCopied': '下載直鏈已複製',
+    'share.manualCopyDirectLink': '請手動複製下載直鏈',
+    'share.needPwd': '需要密碼',
+    'share.noPwd': '無需密碼',
+    'share.reasonExpired': '已過期',
+    'share.reasonLimit': '存取次數已用完',
+    'share.reasonNotFound': '分享不存在',
+    'share.inactivePrefix': ' · 已失效：',
+    'share.noRecords': '暫無分享紀錄',
+    'share.typeFolder': '目錄：',
+    'share.typeFile': '檔案：',
+    'share.refreshLink': '重新產生連結',
+    'share.cancelShare': '取消分享',
+    'share.loadRecordsFailed': '分享紀錄載入失敗',
+    'share.pwdKeepHint': '留空則保留原密碼',
+    'share.pwdNewPlaceholder': '輸入新密碼',
+    'share.pwdEditHint': '編輯分享時，密碼留空表示保持不變',
+    'share.backToAll': '返回全部分享',
+    'share.cancelled': '分享已取消',
+    'share.cancelFailed': '取消分享失敗：',
+    'share.refreshedAndCopied': '分享連結已重新產生並複製',
+    'share.refreshFailed': '重新產生連結失敗：',
+    'share.selectOneToShare': '請選擇一個檔案或目錄再分享',
+    'share.metaLimit': '存取 {count} / {max} 次',
+
+    'drive.darkMode': '夜間模式',
+    'drive.storageNodes': '儲存節點',
+    'drive.shareManager': '分享管理',
+    'drive.uiSettings': '介面設定',
+    'drive.logout': '登出',
+    'drive.myDrive': '我的雲端硬碟',
+    'drive.uploadFile': '上傳檔案',
+    'drive.quickAccess': '快速存取',
+    'drive.rootDir': '根目錄',
+    'drive.cleanupMenu': '清理空間',
+    'drive.viewStorageDetails': '檢視容量明細',
+    'drive.dirStats': '{files} 個檔案，{folders} 個資料夾',
+    'drive.calculating': '計算中...',
+    'drive.upload': '上傳',
+    'drive.newFolder': '新增資料夾',
+    'drive.gridView': '格狀檢視',
+    'drive.listView': '清單檢視',
+    'drive.selectAllToggle': '全選 / 取消全選',
+    'drive.selectAll': '全選',
+    'drive.unselected': '未選取',
+    'drive.copy': '複製',
+    'drive.cut': '剪下',
+    'drive.paste': '貼上',
+    'drive.preview': '預覽',
+    'drive.rename': '重新命名',
+    'drive.download': '下載',
+    'drive.delete': '刪除',
+    'drive.emptyTitle': '此資料夾為空',
+    'drive.emptyDesc': '點擊「上傳」按鈕開始上傳檔案，或建立新資料夾',
+    'drive.uploadNow': '立即上傳',
+    'drive.colName': '名稱',
+    'drive.colSize': '大小',
+    'drive.colDate': '修改時間',
+    'drive.colAction': '操作',
+    'drive.select': '選取',
+    'drive.more': '更多',
+    'drive.clearSelection': '取消選取',
+    'drive.selectedBarCount': '已選取 {n} 個',
+    'drive.actionSelectedCount': '已選 {n} 項',
+
+    'ctx.shareSettings': '分享設定',
+    'ctx.copyLink': '複製連結',
+
+    'preview.title': '預覽',
+    'preview.imgFailTitle': '圖片載入失敗',
+    'preview.imgFailDesc': '請嘗試下載檢視',
+    'preview.tooLarge': '檔案過大，無法線上預覽或編輯，請下載檢視。',
+    'preview.loadFail': '檔案載入失敗，請嘗試下載檢視。',
+    'preview.officeTitle': '暫不支援線上預覽',
+    'preview.officeDesc': 'Office / WPS 文件暫不支援線上預覽，請下載後使用本機軟體檢視。',
+    'preview.downloadFile': '下載檔案',
+    'preview.unsupportedTitle': '暫不支援預覽',
+    'preview.unsupportedDesc': '此檔案類型暫不支援線上預覽，請下載檢視。',
+    'preview.plainTextPrefix': '純文字 / ',
+    'preview.readOnlyHint': '分享預覽唯讀',
+    'preview.editableHint': '可編輯，Ctrl+S 儲存',
+    'preview.saving': '儲存中...',
+    'preview.saveFailed': '儲存失敗',
+    'preview.savedAt': '已儲存 {time}',
+    'preview.fileSaved': '檔案已儲存',
+    'preview.saveFailedPrefix': '儲存失敗：{msg}',
+
+    'clipboard.selectCopy': '請先選擇要複製的檔案或資料夾',
+    'clipboard.copied': '已複製 {n} 項，請進入目標資料夾後貼上',
+    'clipboard.clear': '清除',
+    'clipboard.selectCut': '請先選擇要剪下的檔案或資料夾',
+    'clipboard.cut': '已剪下 {n} 項，請進入目標資料夾後貼上',
+    'clipboard.empty': '剪貼簿為空，請先複製或剪下',
+    'clipboard.pasting': '正在貼上 {n} 項...',
+    'clipboard.pastePartial': '操作完成，失敗 {n} 項，正在重新整理...',
+    'clipboard.pasteDone': '操作完成，正在重新整理...',
+    'clipboard.pasteFailed': '貼上失敗',
+    'clipboard.selectOneRename': '請只選擇一個檔案重新命名',
+    'clipboard.renamePrompt': '重新命名為:',
+    'clipboard.renamed': '已重新命名',
+    'clipboard.renameFailed': '重新命名失敗',
+    'clipboard.selectDownload': '請先選擇要下載的檔案',
+    'clipboard.selectOnePreview': '請只選擇一個檔案進行預覽',
+    'clipboard.linkCopied': '連結已複製',
+    'clipboard.confirmDeleteOne': '確定刪除 "{name}"？',
+    'clipboard.deleted': '已刪除',
+    'clipboard.deleteFailed': '刪除失敗',
+    'clipboard.confirmDeleteBatch': '確定刪除選取的 {n} 個檔案？',
+    'clipboard.deletedBatch': '已刪除 {n} 個檔案',
+    'clipboard.downloadFailed': '下載失敗',
+
+    'storage.usedTotal': '已用 {used} / 共 {total}',
+    'storage.fetchFailed': '無法取得儲存資訊',
+    'storage.noNodeData': '暫無節點容量資訊',
+    'storage.offline': ' · 離線',
+    'storage.usageUnavailable': ' · 用量不可用',
+
+    'orphan.title': '清理孤兒檔案',
+    'orphan.desc': '掃描 R2 儲存桶中未被任何檔案對應參照的「孤兒」物件。這些物件通常由刪除操作異常中斷產生，佔用儲存空間但無法存取。',
+    'orphan.prompt': '點擊「開始掃描」按鈕尋找未被引用的 R2 物件',
+    'orphan.startScan': '開始掃描',
+    'orphan.deleteSelected': '刪除選取',
+    'orphan.scanning': '正在掃描 R2 物件...',
+    'orphan.scanningBtn': '掃描中...',
+    'orphan.scanSummary': '共掃描 {total} 個物件，發現 {count} 個孤兒檔案 ({size})',
+    'orphan.noneFound': '未發現孤兒檔案，所有 R2 物件均被引用',
+    'orphan.scanFailed': '掃描失敗：{msg}',
+    'orphan.rescan': '重新掃描',
+    'orphan.confirmDelete': '確定刪除選取的 {n} 個孤兒檔案？此操作無法復原。',
+    'orphan.deleting': '刪除中...',
+    'orphan.deletedSummary': '已刪除 {deleted} 個孤兒檔案，釋放 {size}',
+    'orphan.deletedFailedPart': '，失敗 {n} 個',
+    'orphan.allCleared': '所有孤兒檔案已清除',
+    'orphan.remainingSummary': '剩餘 {count} 個孤兒檔案 ({size})',
+    'orphan.deleteFailedPrefix': '刪除失敗：{msg}',
+
+    'upload.modalTitle': '上傳檔案',
+    'upload.dropTitle': '拖放檔案到此處',
+    'upload.dropDesc': '或點擊選擇檔案，支援多檔案同時上傳',
+    'upload.chooseFiles': '選擇檔案',
+    'upload.queued': '排隊中',
+    'upload.batchFailed': '{n} 個檔案上傳失敗：{msg}',
+    'upload.failed': '上傳失敗',
+    'upload.completed': '上傳完成',
+    'upload.distributedFallback': '分散式儲存不可用，改用主 R2 上傳',
+    'upload.fileTooLarge': '檔案過大',
+    'upload.distributedUnavailable': '分散式儲存不可用',
+    'upload.fileTooSmallSuffix': '（檔案過小）',
+    'upload.partFailed': '分片 {n} 上傳失敗 (HTTP {status})：{detail}',
+    'upload.partNetworkError': '分片 {n} 網路錯誤：{url}',
+    'upload.partsLog': ' 個分片',
+
+    'nodes.modalTitle': '儲存節點',
+    'nodes.backToList': '返回節點清單',
+    'nodes.r2FilesTitle': 'R2 檔案',
+    'nodes.loadMore': '載入更多...',
+    'nodes.nameLabel': '節點名稱',
+    'nodes.namePlaceholder': '帳號 A',
+    'nodes.urlLabel': '節點 Worker 位址',
+    'nodes.tokenLabel': '節點金鑰',
+    'nodes.addNodeBtn': '新增節點',
+    'nodes.invalidResponse': '伺服器回應異常，請重新整理頁面重試',
+    'nodes.loadFailedPrefix': '載入失敗：{msg}',
+    'nodes.networkError': '網路錯誤',
+    'nodes.emptyNodes': '暫無儲存節點，大於 512KB 的檔案將分配到外部節點',
+    'nodes.enabled': '啟用',
+    'nodes.disabled': '停用',
+    'nodes.viewR2Files': '檢視 R2 檔案',
+    'nodes.test': '測試',
+    'nodes.missingFields': '請填寫節點名稱、位址與金鑰',
+    'nodes.saveFailed': '儲存節點失敗',
+    'nodes.saved': '節點已儲存',
+    'nodes.confirmDelete': '確定刪除這個儲存節點？',
+    'nodes.deleted': '節點已刪除',
+    'nodes.deleteFailed': '刪除節點失敗',
+    'nodes.testOk': '節點正常，容量 {used} / {total}',
+    'nodes.testNoStorage': '節點可連線，但容量介面不可用，請更新節點 Worker',
+    'nodes.testFail': '節點連線失敗',
+    'nodes.r2TitlePrefix': 'R2 檔案 — ',
+    'nodes.r2Stats': '共 {count} 個物件，總大小 {size}',
+    'nodes.r2More': '（還有更多...）',
+    'nodes.r2Empty': '此節點暫無 R2 物件',
+
+    'folderModal.title': '新增資料夾',
+    'folderModal.nameLabel': '資料夾名稱',
+    'folderModal.namePlaceholder': '請輸入資料夾名稱',
+    'folderModal.createBtn': '建立',
+    'folderModal.created': '資料夾已建立',
+    'folderModal.createFailed': '建立失敗',
+
+    'settings.title': '介面設定',
+    'settings.langLabel': '介面語言',
+    'settings.langZhTW': '繁體中文（預設）',
+    'settings.langZhCN': '简体中文',
+    'settings.langHint': '切換後會儲存設定並重新整理頁面，立即套用到所有介面與提示訊息。',
+    'settings.themeLabel': '介面風格',
+    'settings.themeDefault': '預設',
+    'settings.themeHint': '預設保持原本 Material 風格；By Hollow_Lie 啟用 pull.js 的毛玻璃卡片、圓形選取器與懸浮操作島。',
+    'settings.bgLabel': '自訂桌布',
+    'settings.noBg': '尚未設定自訂桌布',
+    'settings.chooseImg': '選擇圖片',
+    'settings.clearBg': '清除桌布',
+    'settings.bgHint': '圖片會儲存到目前 R2 桶，最大 8MB。建議使用 16:9 橫圖。',
+    'settings.themeChanged': '介面風格已切換',
+    'settings.themeSavedLocalOnly': '介面風格已於本機切換，伺服器儲存失敗',
+    'settings.chooseImgFile': '請選擇圖片檔案',
+    'settings.imgTooLarge': '圖片不能超過 8MB',
+    'settings.uploadingBg': '正在上傳桌布...',
+    'settings.bgUploadFailed': '上傳失敗',
+    'settings.bgUpdated': '桌布已更新',
+    'settings.setBgFailed': '設定桌布失敗：{msg}',
+    'settings.confirmClearBg': '確定清除自訂桌布？',
+    'settings.clearBgFailed': '清除失敗',
+    'settings.restoredDefaultBg': '已恢復預設桌布',
+    'settings.clearBgFailedPrefix': '清除桌布失敗：{msg}',
+
+    'version.checkUpdate': '檢查更新',
+    'version.newBadge': '有新版本',
+    'version.tooltipTitle': '版本更新檢查',
+    'version.checking': '正在檢查...',
+    'version.checkingFull': '正在檢查更新...',
+    'version.viewGithub': '前往 GitHub 檢視 →',
+    'version.fetchFailed': '無法取得最新版本資訊，請檢查網路連線。點擊此處重試。',
+    'version.noReleaseNotes': '暫無更新說明',
+    'version.justNow': '剛剛',
+    'version.minutesAgo': '{n} 分鐘前',
+    'version.foundNew': '發現新版本 v{version}',
+    'version.currentVersion': '目前版本：v{version}',
+    'version.releaseDate': '發佈日期：{date}',
+    'version.unknown': '未知',
+    'version.lastCheck': '上次檢查：{ago} · 點擊版本號重新檢查',
+    'version.goDownload': '前往下載最新版本 →',
+    'version.upToDate': '已是最新版本',
+    'version.remoteVersion': '遠端版本：v{version}',
+
+    'backend.missingR2': '未設定 R2 儲存桶。請在 wrangler.toml 中綁定 R2_BUCKET。',
+    'backend.missingDb': '未設定 D1 資料庫。檔案路徑對應需要綁定 DB。',
+    'backend.textConflict': '檔案已被其他操作修改，請重新整理後再儲存'
+  },
+  'zh-CN': {
+    'common.siteTitle': 'R2 云盘',
+    'common.langToggleBadge': '简',
+    'common.langToggleTitle': '当前语言：简体中文（点击切换为繁體中文）',
+    'common.footerDisclaimer': '用户存储之内容需符合当地法律法规，本程序不承担法律责任。',
+    'common.mainAccount': '主控账号',
+    'common.localBucket': '本地 R2 存储桶',
+    'common.close': '关闭',
+    'common.cancel': '取消',
+    'common.save': '保存',
+    'common.copy': '复制',
+    'common.edit': '编辑',
+    'common.delete': '删除',
+    'common.refresh': '刷新',
+    'common.unknownError': '未知错误',
+    'common.loading': '加载中...',
+    'common.folder': '文件夹',
+    'common.done': '完成',
+
+    'login.titleSuffix': '登录',
+    'login.subtitle': '安全访问您的云端文件',
+    'login.pwdLabel': '访问密码',
+    'login.pwdPlaceholder': '请输入密码',
+    'login.submit': '登录',
+    'login.visitShared': '访问共享文件夹',
+    'login.invalidPwd': '密码错误，请重试',
+
+    'shared.titleSuffix': '共享',
+    'shared.folder': '共享文件夹',
+    'shared.loginManage': '登录管理',
+    'shared.tipLabel': '提示',
+    'shared.notice': '此文件夹内容公开共享，仅支持下载查看。如需管理文件，请登录账号。',
+    'shared.emptyTitle': '共享文件夹为空',
+    'shared.emptyDesc': '管理员尚未分享任何文件到共享文件夹',
+
+    'share.titleSuffix': '分享',
+    'share.accessTitleSuffix': '分享访问',
+    'share.fileTitleSuffix': '分享文件',
+    'share.folderTitleSuffix': '分享目录',
+    'share.notFoundTitle': '分享不存在',
+    'share.notFoundMsg': '这个分享链接不存在或已被删除。',
+    'share.unavailableTitle': '分享不可用',
+    'share.accessLimitMsg': '这个分享链接的访问次数已用完。',
+    'share.expiredMsg': '这个分享链接已过期。',
+    'share.fileNotFoundTitle': '文件不存在',
+    'share.fileNotFoundMsg': '分享的文件已被移动或删除。',
+    'share.protectedTitle': '受保护的分享',
+    'share.pwdLabel': '分享密码',
+    'share.pwdPlaceholder': '请输入分享密码',
+    'share.unlockBtn': '访问分享',
+    'share.unlockInvalid': '密码错误或分享不可用',
+    'share.unlockFailed': '访问失败，请稍后重试',
+    'share.errNotFound': '分享不存在',
+    'share.errLimitReached': '分享访问次数已用完',
+    'share.errExpired': '分享已过期',
+    'share.errPasswordIncorrect': '分享密码错误',
+    'share.suffixInvalid': '分享后缀须为 1–64 位英文字母、数字、下划线或短横线，且以字母或数字开头',
+    'share.suffixTaken': '分享后缀已被使用，请更换',
+    'share.fileBreadcrumb': '分享文件',
+    'share.copyDirectLink': '复制下载直链',
+    'share.directLinkHint': '直链无需登录或密码，分享过期、访问次数用完或取消分享后失效。',
+    'share.folderSidebar': '分享目录',
+    'share.ruleLabel': '分享规则',
+    'share.dirEmptyTitle': '目录为空',
+    'share.dirEmptyDesc': '这个分享目录下暂无可访问文件',
+    'share.expiresAt': '有效期至 {date}',
+    'share.permanent': '长期有效',
+    'share.accessCountLimit': '已访问 {count} / {max} 次',
+    'share.accessCount': '已访问 {count} 次',
+    'share.modalManageTitle': '分享管理',
+    'share.modalSettingsTitle': '分享设置',
+    'share.targetLabel': '分享对象',
+    'share.allTargets': '全部文件和目录的分享',
+    'share.searchPlaceholder': '搜索分享路径或后缀',
+    'share.searchAria': '搜索分享',
+    'share.suffixLabel': '分享链接后缀 /s/',
+    'share.suffixPlaceholder': '例如 my-file，留空自动生成',
+    'share.suffixHint': '1–64 位字母、数字、下划线或短横线，以字母或数字开头，统一转为小写。修改后旧分享链接和直链失效；刷新链接会生成随机后缀。',
+    'share.pwdPlaceholderDefault': '留空表示无需密码',
+    'share.pwdHintCreate': '创建新分享时留空表示无需密码',
+    'share.clearPwd': '移除当前密码',
+    'share.daysLabel': '有效天数',
+    'share.daysHint': '0 或留空表示长期有效',
+    'share.maxAccessLabel': '访问次数',
+    'share.maxAccessHint': '0 或留空表示不限次数',
+    'share.createdHint': '分享链接已创建',
+    'share.loadingRecords': '正在加载分享记录...',
+    'share.newBtn': '新建分享',
+    'share.createBtn': '创建分享',
+    'share.saveChanges': '保存修改',
+    'share.saving': '保存中...',
+    'share.creating': '创建中...',
+    'share.invalidDays': '有效天数格式不正确',
+    'share.invalidMaxAccess': '访问次数格式不正确',
+    'share.updated': '分享设置已更新',
+    'share.createdAndCopied': '分享链接已创建并复制',
+    'share.updateFailed': '更新分享失败：',
+    'share.createFailed': '创建分享失败：',
+    'share.linkCopied': '分享链接已复制',
+    'share.directLinkCopied': '下载直链已复制',
+    'share.manualCopyDirectLink': '请手动复制下载直链',
+    'share.needPwd': '需要密码',
+    'share.noPwd': '无需密码',
+    'share.reasonExpired': '已过期',
+    'share.reasonLimit': '访问次数已用完',
+    'share.reasonNotFound': '分享不存在',
+    'share.inactivePrefix': ' · 已失效：',
+    'share.noRecords': '暂无分享记录',
+    'share.typeFolder': '目录：',
+    'share.typeFile': '文件：',
+    'share.refreshLink': '刷新链接',
+    'share.cancelShare': '取消分享',
+    'share.loadRecordsFailed': '分享记录加载失败',
+    'share.pwdKeepHint': '留空则保留原密码',
+    'share.pwdNewPlaceholder': '输入新密码',
+    'share.pwdEditHint': '编辑分享时，密码留空表示保持不变',
+    'share.backToAll': '返回全部分享',
+    'share.cancelled': '分享已取消',
+    'share.cancelFailed': '取消分享失败：',
+    'share.refreshedAndCopied': '分享链接已刷新并复制',
+    'share.refreshFailed': '刷新链接失败：',
+    'share.selectOneToShare': '请选择一个文件或目录再分享',
+    'share.metaLimit': '访问 {count} / {max} 次',
+
+    'drive.darkMode': '夜间模式',
+    'drive.storageNodes': '存储节点',
+    'drive.shareManager': '分享管理',
+    'drive.uiSettings': '界面设置',
+    'drive.logout': '退出登录',
+    'drive.myDrive': '我的云盘',
+    'drive.uploadFile': '上传文件',
+    'drive.quickAccess': '快速访问',
+    'drive.rootDir': '根目录',
+    'drive.cleanupMenu': '清理空间',
+    'drive.viewStorageDetails': '查看容量明细',
+    'drive.dirStats': '{files} 个文件，{folders} 个文件夹',
+    'drive.calculating': '计算中...',
+    'drive.upload': '上传',
+    'drive.newFolder': '新建文件夹',
+    'drive.gridView': '网格视图',
+    'drive.listView': '列表视图',
+    'drive.selectAllToggle': '全选 / 取消全选',
+    'drive.selectAll': '全选',
+    'drive.unselected': '未选中',
+    'drive.copy': '复制',
+    'drive.cut': '剪切',
+    'drive.paste': '粘贴',
+    'drive.preview': '预览',
+    'drive.rename': '重命名',
+    'drive.download': '下载',
+    'drive.delete': '删除',
+    'drive.emptyTitle': '此文件夹为空',
+    'drive.emptyDesc': '点击"上传"按钮开始上传文件，或创建新文件夹',
+    'drive.uploadNow': '立即上传',
+    'drive.colName': '名称',
+    'drive.colSize': '大小',
+    'drive.colDate': '修改时间',
+    'drive.colAction': '操作',
+    'drive.select': '选择',
+    'drive.more': '更多',
+    'drive.clearSelection': '取消选择',
+    'drive.selectedBarCount': '{n} 个已选中',
+    'drive.actionSelectedCount': '已选 {n} 项',
+
+    'ctx.shareSettings': '分享设置',
+    'ctx.copyLink': '复制链接',
+
+    'preview.title': '预览',
+    'preview.imgFailTitle': '图片加载失败',
+    'preview.imgFailDesc': '请尝试下载查看',
+    'preview.tooLarge': '文件过大，无法在线预览或编辑，请下载查看。',
+    'preview.loadFail': '文件加载失败，请尝试下载查看。',
+    'preview.officeTitle': '暂不支持在线预览',
+    'preview.officeDesc': 'Office / WPS 文档暂不支持在线预览，请下载后使用本地软件查看。',
+    'preview.downloadFile': '下载文件',
+    'preview.unsupportedTitle': '暂不支持预览',
+    'preview.unsupportedDesc': '此文件类型暂不支持在线预览，请下载查看。',
+    'preview.plainTextPrefix': '纯文本 / ',
+    'preview.readOnlyHint': '分享预览只读',
+    'preview.editableHint': '可编辑，Ctrl+S 保存',
+    'preview.saving': '保存中...',
+    'preview.saveFailed': '保存失败',
+    'preview.savedAt': '已保存 {time}',
+    'preview.fileSaved': '文件已保存',
+    'preview.saveFailedPrefix': '保存失败：{msg}',
+
+    'clipboard.selectCopy': '请先选择要复制的文件或文件夹',
+    'clipboard.copied': '已复制 {n} 项，请进入目标文件夹后粘贴',
+    'clipboard.clear': '清除',
+    'clipboard.selectCut': '请先选择要剪切的文件或文件夹',
+    'clipboard.cut': '已剪切 {n} 项，请进入目标文件夹后粘贴',
+    'clipboard.empty': '剪贴板为空，请先复制或剪切',
+    'clipboard.pasting': '正在粘贴 {n} 项...',
+    'clipboard.pastePartial': '操作完成，失败 {n} 项，正在刷新...',
+    'clipboard.pasteDone': '操作完成，正在刷新...',
+    'clipboard.pasteFailed': '粘贴失败',
+    'clipboard.selectOneRename': '请只选择一个文件进行重命名',
+    'clipboard.renamePrompt': '重命名为:',
+    'clipboard.renamed': '已重命名',
+    'clipboard.renameFailed': '重命名失败',
+    'clipboard.selectDownload': '请先选择要下载的文件',
+    'clipboard.selectOnePreview': '请只选择一个文件进行预览',
+    'clipboard.linkCopied': '链接已复制',
+    'clipboard.confirmDeleteOne': '确定删除 "{name}"？',
+    'clipboard.deleted': '已删除',
+    'clipboard.deleteFailed': '删除失败',
+    'clipboard.confirmDeleteBatch': '确定删除选中的 {n} 个文件？',
+    'clipboard.deletedBatch': '已删除 {n} 个文件',
+    'clipboard.downloadFailed': '下载失败',
+
+    'storage.usedTotal': '已用 {used} / 共 {total}',
+    'storage.fetchFailed': '无法获取存储信息',
+    'storage.noNodeData': '暂无节点容量信息',
+    'storage.offline': ' · 离线',
+    'storage.usageUnavailable': ' · 用量不可用',
+
+    'orphan.title': '清扫孤儿文件',
+    'orphan.desc': '扫描 R2 存储桶中未被任何文件映射引用的"孤儿"对象。这些对象通常由删除操作异常中断产生，占用存储空间但不可访问。',
+    'orphan.prompt': '点击"扫描"按钮查找未被引用的 R2 对象',
+    'orphan.startScan': '开始扫描',
+    'orphan.deleteSelected': '删除选中',
+    'orphan.scanning': '正在扫描 R2 对象...',
+    'orphan.scanningBtn': '扫描中...',
+    'orphan.scanSummary': '共扫描 {total} 个对象，发现 {count} 个孤儿文件 ({size})',
+    'orphan.noneFound': '未发现孤儿文件，所有 R2 对象均被引用',
+    'orphan.scanFailed': '扫描失败：{msg}',
+    'orphan.rescan': '重新扫描',
+    'orphan.confirmDelete': '确定删除选中的 {n} 个孤儿文件？此操作不可撤销。',
+    'orphan.deleting': '删除中...',
+    'orphan.deletedSummary': '已删除 {deleted} 个孤儿文件，释放 {size}',
+    'orphan.deletedFailedPart': '，失败 {n} 个',
+    'orphan.allCleared': '所有孤儿文件已清除',
+    'orphan.remainingSummary': '剩余 {count} 个孤儿文件 ({size})',
+    'orphan.deleteFailedPrefix': '删除失败：{msg}',
+
+    'upload.modalTitle': '上传文件',
+    'upload.dropTitle': '拖放文件到此处',
+    'upload.dropDesc': '或点击选择文件，支持多文件同时上传',
+    'upload.chooseFiles': '选择文件',
+    'upload.queued': '排队中',
+    'upload.batchFailed': '{n} 个文件上传失败：{msg}',
+    'upload.failed': '上传失败',
+    'upload.completed': '上传完成',
+    'upload.distributedFallback': '分布式存储不可用，使用主 R2 上传',
+    'upload.fileTooLarge': '文件过大',
+    'upload.distributedUnavailable': '分布式存储不可用',
+    'upload.fileTooSmallSuffix': '（文件过小）',
+    'upload.partFailed': '分片 {n} 上传失败 (HTTP {status})：{detail}',
+    'upload.partNetworkError': '分片 {n} 网络错误：{url}',
+    'upload.partsLog': ' 个分片',
+
+    'nodes.modalTitle': '存储节点',
+    'nodes.backToList': '返回节点列表',
+    'nodes.r2FilesTitle': 'R2 文件',
+    'nodes.loadMore': '加载更多...',
+    'nodes.nameLabel': '节点名称',
+    'nodes.namePlaceholder': '账号 A',
+    'nodes.urlLabel': '节点 Worker 地址',
+    'nodes.tokenLabel': '节点密钥',
+    'nodes.addNodeBtn': '添加节点',
+    'nodes.invalidResponse': '服务器响应异常，请刷新页面重试',
+    'nodes.loadFailedPrefix': '加载失败：{msg}',
+    'nodes.networkError': '网络错误',
+    'nodes.emptyNodes': '暂无存储节点，大于 512KB 的文件将分布到外部节点',
+    'nodes.enabled': '启用',
+    'nodes.disabled': '停用',
+    'nodes.viewR2Files': '查看R2文件',
+    'nodes.test': '测试',
+    'nodes.missingFields': '请填写节点名称、地址和密钥',
+    'nodes.saveFailed': '保存节点失败',
+    'nodes.saved': '节点已保存',
+    'nodes.confirmDelete': '确定删除这个存储节点？',
+    'nodes.deleted': '节点已删除',
+    'nodes.deleteFailed': '删除节点失败',
+    'nodes.testOk': '节点正常，容量 {used} / {total}',
+    'nodes.testNoStorage': '节点可连接，但容量接口不可用，请更新节点 Worker',
+    'nodes.testFail': '节点连接失败',
+    'nodes.r2TitlePrefix': 'R2 文件 — ',
+    'nodes.r2Stats': '共 {count} 个对象，总大小 {size}',
+    'nodes.r2More': '（还有更多...）',
+    'nodes.r2Empty': '此节点暂无 R2 对象',
+
+    'folderModal.title': '新建文件夹',
+    'folderModal.nameLabel': '文件夹名称',
+    'folderModal.namePlaceholder': '请输入文件夹名称',
+    'folderModal.createBtn': '创建',
+    'folderModal.created': '文件夹已创建',
+    'folderModal.createFailed': '创建失败',
+
+    'settings.title': '界面设置',
+    'settings.langLabel': '界面语言',
+    'settings.langZhTW': '繁體中文（默认）',
+    'settings.langZhCN': '简体中文',
+    'settings.langHint': '切换后会保存偏好并刷新页面，立即应用到所有界面与提示信息。',
+    'settings.themeLabel': '界面风格',
+    'settings.themeDefault': '默认',
+    'settings.themeHint': '默认保持原本 Material 风格；By Hollow_Lie 启用 pull.js 的毛玻璃卡片、圆形选择器和悬浮操作岛。',
+    'settings.bgLabel': '自定义壁纸',
+    'settings.noBg': '尚未设置自定义壁纸',
+    'settings.chooseImg': '选择图片',
+    'settings.clearBg': '清除壁纸',
+    'settings.bgHint': '图片会保存到当前 R2 桶，最大 8MB。建议使用 16:9 横图。',
+    'settings.themeChanged': '界面风格已切换',
+    'settings.themeSavedLocalOnly': '界面风格已本地切换，服务器保存失败',
+    'settings.chooseImgFile': '请选择图片文件',
+    'settings.imgTooLarge': '图片不能超过 8MB',
+    'settings.uploadingBg': '正在上传壁纸...',
+    'settings.bgUploadFailed': '上传失败',
+    'settings.bgUpdated': '壁纸已更新',
+    'settings.setBgFailed': '设置壁纸失败：{msg}',
+    'settings.confirmClearBg': '确定清除自定义壁纸？',
+    'settings.clearBgFailed': '清除失败',
+    'settings.restoredDefaultBg': '已恢复默认壁纸',
+    'settings.clearBgFailedPrefix': '清除壁纸失败：{msg}',
+
+    'version.checkUpdate': '检查更新',
+    'version.newBadge': '有新版本',
+    'version.tooltipTitle': '版本更新检查',
+    'version.checking': '正在检查...',
+    'version.checkingFull': '正在检查更新...',
+    'version.viewGithub': '前往 GitHub 查看 →',
+    'version.fetchFailed': '无法获取最新版本信息，请检查网络连接。点击此处重试。',
+    'version.noReleaseNotes': '暂无更新说明',
+    'version.justNow': '刚刚',
+    'version.minutesAgo': '{n} 分钟前',
+    'version.foundNew': '发现新版本 v{version}',
+    'version.currentVersion': '当前版本：v{version}',
+    'version.releaseDate': '发布日期：{date}',
+    'version.unknown': '未知',
+    'version.lastCheck': '上次检查：{ago} · 点击版本号重新检查',
+    'version.goDownload': '前往下载最新版本 →',
+    'version.upToDate': '已是最新版本',
+    'version.remoteVersion': '远程版本：v{version}',
+
+    'backend.missingR2': '未配置 R2 存储桶。请在 wrangler.toml 中绑定 R2_BUCKET。',
+    'backend.missingDb': '未配置 D1 数据库。文件路径映射需要绑定 DB。',
+    'backend.textConflict': '文件已被其他操作修改，请刷新后再保存'
+  }
+};
+
+function t(lang, key, vars = null) {
+  const code = normalizeLang(lang);
+  const dict = I18N_MESSAGES[code] || I18N_MESSAGES[DEFAULT_LANG];
+  let text = Object.prototype.hasOwnProperty.call(dict, key)
+    ? dict[key]
+    : (I18N_MESSAGES[DEFAULT_LANG][key] || key);
+  if (vars) {
+    for (const k of Object.keys(vars)) {
+      text = text.split('{' + k + '}').join(String(vars[k]));
+    }
+  }
+  return text;
+}
+
+function getClientI18n(lang) {
+  const code = normalizeLang(lang);
+  return I18N_MESSAGES[code] || I18N_MESSAGES[DEFAULT_LANG];
+}
+
+function safeScriptJson(value) {
+  return JSON.stringify(value)
+    .replace(/</g, '\\u003c')
+    .replace(/>/g, '\\u003e')
+    .replace(/&/g, '\\u0026')
+    .replace(/\u2028/g, '\\u2028')
+    .replace(/\u2029/g, '\\u2029');
+}
+
+function renderLangToggleButton(lang, extraClass = '') {
+  const current = normalizeLang(lang);
+  const next = current === 'zh-CN' ? 'zh-TW' : 'zh-CN';
+  const label = t(current, 'common.langToggleBadge');
+  const title = t(current, 'common.langToggleTitle');
+  const cls = ['icon-btn', 'lang-btn', extraClass].filter(Boolean).join(' ');
+  return `<button type="button" class="${cls}" id="langToggle" title="${escapeAttr(title)}" aria-label="${escapeAttr(title)}" onclick="${jsAttr(`setAppLanguage(${jsString(next)})`)}"><span class="material-icons-round">translate</span><span class="lang-btn-badge">${escapeHtml(label)}</span></button>`;
+}
+
+function getRequestCookieLang(request) {
+  try {
+    const url = new URL(request.url);
+    const queryLang = url.searchParams.get('lang');
+    if (queryLang === 'zh-TW' || queryLang === 'zh-CN') return queryLang;
+  } catch {}
+  const cookieLang = getCookie(request, LANG_COOKIE);
+  if (cookieLang === 'zh-TW' || cookieLang === 'zh-CN') return cookieLang;
+  return '';
+}
+
+async function resolveRequestLang(request, env) {
+  const direct = getRequestCookieLang(request);
+  if (direct) return direct;
+  if (hasMetadataStore(env)) {
+    try {
+      const settings = await kvGetJson(env, UI_SETTINGS_KV_KEY);
+      if (settings?.lang === 'zh-TW' || settings?.lang === 'zh-CN') return settings.lang;
+    } catch {}
+  }
+  return DEFAULT_LANG;
+}
+
+function formatDate(date, lang = DEFAULT_LANG) {
   if (!date) return '-';
-  return new Date(date).toLocaleString('zh-CN', {
+  const isCn = normalizeLang(lang) === 'zh-CN';
+  return new Date(date).toLocaleString(isCn ? 'zh-CN' : 'zh-TW', {
     year: 'numeric', month: '2-digit', day: '2-digit',
     hour: '2-digit', minute: '2-digit',
-    timeZone: 'Asia/Shanghai'
+    timeZone: isCn ? 'Asia/Shanghai' : 'Asia/Taipei'
   });
 }
 
@@ -137,13 +884,16 @@ function renderLogoIcon(iconUrl = '', fallbackIcon = 'cloud') {
   return `<div class="logo-icon"><span class="material-icons-round">${fallbackIcon}</span></div>`;
 }
 
-function renderHTML(content, title = 'R2 云盘') {
+function renderHTML(content, title = '', lang = DEFAULT_LANG) {
+  const activeLang = normalizeLang(lang);
+  const pageTitle = title || t(activeLang, 'common.siteTitle');
+  const htmlLang = activeLang === 'zh-CN' ? 'zh-CN' : 'zh-Hant';
   return `<!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="${htmlLang}">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>${title}</title>
+<title>${escapeHtml(pageTitle)}</title>
 <link href="https://cdn.jsdelivr.net/npm/material-icons@1.13.12/iconfont/round.css" rel="stylesheet">
 <style>
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -167,8 +917,8 @@ function renderHTML(content, title = 'R2 云盘') {
     --radius-m: 8px;
     --radius-l: 16px;
     --radius-xl: 28px;
-    --font-display: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
-    --font-body: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+    --font-display: -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+    --font-body: -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", "PingFang SC", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
   }
 
   /* ── Dark Mode ── */
@@ -702,9 +1452,20 @@ function renderHTML(content, title = 'R2 云盘') {
     position: absolute; inset: 0; z-index: 0;
     width: 100%; height: 100%; object-fit: cover;
   }
-  .login-theme-toggle {
+  .login-top-actions {
     position: fixed; top: 24px; right: 24px; z-index: 2;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .login-top-actions .icon-btn,
+  .login-theme-toggle {
     background: var(--surface); box-shadow: var(--shadow-1);
+  }
+  .lang-btn {
+    width: auto; min-width: 40px; padding: 0 10px; gap: 4px;
+    border-radius: 20px; font-family: var(--font-body);
+  }
+  .lang-btn-badge {
+    font-size: 12px; font-weight: 600; line-height: 1;
   }
   .login-card {
     background: var(--surface); border-radius: var(--radius-l);
@@ -742,7 +1503,7 @@ function renderHTML(content, title = 'R2 云盘') {
     .main { padding: 16px; }
     .file-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
     .app-bar-title { font-size: 18px; }
-    .login-theme-toggle { top: 16px; right: 16px; }
+    .login-top-actions { top: 16px; right: 16px; }
   }
 
   /* ── Context Menu ── */
@@ -987,7 +1748,7 @@ function renderHTML(content, title = 'R2 云盘') {
     --glass-bg-strong: rgba(255,255,255,.86);
     --glass-border: rgba(255,255,255,.70);
     --glass-shadow: 0 8px 32px rgba(31,38,135,.16), inset 0 1px 0 rgba(255,255,255,.65);
-    --font-body: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+    --font-body: -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
     --font-display: var(--font-body);
   }
   [data-theme="dark"] {
@@ -1004,6 +1765,7 @@ function renderHTML(content, title = 'R2 云盘') {
   body:not(.theme-hollow) .foot-bar { background:var(--surface); backdrop-filter:none; -webkit-backdrop-filter:none; }
   body.theme-hollow .app-bar, body.theme-hollow .sidebar, body.theme-hollow .foot-bar, body.theme-hollow .action-bar, body.theme-hollow .file-list { background:var(--glass-bg); backdrop-filter:var(--glass-blur); -webkit-backdrop-filter:var(--glass-blur); border-color:var(--glass-border); }
   body.theme-hollow .modal, body.theme-hollow .preview-modal, body.theme-hollow .context-menu, body.theme-hollow .login-card { background:var(--glass-bg-strong); backdrop-filter:var(--glass-blur); -webkit-backdrop-filter:var(--glass-blur); border:1px solid var(--glass-border); box-shadow:var(--glass-shadow); border-radius:24px; }
+  body.theme-hollow .login-top-actions .icon-btn { background:var(--glass-bg-strong); backdrop-filter:var(--glass-blur); -webkit-backdrop-filter:var(--glass-blur); border:1px solid var(--glass-border); }
   body.theme-hollow .file-card { background:var(--glass-bg); backdrop-filter:var(--glass-blur); -webkit-backdrop-filter:var(--glass-blur); border:1px solid var(--glass-border); box-shadow:var(--glass-shadow); border-radius:20px; animation:cardIn .35s ease backwards; }
   body.theme-hollow .file-card.selected { background:var(--primary-light); border-color:var(--primary); }
   @keyframes cardIn { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:none; } }
@@ -1039,8 +1801,8 @@ function renderHTML(content, title = 'R2 云盘') {
   .tok-comment { color:#5c8062; } .tok-string { color:#a53e20; } .tok-keyword { color:#8654b5; font-weight:600; } .tok-number { color:#146a9a; } .tok-key { color:#1565c0; }
   [data-theme="dark"] .tok-comment { color:#8aab80; } [data-theme="dark"] .tok-string { color:#e7ad85; } [data-theme="dark"] .tok-keyword { color:#c5a3f0; } [data-theme="dark"] .tok-number { color:#8dcce8; } [data-theme="dark"] .tok-key { color:#8ab4f8; }
   @media (max-width:768px) {
-    .app-bar { padding:0 10px; gap:8px; } .app-bar-title { max-width:36vw; font-size:16px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-    .app-bar-actions { gap:0; } .app-bar-actions .icon-btn { width:34px; height:36px; } .desktop-only { display:none; }
+    .app-bar { padding:0 10px; gap:8px; } .app-bar-title { max-width:34vw; font-size:16px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .app-bar-actions { gap:2px; } .app-bar-actions .icon-btn { width:34px; height:36px; } .app-bar-actions .lang-btn { width:auto; min-width:44px; padding:0 6px; } .desktop-only { display:none; }
     .toolbar { flex-wrap:wrap; gap:8px; } .action-bar { flex-wrap:nowrap; overflow-x:auto; } .action-btn { flex-shrink:0; }
     .action-btn span:not(.material-icons-round) { display:none; } .file-card-actions { opacity:1; }
     .preview-overlay { padding:6px; } .preview-modal { width:100%; height:94dvh; } .preview-header { padding:10px; }
@@ -1111,19 +1873,19 @@ function renderHTML(content, title = 'R2 云盘') {
 ${content}
 
 <footer class="foot-bar">
-  <span class="version-info" id="versionInfo" title="检查更新">
+  <span class="version-info" id="versionInfo" title="${escapeAttr(t(activeLang, 'version.checkUpdate'))}">
     <span>v1.2.1</span>
-    <span class="version-badge" id="versionBadge">有新版本</span>
+    <span class="version-badge" id="versionBadge">${escapeHtml(t(activeLang, 'version.newBadge'))}</span>
     <span class="version-tooltip" id="versionTooltip">
-      <div class="version-tooltip-title">版本更新检查</div>
-      <div class="version-tooltip-body" id="versionTooltipBody">正在检查...</div>
-      <a class="version-tooltip-link" id="versionTooltipLink" href="https://github.com/HandsomeMJZ/R2-Cloud-Drive" target="_blank" rel="noopener noreferrer">前往 GitHub 查看 →</a>
+      <div class="version-tooltip-title">${escapeHtml(t(activeLang, 'version.tooltipTitle'))}</div>
+      <div class="version-tooltip-body" id="versionTooltipBody">${escapeHtml(t(activeLang, 'version.checking'))}</div>
+      <a class="version-tooltip-link" id="versionTooltipLink" href="https://github.com/HandsomeMJZ/R2-Cloud-Drive" target="_blank" rel="noopener noreferrer">${escapeHtml(t(activeLang, 'version.viewGithub'))}</a>
     </span>
   </span>
   <span class="foot-bar-sep">|</span>
   <a href="https://github.com/HandsomeMJZ" target="_blank" rel="noopener noreferrer">Github@HandsomeMJZ</a>
   <span class="foot-bar-sep">|</span>
-  <span>用户存储之内容需符合当地法律法规，本程序不承担法律责任。</span>
+  <span>${escapeHtml(t(activeLang, 'common.footerDisclaimer'))}</span>
 </footer>
 
 <div class="snackbar" id="snackbar">
@@ -1135,12 +1897,12 @@ ${content}
   <div class="preview-modal">
     <div class="preview-header">
       <span class="material-icons-round" style="color:var(--primary)">visibility</span>
-      <span class="preview-title" id="previewTitle">预览</span>
+      <span class="preview-title" id="previewTitle">${escapeHtml(t(activeLang, 'preview.title'))}</span>
       <div class="preview-header-actions">
-        <button class="icon-btn" id="previewDlBtn" title="下载" onclick="doPreviewDownload()">
+        <button class="icon-btn" id="previewDlBtn" title="${escapeAttr(t(activeLang, 'drive.download'))}" onclick="doPreviewDownload()">
           <span class="material-icons-round">download</span>
         </button>
-        <button class="icon-btn" onclick="closePreview()" title="关闭">
+        <button class="icon-btn" onclick="closePreview()" title="${escapeAttr(t(activeLang, 'common.close'))}">
           <span class="material-icons-round">close</span>
         </button>
       </div>
@@ -1148,7 +1910,7 @@ ${content}
     <div class="preview-body" id="previewBody">
       <div class="preview-loading">
         <span class="material-icons-round" style="font-size:48px;opacity:.4">hourglass_empty</span>
-        <p>加载中...</p>
+        <p>${escapeHtml(t(activeLang, 'common.loading'))}</p>
       </div>
     </div>
   </div>
@@ -1156,37 +1918,64 @@ ${content}
 
 <div class="context-menu" id="contextMenu">
   <div class="context-menu-item" onclick="ctxCopy()">
-    <span class="material-icons-round">content_copy</span><span>复制</span>
+    <span class="material-icons-round">content_copy</span><span>${escapeHtml(t(activeLang, 'drive.copy'))}</span>
   </div>
   <div class="context-menu-item" onclick="ctxCut()">
-    <span class="material-icons-round">content_cut</span><span>剪切</span>
+    <span class="material-icons-round">content_cut</span><span>${escapeHtml(t(activeLang, 'drive.cut'))}</span>
   </div>
   <div class="context-menu-item" onclick="ctxPaste()">
-    <span class="material-icons-round">content_paste</span><span>粘贴</span>
+    <span class="material-icons-round">content_paste</span><span>${escapeHtml(t(activeLang, 'drive.paste'))}</span>
   </div>
   <div class="context-menu-item" onclick="ctxShare()">
-    <span class="material-icons-round">ios_share</span><span>分享设置</span>
+    <span class="material-icons-round">ios_share</span><span>${escapeHtml(t(activeLang, 'ctx.shareSettings'))}</span>
   </div>
   <div class="context-menu-divider"></div>
   <div class="context-menu-item" onclick="ctxPreview()">
-    <span class="material-icons-round">visibility</span><span>预览</span>
+    <span class="material-icons-round">visibility</span><span>${escapeHtml(t(activeLang, 'drive.preview'))}</span>
   </div>
   <div class="context-menu-item" onclick="ctxDownload()">
-    <span class="material-icons-round">download</span><span>下载</span>
+    <span class="material-icons-round">download</span><span>${escapeHtml(t(activeLang, 'drive.download'))}</span>
   </div>
   <div class="context-menu-item" onclick="ctxRename()">
-    <span class="material-icons-round">drive_file_rename_outline</span><span>重命名</span>
+    <span class="material-icons-round">drive_file_rename_outline</span><span>${escapeHtml(t(activeLang, 'drive.rename'))}</span>
   </div>
   <div class="context-menu-item" onclick="ctxCopyLink()">
-    <span class="material-icons-round">link</span><span>复制链接</span>
+    <span class="material-icons-round">link</span><span>${escapeHtml(t(activeLang, 'ctx.copyLink'))}</span>
   </div>
   <div class="context-menu-divider"></div>
   <div class="context-menu-item danger" onclick="ctxDelete()">
-    <span class="material-icons-round">delete_outline</span><span>删除</span>
+    <span class="material-icons-round">delete_outline</span><span>${escapeHtml(t(activeLang, 'drive.delete'))}</span>
   </div>
 </div>
 
 <script>
+const APP_LANG = ${safeScriptJson(activeLang)};
+const I18N = ${safeScriptJson(getClientI18n(activeLang))};
+function tr(key, vars) {
+  let text = (I18N && Object.prototype.hasOwnProperty.call(I18N, key)) ? I18N[key] : key;
+  if (vars) {
+    for (const k in vars) {
+      text = text.split('{' + k + '}').join(String(vars[k]));
+    }
+  }
+  return text;
+}
+function setAppLanguage(nextLang) {
+  const value = nextLang === 'zh-CN' ? 'zh-CN' : 'zh-TW';
+  const secure = location.protocol === 'https:' ? '; Secure' : '';
+  document.cookie = '${LANG_COOKIE}=' + encodeURIComponent(value) + '; Path=/; Max-Age=31536000; SameSite=Lax' + secure;
+  try { localStorage.setItem('${LANG_COOKIE}', value); } catch (_) {}
+  if (window.__isDriveApp) {
+    fetch('/api/ui-settings', {
+      method: 'PUT',
+      headers: jsonHeaders(),
+      body: JSON.stringify({ lang: value })
+    }).catch(() => {}).finally(() => location.reload());
+    return;
+  }
+  location.reload();
+}
+
 // ── State ──
 let viewMode = localStorage.getItem('viewMode') || 'grid';
 let selectedFiles = new Set();
@@ -1202,6 +1991,19 @@ function formatSize(bytes) {
   const sizes = ['B', 'KB', 'MB', 'GB', 'TB'];
   const i = Math.floor(Math.log(bytes) / Math.log(k));
   return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+}
+function formatDate(date) {
+  if (!date) return '-';
+  const isCn = APP_LANG === 'zh-CN';
+  try {
+    return new Date(date).toLocaleString(isCn ? 'zh-CN' : 'zh-TW', {
+      year: 'numeric', month: '2-digit', day: '2-digit',
+      hour: '2-digit', minute: '2-digit',
+      timeZone: isCn ? 'Asia/Shanghai' : 'Asia/Taipei'
+    });
+  } catch (_) {
+    return String(date);
+  }
 }
 
 // ── Clipboard (Copy/Cut) ──
@@ -1300,7 +2102,7 @@ function finishDownloadProgress(filename, size, ok) {
   els.panel.classList.toggle('done', ok);
   els.panel.classList.toggle('error', !ok);
   if (els.name) els.name.textContent = filename;
-  if (els.stats) els.stats.textContent = ok ? '100% · ' + formatSize(size) + ' · 完成' : '下载失败';
+  if (els.stats) els.stats.textContent = ok ? '100% · ' + formatSize(size) + ' · ' + tr('common.done') : tr('clipboard.downloadFailed');
   if (els.fill) els.fill.style.width = ok ? '100%' : els.fill.style.width;
   downloadProgressTimer = setTimeout(() => {
     els.panel.classList.remove('open', 'done', 'error');
@@ -1310,7 +2112,7 @@ function finishDownloadProgress(filename, size, ok) {
 }
 
 function formatTransferStats(loaded, total, speed, done) {
-  if (done) return '100% · ' + formatSize(total || loaded) + ' · 完成';
+  if (done) return '100% · ' + formatSize(total || loaded) + ' · ' + tr('common.done');
   const speedText = formatSize(speed) + '/s';
   if (total > 0) {
     const pct = Math.min(100, Math.floor(loaded / total * 100));
@@ -1399,7 +2201,7 @@ async function downloadInRanges(path, size) {
     if (err?.name !== 'AbortError') {
       console.error(err);
       if (downloadId === activeDownloadId) finishDownloadProgress(filename, size, false);
-      showSnackbar('Download failed');
+      showSnackbar(tr('clipboard.downloadFailed'));
     }
   }
 }
@@ -1457,7 +2259,7 @@ function closePreview() {
   overlay.classList.remove('open');
   const body = document.getElementById('previewBody');
   if (body) {
-    body.innerHTML = '<div class="preview-loading"><span class="material-icons-round" style="font-size:48px;opacity:.4">hourglass_empty</span><p>加载中...</p></div>';
+    body.innerHTML = '<div class="preview-loading"><span class="material-icons-round" style="font-size:48px;opacity:.4">hourglass_empty</span><p>' + escapeHtml(tr('common.loading')) + '</p></div>';
   }
   previewPath = '';
   previewName = '';
@@ -1483,7 +2285,7 @@ function loadPreview(path, name) {
     img.src = url;
     img.alt = name;
     img.onerror = function() {
-      body.innerHTML = '<div class="preview-unavailable"><span class="material-icons-round">broken_image</span><h3>图片加载失败</h3><p>请尝试下载查看</p></div>';
+      body.innerHTML = '<div class="preview-unavailable"><span class="material-icons-round">broken_image</span><h3>' + escapeHtml(tr('preview.imgFailTitle')) + '</h3><p>' + escapeHtml(tr('preview.imgFailDesc')) + '</p></div>';
     };
     body.appendChild(img);
 
@@ -1510,7 +2312,7 @@ function loadPreview(path, name) {
     body.appendChild(iframe);
 
   } else if (type === 'text') {
-    body.innerHTML = '<div class="preview-text-wrap"><pre id="previewTextContent">加载中...</pre></div>';
+    body.innerHTML = '<div class="preview-text-wrap"><pre id="previewTextContent">' + escapeHtml(tr('common.loading')) + '</pre></div>';
     var PREVIEW_TEXT_MAX = 2 * 1024 * 1024;
     fetch(url)
       .then(function(r) {
@@ -1526,14 +2328,14 @@ function loadPreview(path, name) {
       })
       .catch(function(err) {
         var el = document.getElementById('previewTextContent');
-        if (el) el.textContent = err && err.message === 'too large' ? '文件过大，无法在线预览或编辑，请下载查看。' : '文件加载失败，请尝试下载查看。';
+        if (el) el.textContent = err && err.message === 'too large' ? tr('preview.tooLarge') : tr('preview.loadFail');
       });
 
   } else if (type === 'office') {
-    body.innerHTML = '<div class="preview-unavailable"><span class="material-icons-round">description</span><h3>暂不支持在线预览</h3><p>Office / WPS 文档暂不支持在线预览，请下载后使用本地软件查看。</p><button class="fab" style="box-shadow:none;margin-top:8px" onclick="doPreviewDownload()"><span class="material-icons-round">download</span> 下载文件</button></div>';
+    body.innerHTML = '<div class="preview-unavailable"><span class="material-icons-round">description</span><h3>' + escapeHtml(tr('preview.officeTitle')) + '</h3><p>' + escapeHtml(tr('preview.officeDesc')) + '</p><button class="fab" style="box-shadow:none;margin-top:8px" onclick="doPreviewDownload()"><span class="material-icons-round">download</span> ' + escapeHtml(tr('preview.downloadFile')) + '</button></div>';
 
   } else {
-    body.innerHTML = '<div class="preview-unavailable"><span class="material-icons-round">insert_drive_file</span><h3>暂不支持预览</h3><p>此文件类型暂不支持在线预览，请下载查看。</p><button class="fab" style="box-shadow:none;margin-top:8px" onclick="doPreviewDownload()"><span class="material-icons-round">download</span> 下载文件</button></div>';
+    body.innerHTML = '<div class="preview-unavailable"><span class="material-icons-round">insert_drive_file</span><h3>' + escapeHtml(tr('preview.unsupportedTitle')) + '</h3><p>' + escapeHtml(tr('preview.unsupportedDesc')) + '</p><button class="fab" style="box-shadow:none;margin-top:8px" onclick="doPreviewDownload()"><span class="material-icons-round">download</span> ' + escapeHtml(tr('preview.downloadFile')) + '</button></div>';
   }
 }
 
@@ -1558,8 +2360,8 @@ function renderCodeEditor(text, name, readonly) {
   if (!body) return;
   const lang = codeLanguage(name);
   body.innerHTML = '<div class="code-editor">'
-    + '<div class="code-toolbar"><span>纯文本 / ' + escapeHtml(lang) + '</span><span class="code-status" id="codeStatus">' + (readonly ? '分享预览只读' : '可编辑，Ctrl+S 保存') + '</span>'
-    + (readonly ? '' : '<button class="btn-outlined" onclick="saveCodeEditor()"><span class="material-icons-round">save</span> 保存</button>')
+    + '<div class="code-toolbar"><span>' + escapeHtml(tr('preview.plainTextPrefix')) + escapeHtml(lang) + '</span><span class="code-status" id="codeStatus">' + escapeHtml(readonly ? tr('preview.readOnlyHint') : tr('preview.editableHint')) + '</span>'
+    + (readonly ? '' : '<button class="btn-outlined" onclick="saveCodeEditor()"><span class="material-icons-round">save</span> ' + escapeHtml(tr('common.save')) + '</button>')
     + '</div><div class="code-surface"><pre id="codeHighlight"></pre><textarea id="codeTextarea" spellcheck="false" ' + (readonly ? 'readonly' : '') + '></textarea></div></div>';
   const textarea = document.getElementById('codeTextarea');
   const pre = document.getElementById('codeHighlight');
@@ -1574,7 +2376,7 @@ async function saveCodeEditor() {
   const textarea = document.getElementById('codeTextarea');
   const status = document.getElementById('codeStatus');
   if (!textarea || !previewPath || window.__shareId) return;
-  status.textContent = '保存中...';
+  status.textContent = tr('preview.saving');
   try {
     const res = await fetch('/api/text-file?path=' + encodeURIComponent(previewPath), {
       method: 'PUT',
@@ -1582,12 +2384,12 @@ async function saveCodeEditor() {
       body: textarea.value
     });
     const data = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(data.error || '保存失败');
+    if (!res.ok) throw new Error(data.error || tr('preview.saveFailed'));
     previewOriginalEtag = data.etag || '';
-    status.textContent = '已保存 ' + new Date().toLocaleTimeString();
-    showSnackbar('文件已保存');
+    status.textContent = tr('preview.savedAt', { time: new Date().toLocaleTimeString() });
+    showSnackbar(tr('preview.fileSaved'));
   } catch (err) {
-    status.textContent = '保存失败：' + (err.message || '未知错误');
+    status.textContent = tr('preview.saveFailedPrefix', { msg: err.message || tr('common.unknownError') });
     showSnackbar(status.textContent);
   }
 }
@@ -1676,7 +2478,7 @@ function updateSelectionBar() {
   const n = selectedFiles.size;
   bar.classList.toggle('open', n > 0);
   const countEl = document.getElementById('selectionCount');
-  if (countEl) countEl.textContent = n + ' 个已选中';
+  if (countEl) countEl.textContent = tr('drive.selectedBarCount', { n });
   updateSelectAllState();
 }
 function setPasteButtonsDisabled(disabled) {
@@ -1687,7 +2489,7 @@ function updateActionBar() {
   if (!bar) return;
   const countEl = document.getElementById('actionBarCount');
   const n = selectedFiles.size;
-  if (countEl) countEl.textContent = n > 0 ? '已选 ' + n + ' 项' : '未选中';
+  if (countEl) countEl.textContent = n > 0 ? tr('drive.actionSelectedCount', { n }) : tr('drive.unselected');
   // Update paste button state (check clipboard in memory)
   setPasteButtonsDisabled(!clipboard.items.length);
   syncSelectionDom();
@@ -1819,30 +2621,30 @@ async function clearClipboard() {
 
 // ── Clipboard Operations ──
 async function copySelected() {
-  if (!selectedFiles.size) { showSnackbar('请先选择要复制的文件或文件夹'); return; }
+  if (!selectedFiles.size) { showSnackbar(tr('clipboard.selectCopy')); return; }
   clipboard.items = [...selectedFiles];
   clipboard.action = 'copy';
   clipboard.sourcePath = currentPath;
   await saveClipboard();
-  showSnackbar('已复制 ' + clipboard.items.length + ' 项，请进入目标文件夹后粘贴', '清除', () => clearClipboard());
+  showSnackbar(tr('clipboard.copied', { n: clipboard.items.length }), tr('clipboard.clear'), () => clearClipboard());
   updateActionBar();
 }
 async function cutSelected() {
-  if (!selectedFiles.size) { showSnackbar('请先选择要剪切的文件或文件夹'); return; }
+  if (!selectedFiles.size) { showSnackbar(tr('clipboard.selectCut')); return; }
   clipboard.items = [...selectedFiles];
   clipboard.action = 'cut';
   clipboard.sourcePath = currentPath;
   await saveClipboard();
-  showSnackbar('已剪切 ' + clipboard.items.length + ' 项，请进入目标文件夹后粘贴', '清除', () => clearClipboard());
+  showSnackbar(tr('clipboard.cut', { n: clipboard.items.length }), tr('clipboard.clear'), () => clearClipboard());
   updateActionBar();
 }
 async function pasteFiles() {
   // Reload clipboard from metadata store in case of page navigation
   await loadClipboard();
-  if (!clipboard.items.length) { showSnackbar('剪贴板为空，请先复制或剪切'); setPasteButtonsDisabled(true); return; }
+  if (!clipboard.items.length) { showSnackbar(tr('clipboard.empty')); setPasteButtonsDisabled(true); return; }
   const action = clipboard.action || 'copy';
   setPasteButtonsDisabled(true);
-  showSnackbar('正在粘贴 ' + clipboard.items.length + ' 项...');
+  showSnackbar(tr('clipboard.pasting', { n: clipboard.items.length }));
 
   try {
     const res = await fetch('/api/clipboard/paste', {
@@ -1863,25 +2665,25 @@ async function pasteFiles() {
     if (failed.length) {
       clipboard.items = failed.map(item => item.name).filter(Boolean);
       await saveClipboard();
-      showSnackbar('操作完成，失败 ' + failed.length + ' 项，正在刷新...');
+      showSnackbar(tr('clipboard.pastePartial', { n: failed.length }));
       setTimeout(() => location.reload(), 600);
     } else {
       if (action === 'cut') await clearClipboard();
       else updateActionBar();
-      showSnackbar('操作完成，正在刷新...');
+      showSnackbar(tr('clipboard.pasteDone'));
       setTimeout(() => location.reload(), 600);
     }
   } catch(e) {
-    showSnackbar('粘贴失败');
+    showSnackbar(tr('clipboard.pasteFailed'));
     updateActionBar();
   }
 }
 
 // ── Rename Selected ──
 function renameSelected() {
-  if (selectedFiles.size !== 1) { showSnackbar('请只选择一个文件进行重命名'); return; }
+  if (selectedFiles.size !== 1) { showSnackbar(tr('clipboard.selectOneRename')); return; }
   const name = [...selectedFiles][0];
-  const newName = prompt('重命名为:', name);
+  const newName = prompt(tr('clipboard.renamePrompt'), name);
   if (!newName || newName === name) return;
   const oldPath = currentPath ? currentPath + '/' + name : name;
   const newPath = currentPath ? currentPath + '/' + newName : newName;
@@ -1889,12 +2691,12 @@ function renameSelected() {
     method: 'POST',
     headers: jsonHeaders(),
     body: JSON.stringify({ from: oldPath, to: newPath })
-  }).then(r => r.ok ? (showSnackbar('已重命名'), location.reload()) : showSnackbar('重命名失败'));
+  }).then(r => r.ok ? (showSnackbar(tr('clipboard.renamed')), location.reload()) : showSnackbar(tr('clipboard.renameFailed')));
 }
 
 // ── Download Selected ──
 function downloadSelected() {
-  if (!selectedFiles.size) { showSnackbar('请先选择要下载的文件'); return; }
+  if (!selectedFiles.size) { showSnackbar(tr('clipboard.selectDownload')); return; }
   const names = [...selectedFiles];
   if (names.length === 1) {
     const path = currentPath ? currentPath + '/' + names[0] : names[0];
@@ -1923,13 +2725,13 @@ async function updateStorageInfo() {
       else if (pct > 60) fillEl.style.background = 'var(--warning)';
     }
     if (textEl) {
-      textEl.textContent = '已用 ' + formatSize(storageUsed) + ' / 共 ' + formatSize(storageTotal);
+      textEl.textContent = tr('storage.usedTotal', { used: formatSize(storageUsed), total: formatSize(storageTotal) });
     }
     window.storageInfoData = data;
     renderStorageDetails(data.nodes || []);
   } catch(e) {
     const textEl = document.getElementById('storageText');
-    if (textEl) textEl.textContent = '无法获取存储信息';
+    if (textEl) textEl.textContent = tr('storage.fetchFailed');
   }
 }
 
@@ -1944,16 +2746,17 @@ function renderStorageDetails(nodes) {
   const list = document.getElementById('storageDetails');
   if (!list) return;
   if (!nodes.length) {
-    list.innerHTML = '<div class="storage-node-meta">暂无节点容量信息</div>';
+    list.innerHTML = '<div class="storage-node-meta">' + escapeHtml(tr('storage.noNodeData')) + '</div>';
     return;
   }
   list.innerHTML = nodes.map(node => {
     const used = node.used || 0;
     const total = node.total || STORAGE_TOTAL;
     const pct = total > 0 ? Math.min(100, Math.round(used / total * 100)) : 0;
-    const statusText = node.online === false ? ' · 离线' : (node.storageAvailable === false ? ' · 用量不可用' : '');
+    const statusText = node.online === false ? tr('storage.offline') : (node.storageAvailable === false ? tr('storage.usageUnavailable') : '');
+    const displayName = node.id === 'main' ? tr('common.mainAccount') : (node.name || node.id);
     return '<div>' +
-      '<div class="storage-node-name"><span>' + escapeHtml(node.name || node.id) + '</span><span>' + pct + '%</span></div>' +
+      '<div class="storage-node-name"><span>' + escapeHtml(displayName) + '</span><span>' + pct + '%</span></div>' +
       '<div class="storage-bar"><div class="storage-fill" style="width:' + pct + '%"></div></div>' +
       '<div class="storage-node-meta">' + formatSize(used) + ' / ' + formatSize(total) + statusText + '</div>' +
     '</div>';
@@ -1964,13 +2767,13 @@ function deleteSelected() {
     openOrphanCleanup();
     return;
   }
-  if (!confirm('确定删除选中的 ' + selectedFiles.size + ' 个文件？')) return;
+  if (!confirm(tr('clipboard.confirmDeleteBatch', { n: selectedFiles.size }))) return;
   const paths = [...selectedFiles].map(name => currentPath ? currentPath + '/' + name : name);
   fetch('/api/delete-batch', {
     method: 'POST',
     headers: jsonHeaders(),
     body: JSON.stringify({ paths })
-  }).then(r => r.ok ? (showSnackbar('已删除 ' + selectedFiles.size + ' 个文件'), location.reload()) : showSnackbar('删除失败'));
+  }).then(r => r.ok ? (showSnackbar(tr('clipboard.deletedBatch', { n: selectedFiles.size })), location.reload()) : showSnackbar(tr('clipboard.deleteFailed')));
 }
 
 // ── Orphan File Cleanup ──
@@ -1980,8 +2783,8 @@ function openOrphanCleanup() {
   document.getElementById('orphanModal')?.classList.add('open');
   const list = document.getElementById('orphanList');
   const btn = document.getElementById('orphanScanBtn');
-  if (list) list.innerHTML = '<div style="padding:16px;color:var(--on-surface-variant);text-align:center">点击"扫描"按钮查找未被引用的 R2 对象</div>';
-  if (btn) { btn.disabled = false; btn.textContent = '开始扫描'; }
+  if (list) list.innerHTML = '<div style="padding:16px;color:var(--on-surface-variant);text-align:center">' + escapeHtml(tr('orphan.prompt')) + '</div>';
+  if (btn) { btn.disabled = false; btn.textContent = tr('orphan.startScan'); }
   orphanScanResults = [];
   updateOrphanSelectAll();
 }
@@ -1992,8 +2795,8 @@ async function scanOrphans() {
   const list = document.getElementById('orphanList');
   const btn = document.getElementById('orphanScanBtn');
   const stats = document.getElementById('orphanStats');
-  if (list) list.innerHTML = '<div style="padding:16px;color:var(--on-surface-variant);text-align:center"><span class="material-icons-round" style="animation:spin 1s linear infinite;display:block;margin:0 auto 8px">sync</span>正在扫描 R2 对象...</div>';
-  if (btn) { btn.disabled = true; btn.textContent = '扫描中...'; }
+  if (list) list.innerHTML = '<div style="padding:16px;color:var(--on-surface-variant);text-align:center"><span class="material-icons-round" style="animation:spin 1s linear infinite;display:block;margin:0 auto 8px">sync</span>' + escapeHtml(tr('orphan.scanning')) + '</div>';
+  if (btn) { btn.disabled = true; btn.textContent = tr('orphan.scanningBtn'); }
   if (stats) stats.textContent = '';
 
   try {
@@ -2008,11 +2811,11 @@ async function scanOrphans() {
     orphanScanResults = data.orphans || [];
     if (stats) {
       const totalSize = formatSize(data.totalSize || 0);
-      stats.textContent = '共扫描 ' + (data.totalObjects || 0) + ' 个对象，发现 ' + orphanScanResults.length + ' 个孤儿文件 (' + totalSize + ')';
+      stats.textContent = tr('orphan.scanSummary', { total: data.totalObjects || 0, count: orphanScanResults.length, size: totalSize });
     }
 
     if (!orphanScanResults.length) {
-      if (list) list.innerHTML = '<div style="padding:24px;color:var(--success);text-align:center"><span class="material-icons-round" style="font-size:48px;display:block;margin:0 auto 8px">check_circle</span>未发现孤儿文件，所有 R2 对象均被引用</div>';
+      if (list) list.innerHTML = '<div style="padding:24px;color:var(--success);text-align:center"><span class="material-icons-round" style="font-size:48px;display:block;margin:0 auto 8px">check_circle</span>' + escapeHtml(tr('orphan.noneFound')) + '</div>';
     } else {
       if (list) {
         list.innerHTML = orphanScanResults.map((o, i) =>
@@ -2026,9 +2829,9 @@ async function scanOrphans() {
     }
     updateOrphanSelectAll();
   } catch (err) {
-    if (list) list.innerHTML = '<div style="padding:16px;color:var(--error);text-align:center">扫描失败：' + escapeHtml(err.message || '未知错误') + '</div>';
+    if (list) list.innerHTML = '<div style="padding:16px;color:var(--error);text-align:center">' + escapeHtml(tr('orphan.scanFailed', { msg: err.message || tr('common.unknownError') })) + '</div>';
   } finally {
-    if (btn) { btn.disabled = false; btn.textContent = '重新扫描'; }
+    if (btn) { btn.disabled = false; btn.textContent = tr('orphan.rescan'); }
   }
 }
 
@@ -2055,11 +2858,11 @@ async function deleteSelectedOrphans() {
   if (!checks.length) return;
   const keys = [...checks].map(c => orphanScanResults[parseInt(c.dataset.index)]?.key).filter(Boolean);
   if (!keys.length) return;
-  if (!confirm('确定删除选中的 ' + keys.length + ' 个孤儿文件？此操作不可撤销。')) return;
+  if (!confirm(tr('orphan.confirmDelete', { n: keys.length }))) return;
 
   const delBtn = document.getElementById('orphanDeleteBtn');
   const list = document.getElementById('orphanList');
-  if (delBtn) { delBtn.disabled = true; delBtn.textContent = '删除中...'; }
+  if (delBtn) { delBtn.disabled = true; delBtn.textContent = tr('orphan.deleting'); }
 
   try {
     const res = await fetch('/api/orphan-cleanup', {
@@ -2070,8 +2873,8 @@ async function deleteSelectedOrphans() {
     const data = await res.json();
     if (!res.ok) throw new Error(data.error || 'delete failed');
 
-    showSnackbar('已删除 ' + (data.deleted || 0) + ' 个孤儿文件，释放 ' + formatSize(data.freedBytes || 0) +
-      (data.failed ? '，失败 ' + data.failed + ' 个' : ''));
+    showSnackbar(tr('orphan.deletedSummary', { deleted: data.deleted || 0, size: formatSize(data.freedBytes || 0) }) +
+      (data.failed ? tr('orphan.deletedFailedPart', { n: data.failed }) : ''));
 
     // Remove deleted items from the list
     const deletedKeys = new Set(keys);
@@ -2086,7 +2889,7 @@ async function deleteSelectedOrphans() {
       });
       // Re-render remaining
       if (!orphanScanResults.length) {
-        list.innerHTML = '<div style="padding:24px;color:var(--success);text-align:center"><span class="material-icons-round" style="font-size:48px;display:block;margin:0 auto 8px">check_circle</span>所有孤儿文件已清除</div>';
+        list.innerHTML = '<div style="padding:24px;color:var(--success);text-align:center"><span class="material-icons-round" style="font-size:48px;display:block;margin:0 auto 8px">check_circle</span>' + escapeHtml(tr('orphan.allCleared')) + '</div>';
       } else {
         list.innerHTML = orphanScanResults.map((o, i) =>
           '<label class="orphan-row" data-index="' + i + '">' +
@@ -2099,14 +2902,14 @@ async function deleteSelectedOrphans() {
       const stats = document.getElementById('orphanStats');
       if (stats) {
         const remainingSize = orphanScanResults.reduce((s, o) => s + o.size, 0);
-        stats.textContent = '剩余 ' + orphanScanResults.length + ' 个孤儿文件 (' + formatSize(remainingSize) + ')';
+        stats.textContent = tr('orphan.remainingSummary', { count: orphanScanResults.length, size: formatSize(remainingSize) });
       }
     }
     updateOrphanSelectAll();
   } catch (err) {
-    showSnackbar('删除失败：' + (err.message || '未知错误'));
+    showSnackbar(tr('orphan.deleteFailedPrefix', { msg: err.message || tr('common.unknownError') }));
   } finally {
-    if (delBtn) { delBtn.disabled = false; delBtn.textContent = '删除选中'; }
+    if (delBtn) { delBtn.disabled = false; delBtn.textContent = tr('orphan.deleteSelected'); }
   }
 }
 
@@ -2168,7 +2971,7 @@ async function ctxCopy() {
   clipboard.action = 'copy';
   clipboard.sourcePath = currentPath;
   await saveClipboard();
-  showSnackbar('已复制 ' + clipboard.items.length + ' 项，请进入目标文件夹后粘贴', '清除', () => clearClipboard());
+  showSnackbar(tr('clipboard.copied', { n: clipboard.items.length }), tr('clipboard.clear'), () => clearClipboard());
   updateActionBar();
 }
 async function ctxCut() {
@@ -2178,7 +2981,7 @@ async function ctxCut() {
   clipboard.action = 'cut';
   clipboard.sourcePath = currentPath;
   await saveClipboard();
-  showSnackbar('已剪切 ' + clipboard.items.length + ' 项，请进入目标文件夹后粘贴', '清除', () => clearClipboard());
+  showSnackbar(tr('clipboard.cut', { n: clipboard.items.length }), tr('clipboard.clear'), () => clearClipboard());
   updateActionBar();
 }
 function ctxPaste() {
@@ -2190,7 +2993,7 @@ function ctxPreview() {
   openPreview(path, ctxTarget);
 }
 function previewSelected() {
-  if (selectedFiles.size !== 1) { showSnackbar('请只选择一个文件进行预览'); return; }
+  if (selectedFiles.size !== 1) { showSnackbar(tr('clipboard.selectOnePreview')); return; }
   const name = [...selectedFiles][0];
   const path = currentPath ? currentPath + '/' + name : name;
   openPreview(path, name);
@@ -2202,18 +3005,18 @@ function ctxDownload() {
 }
 function ctxRename() {
   if (!ctxTarget) return;
-  const newName = prompt('重命名为:', ctxTarget);
+  const newName = prompt(tr('clipboard.renamePrompt'), ctxTarget);
   if (!newName || newName === ctxTarget) return;
   const oldPath = currentPath ? currentPath + '/' + ctxTarget : ctxTarget;
   const newPath = currentPath ? currentPath + '/' + newName : newName;
   fetch('/api/rename', { method: 'POST', headers: jsonHeaders(), body: JSON.stringify({from: oldPath, to: newPath}) })
-    .then(r => r.ok ? (showSnackbar('已重命名'), location.reload()) : showSnackbar('重命名失败'));
+    .then(r => r.ok ? (showSnackbar(tr('clipboard.renamed')), location.reload()) : showSnackbar(tr('clipboard.renameFailed')));
 }
 function ctxCopyLink() {
   if (!ctxTarget) return;
   const path = currentPath ? currentPath + '/' + ctxTarget : ctxTarget;
   const url = location.origin + '/api/download?path=' + encodeURIComponent(path);
-  navigator.clipboard.writeText(url).then(() => showSnackbar('链接已复制'));
+  navigator.clipboard.writeText(url).then(() => showSnackbar(tr('clipboard.linkCopied')));
 }
 let shareTargetPathValue = '';
 let createdShareLink = '';
@@ -2237,8 +3040,8 @@ function openShareModal(path) {
   const maxAccess = document.getElementById('shareMaxAccessInput');
   const result = document.getElementById('shareResult');
   const linkInput = document.getElementById('shareLinkInput');
-  if (target) target.textContent = path || '全部文件和目录的分享';
-  document.getElementById('shareModalTitle').textContent = shareManagerMode ? '分享管理' : '分享设置';
+  if (target) target.textContent = path || tr('share.allTargets');
+  document.getElementById('shareModalTitle').textContent = shareManagerMode ? tr('share.modalManageTitle') : tr('share.modalSettingsTitle');
   document.getElementById('shareSearchInput').value = '';
   document.getElementById('shareSearchInput').style.display = shareManagerMode ? '' : 'none';
   if (result) result.classList.remove('open');
@@ -2260,7 +3063,7 @@ function resetShareForm() {
   document.getElementById('shareCreateBtn').style.display = shareManagerMode ? 'none' : '';
   if (shareManagerMode) {
     shareTargetPathValue = '';
-    document.getElementById('shareTargetPath').textContent = '全部文件和目录的分享';
+    document.getElementById('shareTargetPath').textContent = tr('share.allTargets');
   }
   const password = document.getElementById('sharePasswordInput');
   const days = document.getElementById('shareDaysInput');
@@ -2274,18 +3077,18 @@ function resetShareForm() {
   const newBtn = document.getElementById('shareNewBtn');
   if (password) {
     password.value = '';
-    password.placeholder = '留空表示无需密码';
+    password.placeholder = tr('share.pwdPlaceholderDefault');
   }
   if (days) days.value = '';
   if (maxAccess) maxAccess.value = '';
   if (clearPassword) clearPassword.checked = false;
   if (clearLabel) clearLabel.style.display = 'none';
-  if (hint) hint.textContent = '创建新分享时留空表示无需密码';
+  if (hint) hint.textContent = tr('share.pwdHintCreate');
   if (result) result.classList.remove('open');
   if (linkInput) linkInput.value = '';
   if (btn) {
     btn.disabled = false;
-    btn.innerHTML = '<span class="material-icons-round">ios_share</span> 创建分享';
+    btn.innerHTML = '<span class="material-icons-round">ios_share</span> ' + escapeHtml(tr('share.createBtn'));
   }
   if (newBtn) newBtn.style.display = 'none';
   renderShareRecords(shareRecordsCache);
@@ -2304,13 +3107,13 @@ async function submitShareForm() {
   const clearPassword = !!document.getElementById('shareClearPasswordInput')?.checked;
   const days = Number(String(daysRaw).trim() || 0);
   const maxAccesses = Number(String(maxRaw).trim() || 0);
-  if (!Number.isFinite(days) || days < 0) { showSnackbar('有效天数格式不正确'); return; }
-  if (!Number.isInteger(maxAccesses) || maxAccesses < 0) { showSnackbar('访问次数格式不正确'); return; }
+  if (!Number.isFinite(days) || days < 0) { showSnackbar(tr('share.invalidDays')); return; }
+  if (!Number.isInteger(maxAccesses) || maxAccesses < 0) { showSnackbar(tr('share.invalidMaxAccess')); return; }
 
   const btn = document.getElementById('shareCreateBtn');
   if (btn) {
     btn.disabled = true;
-    btn.innerHTML = '<span class="material-icons-round">sync</span> ' + (shareEditId ? '保存中...' : '创建中...');
+    btn.innerHTML = '<span class="material-icons-round">sync</span> ' + escapeHtml(shareEditId ? tr('share.saving') : tr('share.creating'));
   }
   try {
     const body = {
@@ -2346,23 +3149,23 @@ async function submitShareForm() {
     }
     result?.classList.add('open');
     await navigator.clipboard.writeText(createdShareLink).catch(() => {});
-    showSnackbar(shareEditId ? '分享设置已更新' : '分享链接已创建并复制');
+    showSnackbar(shareEditId ? tr('share.updated') : tr('share.createdAndCopied'));
     await loadSharesForTarget(shareTargetPathValue, data.share.id);
   } catch (err) {
-    showSnackbar((shareEditId ? '更新分享失败：' : '创建分享失败：') + (err.message || '未知错误'));
+    showSnackbar((shareEditId ? tr('share.updateFailed') : tr('share.createFailed')) + (err.message || tr('common.unknownError')));
   } finally {
     if (btn) {
       btn.disabled = false;
       btn.innerHTML = shareEditId
-        ? '<span class="material-icons-round">save</span> 保存修改'
-        : '<span class="material-icons-round">ios_share</span> 创建分享';
+        ? '<span class="material-icons-round">save</span> ' + escapeHtml(tr('share.saveChanges'))
+        : '<span class="material-icons-round">ios_share</span> ' + escapeHtml(tr('share.createBtn'));
     }
   }
 }
 function copyCreatedShareLink() {
   const link = createdShareLink || document.getElementById('shareLinkInput')?.value || '';
   if (!link) return;
-  navigator.clipboard.writeText(link).then(() => showSnackbar('分享链接已复制'));
+  navigator.clipboard.writeText(link).then(() => showSnackbar(tr('share.linkCopied')));
 }
 function shareAbsoluteUrl(share) {
   return location.origin + (share?.url || ('/s/' + share?.id));
@@ -2370,17 +3173,19 @@ function shareAbsoluteUrl(share) {
 async function copyDownloadLink(url) {
   try {
     await navigator.clipboard.writeText(new URL(url, location.origin).href);
-    showSnackbar('下载直链已复制');
+    showSnackbar(tr('share.directLinkCopied'));
   } catch {
-    window.prompt('请手动复制下载直链', new URL(url, location.origin).href);
+    window.prompt(tr('share.manualCopyDirectLink'), new URL(url, location.origin).href);
   }
 }
 function shareMetaText(share) {
-  const expires = share.expiresAt ? ('有效期至 ' + formatDate(share.expiresAt)) : '长期有效';
-  const limit = share.maxAccesses ? ('访问 ' + (share.accessCount || 0) + ' / ' + share.maxAccesses + ' 次') : ('已访问 ' + (share.accessCount || 0) + ' 次');
-  const pwd = share.hasPassword ? '需要密码' : '无需密码';
-  const reasons = { expired: '已过期', access_limit: '访问次数已用完', not_found: '分享不存在' };
-  const inactive = share.inactiveReason ? (' · 已失效：' + (reasons[share.inactiveReason] || share.inactiveReason)) : '';
+  const expires = share.expiresAt ? tr('share.expiresAt', { date: formatDate(share.expiresAt) }) : tr('share.permanent');
+  const limit = share.maxAccesses
+    ? tr('share.metaLimit', { count: share.accessCount || 0, max: share.maxAccesses })
+    : tr('share.accessCount', { count: share.accessCount || 0 });
+  const pwd = share.hasPassword ? tr('share.needPwd') : tr('share.noPwd');
+  const reasons = { expired: tr('share.reasonExpired'), access_limit: tr('share.reasonLimit'), not_found: tr('share.reasonNotFound') };
+  const inactive = share.inactiveReason ? (tr('share.inactivePrefix') + (reasons[share.inactiveReason] || share.inactiveReason)) : '';
   return pwd + ' · ' + expires + ' · ' + limit + inactive;
 }
 function renderShareRecords(shares = []) {
@@ -2407,7 +3212,7 @@ function renderShareRecords(shares = []) {
   const query = document.getElementById('shareSearchInput')?.value.trim().toLowerCase() || '';
   if (shareManagerMode && query) shares = shares.filter(share => (share.path + ' ' + share.id).toLowerCase().includes(query));
   if (!shares.length) {
-    list.innerHTML = '<div class="share-record-empty">暂无分享记录</div>';
+    list.innerHTML = '<div class="share-record-empty">' + escapeHtml(tr('share.noRecords')) + '</div>';
     return;
   }
   list.innerHTML = '';
@@ -2428,24 +3233,24 @@ function renderShareRecords(shares = []) {
 
     const meta = document.createElement('div');
     meta.className = 'share-record-meta';
-    meta.textContent = (share.targetType === 'folder' ? '目录：' : '文件：') + share.path + ' · ' + shareMetaText(share);
+    meta.textContent = (share.targetType === 'folder' ? tr('share.typeFolder') : tr('share.typeFile')) + share.path + ' · ' + shareMetaText(share);
 
     const actions = document.createElement('div');
     actions.className = 'share-record-actions';
     const actionDefs = [
-      ['content_copy', '复制', 'copy'],
-      ['edit', '编辑', 'edit'],
-      ['refresh', '刷新链接', 'refresh'],
-      ['link_off', '取消分享', 'delete']
+      ['content_copy', tr('common.copy'), 'copy'],
+      ['edit', tr('common.edit'), 'edit'],
+      ['refresh', tr('share.refreshLink'), 'refresh'],
+      ['link_off', tr('share.cancelShare'), 'delete']
     ];
-    if (share.downloadUrl) actionDefs.splice(1, 0, ['download', '复制下载直链', 'download']);
+    if (share.downloadUrl) actionDefs.splice(1, 0, ['download', tr('share.copyDirectLink'), 'download']);
     actionDefs.forEach(([iconName, label, action]) => {
       const btn = document.createElement('button');
       btn.className = 'btn-outlined';
       btn.type = 'button';
       btn.dataset.shareAction = action;
       btn.dataset.shareId = share.id;
-      btn.innerHTML = '<span class="material-icons-round">' + iconName + '</span> ' + label;
+      btn.innerHTML = '<span class="material-icons-round">' + iconName + '</span> ' + escapeHtml(label);
       actions.appendChild(btn);
     });
 
@@ -2456,7 +3261,7 @@ function renderShareRecords(shares = []) {
 async function loadSharesForTarget(path, highlightId = '') {
   const sequence = ++shareLoadSequence;
   const list = document.getElementById('shareRecords');
-  if (list) list.innerHTML = '<div class="share-record-empty">正在加载分享记录...</div>';
+  if (list) list.innerHTML = '<div class="share-record-empty">' + escapeHtml(tr('share.loadingRecords')) + '</div>';
   try {
     const res = await fetch('/api/shares?path=' + encodeURIComponent(shareManagerMode ? '' : (path || '')));
     const data = await res.json().catch(() => ({}));
@@ -2467,13 +3272,13 @@ async function loadSharesForTarget(path, highlightId = '') {
     else renderShareRecords(shareRecordsCache);
   } catch (err) {
     if (sequence !== shareLoadSequence) return;
-    if (list) list.innerHTML = '<div class="share-record-empty">分享记录加载失败</div>';
+    if (list) list.innerHTML = '<div class="share-record-empty">' + escapeHtml(tr('share.loadRecordsFailed')) + '</div>';
   }
 }
 function copyShareRecordLink(id) {
   const share = shareRecordsCache.find(item => item.id === id);
   if (!share) return;
-  navigator.clipboard.writeText(shareAbsoluteUrl(share)).then(() => showSnackbar('分享链接已复制'));
+  navigator.clipboard.writeText(shareAbsoluteUrl(share)).then(() => showSnackbar(tr('share.linkCopied')));
 }
 function editShareRecord(id) {
   const share = shareRecordsCache.find(item => item.id === id);
@@ -2497,19 +3302,19 @@ function editShareRecord(id) {
   const newBtn = document.getElementById('shareNewBtn');
   if (password) {
     password.value = '';
-    password.placeholder = share.hasPassword ? '留空则保留原密码' : '输入新密码';
+    password.placeholder = share.hasPassword ? tr('share.pwdKeepHint') : tr('share.pwdNewPlaceholder');
   }
   if (days) days.value = daysFromExpiresAt(share.expiresAt);
   if (maxAccess) maxAccess.value = share.maxAccesses || '';
   if (clearPassword) clearPassword.checked = false;
   if (clearLabel) clearLabel.style.display = share.hasPassword ? 'flex' : 'none';
-  if (hint) hint.textContent = '编辑分享时，密码留空表示保持不变';
+  if (hint) hint.textContent = tr('share.pwdEditHint');
   if (linkInput) linkInput.value = createdShareLink;
   result?.classList.add('open');
-  if (btn) btn.innerHTML = '<span class="material-icons-round">save</span> 保存修改';
+  if (btn) btn.innerHTML = '<span class="material-icons-round">save</span> ' + escapeHtml(tr('share.saveChanges'));
   if (newBtn) {
     newBtn.style.display = '';
-    newBtn.textContent = shareManagerMode ? '返回全部分享' : '新建分享';
+    newBtn.textContent = shareManagerMode ? tr('share.backToAll') : tr('share.newBtn');
   }
   renderShareRecords(shareRecordsCache);
 }
@@ -2521,10 +3326,10 @@ async function deleteShareRecord(id) {
     const data = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(data.error || 'delete failed');
     if (shareEditId === id) resetShareForm();
-    showSnackbar('分享已取消');
+    showSnackbar(tr('share.cancelled'));
     await loadSharesForTarget(shareTargetPathValue);
   } catch (err) {
-    showSnackbar('取消分享失败：' + (err.message || '未知错误'));
+    showSnackbar(tr('share.cancelFailed') + (err.message || tr('common.unknownError')));
   }
 }
 async function refreshShareRecord(id) {
@@ -2543,10 +3348,10 @@ async function refreshShareRecord(id) {
     result?.classList.add('open');
     await navigator.clipboard.writeText(createdShareLink).catch(() => {});
     shareEditId = data.share.id;
-    showSnackbar('分享链接已刷新并复制');
+    showSnackbar(tr('share.refreshedAndCopied'));
     await loadSharesForTarget(shareTargetPathValue, data.share.id);
   } catch (err) {
-    showSnackbar('刷新链接失败：' + (err.message || '未知错误'));
+    showSnackbar(tr('share.refreshFailed') + (err.message || tr('common.unknownError')));
   }
 }
 function selectedPathFromName(name) {
@@ -2556,7 +3361,7 @@ async function createShareForPath(path) {
   openShareModal(path);
 }
 function shareSelected() {
-  if (selectedFiles.size !== 1) { showSnackbar('请选择一个文件或目录再分享'); return; }
+  if (selectedFiles.size !== 1) { showSnackbar(tr('share.selectOneToShare')); return; }
   createShareForPath(selectedPathFromName([...selectedFiles][0]));
 }
 function ctxShare() {
@@ -2565,10 +3370,10 @@ function ctxShare() {
 }
 function ctxDelete() {
   if (!ctxTarget) return;
-  if (!confirm('确定删除 "' + ctxTarget + '"？')) return;
+  if (!confirm(tr('clipboard.confirmDeleteOne', { name: ctxTarget }))) return;
   const path = currentPath ? currentPath + '/' + ctxTarget : ctxTarget;
   fetch('/api/delete?path=' + encodeURIComponent(path), { method: 'DELETE', headers: CSRF_HEADER })
-    .then(r => r.ok ? (showSnackbar('已删除'), location.reload()) : showSnackbar('删除失败'));
+    .then(r => r.ok ? (showSnackbar(tr('clipboard.deleted')), location.reload()) : showSnackbar(tr('clipboard.deleteFailed')));
 }
 
 // ── Upload ──
@@ -2607,7 +3412,7 @@ function uploadFiles(files) {
     const item = document.createElement('div'); item.className = 'progress-item';
     const nameRow = document.createElement('div'); nameRow.className = 'progress-item-name';
     const nameSpan = document.createElement('span'); nameSpan.textContent = file.name;
-    const pctSpan = document.createElement('span'); pctSpan.textContent = '排队中';
+    const pctSpan = document.createElement('span'); pctSpan.textContent = tr('upload.queued');
     nameRow.append(nameSpan, pctSpan);
     const bar = document.createElement('div'); bar.className = 'progress-bar';
     const fill = document.createElement('div'); fill.className = 'progress-fill'; fill.style.width = '0%';
@@ -2632,11 +3437,11 @@ function uploadFiles(files) {
       }
     }
     if (failed.length) {
-      const message = failed[0]?.message || '上传失败';
-      showSnackbar(failed.length + ' 个文件上传失败：' + message);
+      const message = failed[0]?.message || tr('upload.failed');
+      showSnackbar(tr('upload.batchFailed', { n: failed.length, msg: message }));
       return;
     }
-    showSnackbar('上传完成', '刷新', () => location.reload());
+    showSnackbar(tr('upload.completed'), tr('common.refresh'), () => location.reload());
   });
   uploadQueueChain = batchPromise.catch(() => {});
   return batchPromise;
@@ -2649,8 +3454,8 @@ function uploadSingleFile(file, path, fill, pctSpan) {
   // 优先走分布式存储，失败时给出明确提示再回退到 R2 分片上传
   return uploadDistributed(file, path, fill, pctSpan)
     .catch(err => {
-      console.warn('[分布式上传失败，回退到主 R2 分片上传]', err?.message || err);
-      showSnackbar('分布式存储不可用，使用主 R2 上传', '', null);
+      console.warn('[distributed upload fallback]', err?.message || err);
+      showSnackbar(tr('upload.distributedFallback'), '', null);
       return uploadMultipart(file, path, fill, pctSpan);
     });
 }
@@ -2707,7 +3512,7 @@ async function uploadMultipart(file, path, fill, pctSpan) {
   const chunkSize = Math.min(MULTIPART_MAX_CHUNK, Math.max(MULTIPART_DEFAULT_CHUNK, Math.ceil(file.size / MULTIPART_MAX_PARTS)));
   const totalParts = Math.ceil(file.size / chunkSize);
   if (totalParts > MULTIPART_MAX_PARTS) {
-    fill.classList.add('error'); pctSpan.textContent = '文件过大';
+    fill.classList.add('error'); pctSpan.textContent = tr('upload.fileTooLarge');
     throw new Error('too many multipart chunks');
   }
 
@@ -2807,8 +3612,8 @@ async function uploadDistributed(file, path, fill, pctSpan) {
     })
   });
   if (!initRes.ok) {
-    const errMsg = await fetchErrorMessage(initRes, '分布式存储不可用');
-    throw new Error(errMsg + (initRes.status === 409 ? '（文件过小）' : ''));
+    const errMsg = await fetchErrorMessage(initRes, tr('upload.distributedUnavailable'));
+    throw new Error(errMsg + (initRes.status === 409 ? tr('upload.fileTooSmallSuffix') : ''));
   }
   const session = await initRes.json();
   const sessionId = session.sessionId;
@@ -2817,8 +3622,8 @@ async function uploadDistributed(file, path, fill, pctSpan) {
   // 打印分片分布情况到控制台，便于确认是否真正分布
   if (session.distribution && session.distribution.length > 0) {
     const totalBytes = session.distribution.reduce((s, d) => s + d.bytes, 0);
-    console.log('[分布式存储] 分片分布 (' + formatSize(totalBytes) + ')：',
-      session.distribution.map(d => d.nodeName + ': ' + d.parts + ' 个分片, ' + formatSize(d.bytes)).join(' | '));
+    console.log('[distributed] (' + formatSize(totalBytes) + '):',
+      session.distribution.map(d => d.nodeName + ': ' + d.parts + tr('upload.partsLog') + ', ' + formatSize(d.bytes)).join(' | '));
   }
 
   let uploadedBytes = 0;
@@ -2869,9 +3674,9 @@ function uploadDistributedPart(partInfo, chunk, onProgress) {
     };
     xhr.onload = () => {
       if (xhr.status >= 200 && xhr.status < 300) resolve();
-      else reject(new Error('分片 ' + (partInfo.partNumber || '?') + ' 上传失败 (HTTP ' + xhr.status + ')：' + (xhr.responseText || '').slice(0, 120)));
+      else reject(new Error(tr('upload.partFailed', { n: partInfo.partNumber || '?', status: xhr.status, detail: (xhr.responseText || '').slice(0, 120) })));
     };
-    xhr.onerror = () => reject(new Error('分片 ' + (partInfo.partNumber || '?') + ' 网络错误：' + partInfo.uploadUrl));
+    xhr.onerror = () => reject(new Error(tr('upload.partNetworkError', { n: partInfo.partNumber || '?', url: partInfo.uploadUrl })));
     xhr.send(chunk);
   });
 }
@@ -2889,7 +3694,7 @@ function closeStorageNodes() {
 async function loadStorageNodes() {
   const list = document.getElementById('storageNodeList');
   if (!list) return;
-  list.innerHTML = '<div class="node-row"><div class="node-row-main"><div class="node-row-sub">加载中...</div></div></div>';
+  list.innerHTML = '<div class="node-row"><div class="node-row-main"><div class="node-row-sub">' + escapeHtml(tr('common.loading')) + '</div></div></div>';
   try {
     const res = await fetch('/api/storage-nodes');
     // 尝试解析 JSON，如果响应不是 JSON（如 Worker 崩溃返回的 HTML），则优雅降级
@@ -2898,7 +3703,7 @@ async function loadStorageNodes() {
       data = await res.json();
     } catch {
       // 响应不是有效 JSON，可能服务器出错
-      if (list) list.innerHTML = '<div class="node-row"><div class="node-row-main"><div class="node-row-sub">服务器响应异常，请刷新页面重试</div></div></div>';
+      if (list) list.innerHTML = '<div class="node-row"><div class="node-row-main"><div class="node-row-sub">' + escapeHtml(tr('nodes.invalidResponse')) + '</div></div></div>';
       return;
     }
     if (!res.ok) {
@@ -2907,43 +3712,44 @@ async function loadStorageNodes() {
     const externalNodes = Array.isArray(data?.nodes) ? data.nodes : [];
     // Always include main account as the first node
     const allNodes = [
-      { id: 'main', name: '主控账号', url: '本地 R2 存储桶', enabled: true },
+      { id: 'main', name: tr('common.mainAccount'), url: tr('common.localBucket'), enabled: true },
       ...externalNodes
     ];
     renderStorageNodes(allNodes);
   } catch (err) {
     console.warn('loadStorageNodes failed:', err?.message || err);
-    if (list) list.innerHTML = '<div class="node-row"><div class="node-row-main"><div class="node-row-sub">加载失败：' + escapeHtml((err?.message || '网络错误').slice(0, 40)) + '</div></div></div>';
+    if (list) list.innerHTML = '<div class="node-row"><div class="node-row-main"><div class="node-row-sub">' + escapeHtml(tr('nodes.loadFailedPrefix', { msg: (err?.message || tr('nodes.networkError')).slice(0, 40) })) + '</div></div></div>';
   }
 }
 function renderStorageNodes(nodes) {
   const list = document.getElementById('storageNodeList');
   if (!list) return;
   if (!nodes.length) {
-    list.innerHTML = '<div class="node-row"><div class="node-row-main"><div class="node-row-sub">暂无存储节点，大于 512KB 的文件将分布到外部节点</div></div></div>';
+    list.innerHTML = '<div class="node-row"><div class="node-row-main"><div class="node-row-sub">' + escapeHtml(tr('nodes.emptyNodes')) + '</div></div></div>';
     return;
   }
   list.innerHTML = '';
   nodes.forEach(node => {
     const isMain = node.id === 'main';
+    const displayName = isMain ? tr('common.mainAccount') : (node.name || node.id || '');
     const row = document.createElement('div');
     row.className = 'node-row';
     const main = document.createElement('div');
     main.className = 'node-row-main';
     const title = document.createElement('div');
     title.className = 'node-row-title';
-    title.textContent = node.name || node.id || '';
+    title.textContent = displayName;
     const sub = document.createElement('div');
     sub.className = 'node-row-sub';
-    sub.textContent = isMain ? '本地 R2 存储桶' : ((node.url || '') + ' \u00B7 ' + (node.enabled !== false ? '启用' : '停用'));
+    sub.textContent = isMain ? tr('common.localBucket') : ((node.url || '') + ' \u00B7 ' + (node.enabled !== false ? tr('nodes.enabled') : tr('nodes.disabled')));
     main.append(title, sub);
 
     const viewBtn = document.createElement('button');
     viewBtn.className = 'icon-btn';
-    viewBtn.title = '查看R2文件';
+    viewBtn.title = tr('nodes.viewR2Files');
     viewBtn.innerHTML = '<span class="material-icons-round">folder_open</span>';
     viewBtn.addEventListener('click', function() {
-      viewNodeR2Files(node.id, node.name || node.id);
+      viewNodeR2Files(node.id, displayName);
     });
 
     row.append(main, viewBtn);
@@ -2952,7 +3758,7 @@ function renderStorageNodes(nodes) {
     if (!isMain) {
       const testBtn = document.createElement('button');
       testBtn.className = 'icon-btn';
-      testBtn.title = '测试';
+      testBtn.title = tr('nodes.test');
       testBtn.innerHTML = '<span class="material-icons-round">network_check</span>';
       testBtn.addEventListener('click', function() {
         testStorageNode(node.id);
@@ -2960,7 +3766,7 @@ function renderStorageNodes(nodes) {
 
       const delBtn = document.createElement('button');
       delBtn.className = 'icon-btn';
-      delBtn.title = '删除';
+      delBtn.title = tr('common.delete');
       delBtn.innerHTML = '<span class="material-icons-round">delete_outline</span>';
       delBtn.addEventListener('click', function() {
         deleteStorageNode(node.id);
@@ -2979,34 +3785,34 @@ async function saveStorageNode() {
   const name = document.getElementById('nodeNameInput')?.value?.trim();
   const url = document.getElementById('nodeUrlInput')?.value?.trim();
   const token = document.getElementById('nodeTokenInput')?.value?.trim();
-  if (!name || !url || !token) { showSnackbar('请填写节点名称、地址和密钥'); return; }
+  if (!name || !url || !token) { showSnackbar(tr('nodes.missingFields')); return; }
   const res = await fetch('/api/storage-nodes', {
     method: 'POST',
     headers: jsonHeaders(),
     body: JSON.stringify({ name, url, token })
   });
-  if (!res.ok) { showSnackbar('保存节点失败'); return; }
+  if (!res.ok) { showSnackbar(tr('nodes.saveFailed')); return; }
   document.getElementById('nodeNameInput').value = '';
   document.getElementById('nodeUrlInput').value = '';
   document.getElementById('nodeTokenInput').value = '';
-  showSnackbar('节点已保存');
+  showSnackbar(tr('nodes.saved'));
   loadStorageNodes();
 }
 async function deleteStorageNode(id) {
-  if (!confirm('确定删除这个存储节点？')) return;
+  if (!confirm(tr('nodes.confirmDelete'))) return;
   const res = await fetch('/api/storage-nodes?id=' + encodeURIComponent(id), { method: 'DELETE', headers: CSRF_HEADER });
-  showSnackbar(res.ok ? '节点已删除' : '删除节点失败');
+  showSnackbar(res.ok ? tr('nodes.deleted') : tr('nodes.deleteFailed'));
   loadStorageNodes();
 }
 async function testStorageNode(id) {
   const res = await fetch('/api/storage-nodes/test?id=' + encodeURIComponent(id), { method: 'POST', headers: CSRF_HEADER });
   const data = await res.json().catch(() => ({}));
   if (res.ok) {
-    showSnackbar('节点正常，容量 ' + formatSize(data.used || 0) + ' / ' + formatSize(data.total || STORAGE_TOTAL));
+    showSnackbar(tr('nodes.testOk', { used: formatSize(data.used || 0), total: formatSize(data.total || STORAGE_TOTAL) }));
   } else if (data.ping && data.storage === false) {
-    showSnackbar('节点可连接，但容量接口不可用，请更新节点 Worker');
+    showSnackbar(tr('nodes.testNoStorage'));
   } else {
-    showSnackbar('节点连接失败');
+    showSnackbar(tr('nodes.testFail'));
   }
 }
 
@@ -3033,9 +3839,9 @@ function viewNodeR2Files(nodeId, nodeName) {
   if (nodeList) nodeList.style.display = 'none';
   if (nodeForm) nodeForm.style.display = 'none';
   if (r2fileView) r2fileView.classList.add('open');
-  if (r2fileTitle) r2fileTitle.textContent = 'R2 文件 — ' + escapeHtml(nodeName);
+  if (r2fileTitle) r2fileTitle.textContent = tr('nodes.r2TitlePrefix') + nodeName;
 
-  document.getElementById('r2fileList').innerHTML = '<div style="padding:16px;color:var(--on-surface-variant);text-align:center">加载中...</div>';
+  document.getElementById('r2fileList').innerHTML = '<div style="padding:16px;color:var(--on-surface-variant);text-align:center">' + escapeHtml(tr('common.loading')) + '</div>';
   document.getElementById('r2fileStats').textContent = '';
   document.getElementById('r2fileLoadMore').style.display = 'none';
 
@@ -3065,9 +3871,9 @@ async function loadNodeR2Files() {
   if (!list) return;
 
   if (!r2fileCursor) {
-    list.innerHTML = '<div style="padding:16px;color:var(--on-surface-variant);text-align:center"><span class="material-icons-round" style="animation:spin 1s linear infinite;display:block;margin:0 auto 8px">sync</span>正在获取文件列表...</div>';
+    list.innerHTML = '<div style="padding:16px;color:var(--on-surface-variant);text-align:center"><span class="material-icons-round" style="animation:spin 1s linear infinite;display:block;margin:0 auto 8px">sync</span>' + escapeHtml(tr('common.loading')) + '</div>';
   } else {
-    if (loadBtn) { loadBtn.disabled = true; loadBtn.textContent = '加载中...'; }
+    if (loadBtn) { loadBtn.disabled = true; loadBtn.textContent = tr('common.loading'); }
   }
 
   try {
@@ -3091,8 +3897,8 @@ async function loadNodeR2Files() {
 
     const totalSize = r2fileAllObjects.reduce((sum, o) => sum + (o.size || 0), 0);
     if (stats) {
-      stats.textContent = '共 ' + r2fileAllObjects.length + ' 个对象，总大小 ' + formatSize(totalSize) +
-        (r2fileTruncated ? '（还有更多...）' : '');
+      stats.textContent = tr('nodes.r2Stats', { count: r2fileAllObjects.length, size: formatSize(totalSize) }) +
+        (r2fileTruncated ? tr('nodes.r2More') : '');
     }
 
     renderNodeR2Files(r2fileAllObjects);
@@ -3101,9 +3907,9 @@ async function loadNodeR2Files() {
       loadMore.style.display = r2fileTruncated ? '' : 'none';
     }
   } catch (err) {
-    if (list) list.innerHTML = '<div style="padding:16px;color:var(--error);text-align:center">加载失败：' + escapeHtml(err.message || '未知错误') + '</div>';
+    if (list) list.innerHTML = '<div style="padding:16px;color:var(--error);text-align:center">' + escapeHtml(tr('nodes.loadFailedPrefix', { msg: err.message || tr('common.unknownError') })) + '</div>';
   } finally {
-    if (loadBtn) { loadBtn.disabled = false; loadBtn.textContent = '加载更多...'; }
+    if (loadBtn) { loadBtn.disabled = false; loadBtn.textContent = tr('nodes.loadMore'); }
   }
 }
 
@@ -3112,7 +3918,7 @@ function renderNodeR2Files(objects) {
   if (!list) return;
 
   if (!objects.length) {
-    list.innerHTML = '<div style="padding:24px;color:var(--on-surface-variant);text-align:center">此节点暂无 R2 对象</div>';
+    list.innerHTML = '<div style="padding:24px;color:var(--on-surface-variant);text-align:center">' + escapeHtml(tr('nodes.r2Empty')) + '</div>';
     return;
   }
 
@@ -3129,7 +3935,7 @@ function createFolder() {
   if (!name) return;
   const path = currentPath ? currentPath + '/' + name : name;
   fetch('/api/mkdir', { method: 'POST', headers: jsonHeaders(), body: JSON.stringify({path}) })
-    .then(r => r.ok ? (showSnackbar('文件夹已创建'), location.reload()) : showSnackbar('创建失败'));
+    .then(r => r.ok ? (showSnackbar(tr('folderModal.created')), location.reload()) : showSnackbar(tr('folderModal.createFailed')));
 }
 
 // ── Sort ──
@@ -3141,7 +3947,7 @@ function sortTable(by) {
   rows.sort((a, b) => {
     const aVal = a.dataset[by] || ''; const bVal = b.dataset[by] || '';
     if (by === 'size') return (parseInt(aVal) - parseInt(bVal)) * sortDir;
-    return aVal.localeCompare(bVal, 'zh-CN') * sortDir;
+    return aVal.localeCompare(bVal, APP_LANG === 'zh-CN' ? 'zh-CN' : 'zh-TW') * sortDir;
   });
   rows.forEach(r => tbody.append(r));
 }
@@ -3155,6 +3961,8 @@ function applyUiTheme(theme) {
   if (select) select.value = value;
 }
 function openSettings() {
+  const langSelect = document.getElementById('uiLangSelect');
+  if (langSelect) langSelect.value = APP_LANG;
   document.getElementById('settingsModal')?.classList.add('open');
   refreshBgPreview();
 }
@@ -3163,8 +3971,8 @@ async function saveUiTheme(theme) {
   applyUiTheme(theme);
   try {
     await fetch('/api/ui-settings', { method: 'PUT', headers: jsonHeaders(), body: JSON.stringify({ theme: theme === 'hollow' ? 'hollow' : 'default' }) });
-    showSnackbar('界面风格已切换');
-  } catch (_) { showSnackbar('界面风格已本地切换，服务器保存失败'); }
+    showSnackbar(tr('settings.themeChanged'));
+  } catch (_) { showSnackbar(tr('settings.themeSavedLocalOnly')); }
 }
 function applyDriveBackgroundUrl(url) {
   if (window.__driveBgObjectUrl && window.__driveBgObjectUrl !== url) { URL.revokeObjectURL(window.__driveBgObjectUrl); window.__driveBgObjectUrl = ''; }
@@ -3214,11 +4022,13 @@ function refreshBgPreview() {
   if (src && document.body.classList.contains('has-custom-bg')) {
     preview.classList.remove('empty'); preview.style.backgroundImage = 'url(' + JSON.stringify(src).slice(1, -1) + ')'; preview.textContent = '';
   } else {
-    preview.classList.add('empty'); preview.style.backgroundImage = ''; preview.textContent = '尚未设置自定义壁纸';
+    preview.classList.add('empty'); preview.style.backgroundImage = ''; preview.textContent = tr('settings.noBg');
   }
 }
 async function loadUiSettings() {
   applyUiTheme(localStorage.getItem('uiTheme') || 'default');
+  const langSelect = document.getElementById('uiLangSelect');
+  if (langSelect) langSelect.value = APP_LANG;
   try {
     const res = await fetch('/api/ui-settings');
     if (!res.ok) return;
@@ -3232,27 +4042,27 @@ async function handleBgFileInput(e) {
   const file = e.target.files && e.target.files[0];
   e.target.value = '';
   if (!file) return;
-  if (!String(file.type || '').startsWith('image/')) { showSnackbar('请选择图片文件'); return; }
-  if (file.size > 8 * 1024 * 1024) { showSnackbar('图片不能超过 8MB'); return; }
-  showSnackbar('正在上传壁纸...');
+  if (!String(file.type || '').startsWith('image/')) { showSnackbar(tr('settings.chooseImgFile')); return; }
+  if (file.size > 8 * 1024 * 1024) { showSnackbar(tr('settings.imgTooLarge')); return; }
+  showSnackbar(tr('settings.uploadingBg'));
   try {
     const res = await fetch('/api/ui-background', { method: 'PUT', headers: Object.assign({ 'Content-Type': file.type || 'image/jpeg' }, CSRF_HEADER), body: file });
-    if (!res.ok) throw new Error(await fetchErrorMessage(res, '上传失败'));
+    if (!res.ok) throw new Error(await fetchErrorMessage(res, tr('settings.bgUploadFailed')));
     const data = await res.json().catch(() => ({}));
     await clearCachedDriveBackground();
     const url = data.url || '/api/ui-background';
     await applyCachedDriveBackground(url + (url.includes('?') ? '&' : '?') + 'v=' + encodeURIComponent(data.updatedAt || Date.now()));
     refreshBgPreview();
-    showSnackbar('壁纸已更新');
-  } catch (err) { showSnackbar('设置壁纸失败：' + (err.message || '未知错误')); }
+    showSnackbar(tr('settings.bgUpdated'));
+  } catch (err) { showSnackbar(tr('settings.setBgFailed', { msg: err.message || tr('common.unknownError') })); }
 }
 async function clearDriveBackground() {
-  if (!confirm('确定清除自定义壁纸？')) return;
+  if (!confirm(tr('settings.confirmClearBg'))) return;
   try {
     const res = await fetch('/api/ui-background', { method: 'DELETE', headers: CSRF_HEADER });
-    if (!res.ok) throw new Error(await fetchErrorMessage(res, '清除失败'));
-    await clearCachedDriveBackground(); applyDriveBackgroundUrl(''); refreshBgPreview(); showSnackbar('已恢复默认壁纸');
-  } catch (err) { showSnackbar('清除壁纸失败：' + (err.message || '未知错误')); }
+    if (!res.ok) throw new Error(await fetchErrorMessage(res, tr('settings.clearBgFailed')));
+    await clearCachedDriveBackground(); applyDriveBackgroundUrl(''); refreshBgPreview(); showSnackbar(tr('settings.restoredDefaultBg'));
+  } catch (err) { showSnackbar(tr('settings.clearBgFailedPrefix', { msg: err.message || tr('common.unknownError') })); }
 }
 
 // ── Logout ──
@@ -3279,7 +4089,7 @@ async function checkVersionUpdate(force = false) {
     }
   }
 
-  if (tooltipBody) tooltipBody.textContent = '正在检查更新...';
+  if (tooltipBody) tooltipBody.textContent = tr('version.checkingFull');
 
   try {
     const res = await fetch(VERSION_CHECK_URL, { cache: 'no-cache' });
@@ -3291,7 +4101,7 @@ async function checkVersionUpdate(force = false) {
     applyVersionResult(data, now);
   } catch (err) {
     console.warn('[versionCheck] fetch failed:', err.message || err);
-    if (tooltipBody) tooltipBody.textContent = '无法获取最新版本信息，请检查网络连接。点击此处重试。';
+    if (tooltipBody) tooltipBody.textContent = tr('version.fetchFailed');
   }
 }
 
@@ -3303,37 +4113,37 @@ function applyVersionResult(data, checkedAt) {
   const latestVersion = data.version || '?';
   const latestCode = Number(data.versionCode || 0);
   const releaseDate = data.releaseDate || '';
-  const releaseNotes = data.releaseNotes || '暂无更新说明';
+  const releaseNotes = data.releaseNotes || tr('version.noReleaseNotes');
   const downloadUrl = data.downloadUrl || 'https://github.com/HandsomeMJZ/R2-Cloud-Drive';
 
   const agoMin = checkedAt ? Math.max(0, Math.floor((Date.now() - checkedAt) / 60000)) : 0;
-  const agoStr = agoMin < 1 ? '刚刚' : (agoMin + ' 分钟前');
+  const agoStr = agoMin < 1 ? tr('version.justNow') : tr('version.minutesAgo', { n: agoMin });
 
   if (latestCode > CURRENT_VERSION_CODE) {
     if (badge) badge.classList.add('show');
     if (tooltipBody) {
       tooltipBody.innerHTML =
-        '<span style="color:var(--error);font-weight:600">发现新版本 v' + escapeHtml(latestVersion) + '</span><br>' +
-        '当前版本：v' + escapeHtml(CURRENT_VERSION) + '<br>' +
-        '发布日期：' + escapeHtml(releaseDate || '未知') + '<br>' +
+        '<span style="color:var(--error);font-weight:600">' + escapeHtml(tr('version.foundNew', { version: latestVersion })) + '</span><br>' +
+        escapeHtml(tr('version.currentVersion', { version: CURRENT_VERSION })) + '<br>' +
+        escapeHtml(tr('version.releaseDate', { date: releaseDate || tr('version.unknown') })) + '<br>' +
         '<span style="display:block;margin-top:6px;padding-top:6px;border-top:1px solid var(--outline)">' + escapeHtml(releaseNotes) + '</span>' +
-        '<span style="display:block;margin-top:8px;font-size:11px;color:var(--on-surface-variant)">上次检查：' + agoStr + ' · 点击版本号重新检查</span>';
+        '<span style="display:block;margin-top:8px;font-size:11px;color:var(--on-surface-variant)">' + escapeHtml(tr('version.lastCheck', { ago: agoStr })) + '</span>';
     }
     if (tooltipLink) {
       tooltipLink.href = downloadUrl;
-      tooltipLink.textContent = '前往下载最新版本 →';
+      tooltipLink.textContent = tr('version.goDownload');
     }
   } else {
     if (badge) badge.classList.remove('show');
     if (tooltipBody) {
       tooltipBody.innerHTML =
-        '<span style="color:var(--success);font-weight:600">已是最新版本</span><br>' +
-        '当前版本：v' + escapeHtml(CURRENT_VERSION) + '<br>' +
-        '远程版本：v' + escapeHtml(latestVersion) +
-        '<span style="display:block;margin-top:6px;font-size:11px;color:var(--on-surface-variant)">上次检查：' + agoStr + ' · 点击版本号重新检查</span>';
+        '<span style="color:var(--success);font-weight:600">' + escapeHtml(tr('version.upToDate')) + '</span><br>' +
+        escapeHtml(tr('version.currentVersion', { version: CURRENT_VERSION })) + '<br>' +
+        escapeHtml(tr('version.remoteVersion', { version: latestVersion })) +
+        '<span style="display:block;margin-top:6px;font-size:11px;color:var(--on-surface-variant)">' + escapeHtml(tr('version.lastCheck', { ago: agoStr })) + '</span>';
     }
     if (tooltipLink) {
-      tooltipLink.textContent = '前往 GitHub 查看 →';
+      tooltipLink.textContent = tr('version.viewGithub');
     }
   }
 }
@@ -3359,7 +4169,8 @@ document.addEventListener('DOMContentLoaded', () => {
 </html>`;
 }
 
-function renderLoginPage(error = '', siteTitle = 'R2 云盘', cloudIconUrl = '', loginBackgroundUrl = '') {
+function renderLoginPage(error = '', siteTitle = '', cloudIconUrl = '', loginBackgroundUrl = '', lang = DEFAULT_LANG) {
+  const effectiveSiteTitle = siteTitle || t(lang, 'common.siteTitle');
   const bgUrl = String(loginBackgroundUrl || '').trim();
   const loginBg = bgUrl
     ? `<img class="login-bg-image" src="${escapeAttr(bgUrl)}" alt="" aria-hidden="true">`
@@ -3367,23 +4178,26 @@ function renderLoginPage(error = '', siteTitle = 'R2 云盘', cloudIconUrl = '',
   return renderHTML(`
 <div class="login-wrap">
   ${loginBg}
-  <button class="icon-btn login-theme-toggle" id="darkModeToggle" title="夜间模式" onclick="toggleDarkMode(event)">
-    <span class="material-icons-round">dark_mode</span>
-  </button>
+  <div class="login-top-actions">
+    ${renderLangToggleButton(lang)}
+    <button class="icon-btn" id="darkModeToggle" title="${escapeAttr(t(lang, 'drive.darkMode'))}" onclick="toggleDarkMode(event)">
+      <span class="material-icons-round">dark_mode</span>
+    </button>
+  </div>
   <div class="login-card">
     <div class="login-logo">
       ${renderLogoIcon(cloudIconUrl)}
-      <h1 class="login-title">${siteTitle}</h1>
-      <p class="login-sub">安全访问您的云端文件</p>
+      <h1 class="login-title">${escapeHtml(effectiveSiteTitle)}</h1>
+      <p class="login-sub">${escapeHtml(t(lang, 'login.subtitle'))}</p>
     </div>
-    <label class="field-label" for="pwd">访问密码</label>
-    <input class="text-field" id="pwd" type="password" placeholder="请输入密码" autofocus
+    <label class="field-label" for="pwd">${escapeHtml(t(lang, 'login.pwdLabel'))}</label>
+    <input class="text-field" id="pwd" type="password" placeholder="${escapeAttr(t(lang, 'login.pwdPlaceholder'))}" autofocus
       onkeydown="if(event.key==='Enter')login()">
-        <p class="login-error" id="loginError">${error}</p>
-    <button class="login-btn" onclick="login()">登录</button>
+        <p class="login-error" id="loginError">${escapeHtml(error)}</p>
+    <button class="login-btn" onclick="login()">${escapeHtml(t(lang, 'login.submit'))}</button>
     <div style="margin-top:24px;font-size:13px;color:var(--on-surface-variant)">
       <a href="/shared" style="color:var(--primary);text-decoration:none;display:flex;align-items:center;justify-content:center;gap:4px">
-        <span class="material-icons-round" style="font-size:16px">folder_shared</span> 访问共享文件夹
+        <span class="material-icons-round" style="font-size:16px">folder_shared</span> ${escapeHtml(t(lang, 'login.visitShared'))}
       </a>
     </div>
   </div>
@@ -3393,15 +4207,16 @@ function login() {
   const pwd = document.getElementById('pwd').value;
   fetch('/api/login', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({password: pwd}) })
     .then(r => r.json()).then(d => {
-      if (d.ok) location.href = '/'; else document.getElementById('loginError').textContent = '密码错误，请重试';
+      if (d.ok) location.href = '/'; else document.getElementById('loginError').textContent = ${jsString(t(lang, 'login.invalidPwd'))};
     });
 }
 </script>
-`, siteTitle + ' - 登录');
+`, `${effectiveSiteTitle} - ${t(lang, 'login.titleSuffix')}`, lang);
 }
 
 // ── Shared Folder Page (public, download only) ──
-function renderSharedPage(folders, files, currentPath, siteTitle, cloudIconUrl = '') {
+function renderSharedPage(folders, files, currentPath, siteTitle = '', cloudIconUrl = '', lang = DEFAULT_LANG) {
+  const effectiveSiteTitle = siteTitle || t(lang, 'common.siteTitle');
   const pathParts = currentPath ? currentPath.split('/').filter(Boolean) : [];
   const sharedBase = '/shared';
   const sharedPrefix = SHARED_PREFIX;
@@ -3409,7 +4224,7 @@ function renderSharedPage(folders, files, currentPath, siteTitle, cloudIconUrl =
   const breadcrumb = `<nav class="breadcrumb">
     <div class="breadcrumb-item">
       <a class="breadcrumb-link" href="${sharedBase}">
-        <span class="material-icons-round" style="font-size:18px;vertical-align:middle">folder_shared</span> 共享文件夹
+        <span class="material-icons-round" style="font-size:18px;vertical-align:middle">folder_shared</span> ${escapeHtml(t(lang, 'shared.folder'))}
       </a>
     </div>
     ${pathParts.map((part, i) => {
@@ -3428,14 +4243,15 @@ function renderSharedPage(folders, files, currentPath, siteTitle, cloudIconUrl =
 <header class="app-bar">
   <a class="app-bar-logo" href="${sharedBase}">
     ${renderLogoIcon(cloudIconUrl)}
-    <span class="app-bar-title">${siteTitle} - 共享</span>
+    <span class="app-bar-title">${escapeHtml(effectiveSiteTitle)} - ${escapeHtml(t(lang, 'shared.titleSuffix'))}</span>
   </a>
   <div class="app-bar-spacer"></div>
   <div class="app-bar-actions">
-    <button class="icon-btn" id="darkModeToggle" title="夜间模式" onclick="toggleDarkMode(event)">
+    ${renderLangToggleButton(lang)}
+    <button class="icon-btn" id="darkModeToggle" title="${escapeAttr(t(lang, 'drive.darkMode'))}" onclick="toggleDarkMode(event)">
       <span class="material-icons-round">dark_mode</span>
     </button>
-    <button class="icon-btn" title="登录管理" onclick="location.href='/'">
+    <button class="icon-btn" title="${escapeAttr(t(lang, 'shared.loginManage'))}" onclick="location.href='/'">
       <span class="material-icons-round">login</span>
     </button>
   </div>
@@ -3445,14 +4261,14 @@ function renderSharedPage(folders, files, currentPath, siteTitle, cloudIconUrl =
   <nav class="sidebar">
     <div class="sidebar-section">
       <a class="sidebar-item active" href="${sharedBase}">
-        <span class="material-icons-round">folder_shared</span> 共享文件夹
+        <span class="material-icons-round">folder_shared</span> ${escapeHtml(t(lang, 'shared.folder'))}
       </a>
     </div>
     <div class="sidebar-divider"></div>
     <div class="sidebar-section">
-      <div class="sidebar-label">提示</div>
+      <div class="sidebar-label">${escapeHtml(t(lang, 'shared.tipLabel'))}</div>
       <div class="sidebar-item" style="cursor:default;color:var(--on-surface-variant);font-weight:400;font-size:13px;line-height:1.5;padding:8px 16px;height:auto;border-radius:8px;">
-        此文件夹内容公开共享，仅支持下载查看。如需管理文件，请登录账号。
+        ${escapeHtml(t(lang, 'shared.notice'))}
       </div>
     </div>
   </nav>
@@ -3463,10 +4279,10 @@ function renderSharedPage(folders, files, currentPath, siteTitle, cloudIconUrl =
         <div class="toolbar">
       <div class="toolbar-right">
         <div class="view-toggle">
-          <button class="view-toggle-btn" data-view="grid" onclick="setView('grid')" title="网格视图">
+          <button class="view-toggle-btn" data-view="grid" onclick="setView('grid')" title="${escapeAttr(t(lang, 'drive.gridView'))}">
             <span class="material-icons-round">grid_view</span>
           </button>
-          <button class="view-toggle-btn" data-view="list" onclick="setView('list')" title="列表视图">
+          <button class="view-toggle-btn" data-view="list" onclick="setView('list')" title="${escapeAttr(t(lang, 'drive.listView'))}">
             <span class="material-icons-round">view_list</span>
           </button>
         </div>
@@ -3491,8 +4307,8 @@ function renderSharedPage(folders, files, currentPath, siteTitle, cloudIconUrl =
     ${isEmpty ? `
     <div class="empty-state">
       <span class="material-icons-round">folder_shared</span>
-      <h3>共享文件夹为空</h3>
-      <p>管理员尚未分享任何文件到共享文件夹</p>
+      <h3>${escapeHtml(t(lang, 'shared.emptyTitle'))}</h3>
+      <p>${escapeHtml(t(lang, 'shared.emptyDesc'))}</p>
     </div>
     ` : `
     <!-- Grid View -->
@@ -3504,7 +4320,7 @@ function renderSharedPage(folders, files, currentPath, siteTitle, cloudIconUrl =
             <span class="material-icons-round" style="color:#F9AB00;font-size:32px">folder</span>
           </div>
           <div class="file-card-name">${escapeHtml(name)}</div>
-          <div class="file-card-meta"><span>文件夹</span></div>
+          <div class="file-card-meta"><span>${escapeHtml(t(lang, 'common.folder'))}</span></div>
         </div>`;
       }).join('')}
             ${files.map(file => {
@@ -3518,7 +4334,7 @@ function renderSharedPage(folders, files, currentPath, siteTitle, cloudIconUrl =
           <div class="file-card-name" title="${escapeAttr(file.name)}">${escapeHtml(file.name)}</div>
           <div class="file-card-meta">
             <span>${formatSize(size)}</span>
-            <span>${formatDate(file.uploaded)}</span>
+            <span>${formatDate(file.uploaded, lang)}</span>
           </div>
         </div>`;
       }).join('')}
@@ -3529,9 +4345,9 @@ function renderSharedPage(folders, files, currentPath, siteTitle, cloudIconUrl =
       <table class="file-list">
         <thead>
           <tr>
-            <th><div class="th-inner">名称</div></th>
-            <th><div class="th-inner">大小</div></th>
-            <th><div class="th-inner">修改时间</div></th>
+            <th><div class="th-inner">${escapeHtml(t(lang, 'drive.colName'))}</div></th>
+            <th><div class="th-inner">${escapeHtml(t(lang, 'drive.colSize'))}</div></th>
+            <th><div class="th-inner">${escapeHtml(t(lang, 'drive.colDate'))}</div></th>
             <th style="width:80px"></th>
           </tr>
         </thead>
@@ -3558,9 +4374,9 @@ function renderSharedPage(folders, files, currentPath, siteTitle, cloudIconUrl =
                 <span class="file-row-name" onclick="${jsAttr(`startDownload(${jsString(dlPath)}, ${size})`)}">${escapeHtml(file.name)}</span>
               </div></td>
               <td class="file-row-meta">${formatSize(size)}</td>
-              <td class="file-row-meta">${formatDate(file.uploaded)}</td>
+              <td class="file-row-meta">${formatDate(file.uploaded, lang)}</td>
               <td>
-                <button class="icon-btn" title="下载" onclick="${jsAttr(`startDownload(${jsString(dlPath)}, ${size})`)}">
+                <button class="icon-btn" title="${escapeAttr(t(lang, 'drive.download'))}" onclick="${jsAttr(`startDownload(${jsString(dlPath)}, ${size})`)}">
                   <span class="material-icons-round">download</span>
                 </button>
               </td>
@@ -3573,19 +4389,21 @@ function renderSharedPage(folders, files, currentPath, siteTitle, cloudIconUrl =
   </main>
 </div>
 
-`, siteTitle + ' - 共享');
+`, `${effectiveSiteTitle} - ${t(lang, 'shared.titleSuffix')}`, lang);
 }
 
-function renderShareMessagePage(title, message, siteTitle, cloudIconUrl = '') {
+function renderShareMessagePage(title, message, siteTitle = '', cloudIconUrl = '', lang = DEFAULT_LANG) {
+  const effectiveSiteTitle = siteTitle || t(lang, 'common.siteTitle');
   return renderHTML(`
 <header class="app-bar">
   <a class="app-bar-logo" href="/shared">
     ${renderLogoIcon(cloudIconUrl)}
-    <span class="app-bar-title">${escapeHtml(siteTitle)} - 分享</span>
+    <span class="app-bar-title">${escapeHtml(effectiveSiteTitle)} - ${escapeHtml(t(lang, 'share.titleSuffix'))}</span>
   </a>
   <div class="app-bar-spacer"></div>
   <div class="app-bar-actions">
-    <button class="icon-btn" id="darkModeToggle" title="夜间模式" onclick="toggleDarkMode(event)">
+    ${renderLangToggleButton(lang)}
+    <button class="icon-btn" id="darkModeToggle" title="${escapeAttr(t(lang, 'drive.darkMode'))}" onclick="toggleDarkMode(event)">
       <span class="material-icons-round">dark_mode</span>
     </button>
   </div>
@@ -3597,26 +4415,30 @@ function renderShareMessagePage(title, message, siteTitle, cloudIconUrl = '') {
     <p>${escapeHtml(message)}</p>
   </div>
 </main>
-`, siteTitle + ' - 分享');
+`, `${effectiveSiteTitle} - ${t(lang, 'share.titleSuffix')}`, lang);
 }
 
-function renderSharePasswordPage(share, siteTitle, cloudIconUrl = '', error = '') {
+function renderSharePasswordPage(share, siteTitle = '', cloudIconUrl = '', error = '', lang = DEFAULT_LANG) {
+  const effectiveSiteTitle = siteTitle || t(lang, 'common.siteTitle');
   return renderHTML(`
 <div class="login-wrap">
-  <button class="icon-btn login-theme-toggle" id="darkModeToggle" title="夜间模式" onclick="toggleDarkMode(event)">
-    <span class="material-icons-round">dark_mode</span>
-  </button>
+  <div class="login-top-actions">
+    ${renderLangToggleButton(lang)}
+    <button class="icon-btn" id="darkModeToggle" title="${escapeAttr(t(lang, 'drive.darkMode'))}" onclick="toggleDarkMode(event)">
+      <span class="material-icons-round">dark_mode</span>
+    </button>
+  </div>
   <div class="login-card">
     <div class="login-logo">
       ${renderLogoIcon(cloudIconUrl, 'lock')}
-      <h1 class="login-title">受保护的分享</h1>
+      <h1 class="login-title">${escapeHtml(t(lang, 'share.protectedTitle'))}</h1>
       <p class="login-sub">${escapeHtml(virtualPathName(share.path) || share.path)}</p>
     </div>
-    <label class="field-label" for="sharePwd">分享密码</label>
-    <input class="text-field" id="sharePwd" type="password" placeholder="请输入分享密码" autofocus
+    <label class="field-label" for="sharePwd">${escapeHtml(t(lang, 'share.pwdLabel'))}</label>
+    <input class="text-field" id="sharePwd" type="password" placeholder="${escapeAttr(t(lang, 'share.pwdPlaceholder'))}" autofocus
       onkeydown="if(event.key==='Enter')unlockShare()">
     <p class="login-error" id="shareError">${escapeHtml(error)}</p>
-    <button class="login-btn" onclick="unlockShare()">访问分享</button>
+    <button class="login-btn" onclick="unlockShare()">${escapeHtml(t(lang, 'share.unlockBtn'))}</button>
   </div>
 </div>
 <script>
@@ -3628,13 +4450,13 @@ function unlockShare() {
     body: JSON.stringify({id:${jsString(share.id)}, password})
   }).then(r => r.json().then(d => ({ok:r.ok, data:d}))).then(({ok, data}) => {
     if (ok && data.ok) location.reload();
-    else document.getElementById('shareError').textContent = data.error || '密码错误或分享不可用';
+    else document.getElementById('shareError').textContent = data.error || ${jsString(t(lang, 'share.unlockInvalid'))};
   }).catch(() => {
-    document.getElementById('shareError').textContent = '访问失败，请稍后重试';
+    document.getElementById('shareError').textContent = ${jsString(t(lang, 'share.unlockFailed'))};
   });
 }
 </script>
-`, siteTitle + ' - 分享访问');
+`, `${effectiveSiteTitle} - ${t(lang, 'share.accessTitleSuffix')}`, lang);
 }
 
 function shareDownloadHref(share, relativePath = '') {
@@ -3644,11 +4466,16 @@ function shareDownloadHref(share, relativePath = '') {
   return '/api/share-download?' + params.toString();
 }
 
-function renderConditionalSharePage(share, options = {}, siteTitle, cloudIconUrl = '') {
+function renderConditionalSharePage(share, options = {}, siteTitle = '', cloudIconUrl = '', lang = DEFAULT_LANG) {
+  const effectiveSiteTitle = siteTitle || t(lang, 'common.siteTitle');
   const currentPath = options.currentPath || '';
   const displayName = virtualPathName(share.path) || share.path;
-  const expiresText = share.expiresAt ? '有效期至 ' + formatDate(share.expiresAt) : '长期有效';
-  const limitText = share.maxAccesses ? ('已访问 ' + share.accessCount + ' / ' + share.maxAccesses + ' 次') : ('已访问 ' + share.accessCount + ' 次');
+  const expiresText = share.expiresAt
+    ? t(lang, 'share.expiresAt', { date: formatDate(share.expiresAt, lang) })
+    : t(lang, 'share.permanent');
+  const limitText = share.maxAccesses
+    ? t(lang, 'share.accessCountLimit', { count: share.accessCount, max: share.maxAccesses })
+    : t(lang, 'share.accessCount', { count: share.accessCount });
 
   if (share.targetType === 'file') {
     const file = options.file;
@@ -3660,11 +4487,12 @@ function renderConditionalSharePage(share, options = {}, siteTitle, cloudIconUrl
 <header class="app-bar">
   <a class="app-bar-logo" href="/s/${escapeAttr(share.id)}">
     ${renderLogoIcon(cloudIconUrl, 'ios_share')}
-    <span class="app-bar-title">${escapeHtml(siteTitle)} - 分享</span>
+    <span class="app-bar-title">${escapeHtml(effectiveSiteTitle)} - ${escapeHtml(t(lang, 'share.titleSuffix'))}</span>
   </a>
   <div class="app-bar-spacer"></div>
   <div class="app-bar-actions">
-    <button class="icon-btn" id="darkModeToggle" title="夜间模式" onclick="toggleDarkMode(event)">
+    ${renderLangToggleButton(lang)}
+    <button class="icon-btn" id="darkModeToggle" title="${escapeAttr(t(lang, 'drive.darkMode'))}" onclick="toggleDarkMode(event)">
       <span class="material-icons-round">dark_mode</span>
     </button>
   </div>
@@ -3673,7 +4501,7 @@ function renderConditionalSharePage(share, options = {}, siteTitle, cloudIconUrl
   <nav class="breadcrumb">
     <div class="breadcrumb-item">
       <a class="breadcrumb-link" href="/s/${escapeAttr(share.id)}">
-        <span class="material-icons-round" style="font-size:18px;vertical-align:middle">ios_share</span> 分享文件
+        <span class="material-icons-round" style="font-size:18px;vertical-align:middle">ios_share</span> ${escapeHtml(t(lang, 'share.fileBreadcrumb'))}
       </a>
     </div>
   </nav>
@@ -3684,19 +4512,19 @@ function renderConditionalSharePage(share, options = {}, siteTitle, cloudIconUrl
     <div class="file-card-name" title="${escapeAttr(file?.name || displayName)}">${escapeHtml(file?.name || displayName)}</div>
     <div class="file-card-meta">
       <span>${formatSize(size)}</span>
-      <span>${formatDate(file?.uploaded)}</span>
+      <span>${formatDate(file?.uploaded, lang)}</span>
     </div>
     <div class="file-card-actions">
-      <button class="icon-btn" title="下载" onclick="${jsAttr(`event.stopPropagation();startDownload(${jsString(file?.name || displayName)}, ${size})`)}">
+      <button class="icon-btn" title="${escapeAttr(t(lang, 'drive.download'))}" onclick="${jsAttr(`event.stopPropagation();startDownload(${jsString(file?.name || displayName)}, ${size})`)}">
         <span class="material-icons-round">download</span>
       </button>
     </div>
   </div>
   <p style="margin-top:16px;color:var(--on-surface-variant);font-size:13px">${escapeHtml(expiresText)} · ${escapeHtml(limitText)}</p>
-  ${!shareNeedsPassword(share) ? `<button class="btn-outlined" onclick="${jsAttr(`copyDownloadLink(${jsString(href)})`)}"><span class="material-icons-round">content_copy</span> 复制下载直链</button>
-  <p class="share-hint">直链无需登录或密码，分享过期、访问次数用完或取消分享后失效。</p>` : ''}
+  ${!shareNeedsPassword(share) ? `<button class="btn-outlined" onclick="${jsAttr(`copyDownloadLink(${jsString(href)})`)}"><span class="material-icons-round">content_copy</span> ${escapeHtml(t(lang, 'share.copyDirectLink'))}</button>
+  <p class="share-hint">${escapeHtml(t(lang, 'share.directLinkHint'))}</p>` : ''}
 </main>
-`, siteTitle + ' - 分享文件');
+`, `${effectiveSiteTitle} - ${t(lang, 'share.fileTitleSuffix')}`, lang);
   }
 
   const folders = options.folders || [];
@@ -3725,11 +4553,12 @@ function renderConditionalSharePage(share, options = {}, siteTitle, cloudIconUrl
 <header class="app-bar">
   <a class="app-bar-logo" href="${escapeAttr(base)}">
     ${renderLogoIcon(cloudIconUrl, 'ios_share')}
-    <span class="app-bar-title">${escapeHtml(siteTitle)} - 分享</span>
+    <span class="app-bar-title">${escapeHtml(effectiveSiteTitle)} - ${escapeHtml(t(lang, 'share.titleSuffix'))}</span>
   </a>
   <div class="app-bar-spacer"></div>
   <div class="app-bar-actions">
-    <button class="icon-btn" id="darkModeToggle" title="夜间模式" onclick="toggleDarkMode(event)">
+    ${renderLangToggleButton(lang)}
+    <button class="icon-btn" id="darkModeToggle" title="${escapeAttr(t(lang, 'drive.darkMode'))}" onclick="toggleDarkMode(event)">
       <span class="material-icons-round">dark_mode</span>
     </button>
   </div>
@@ -3738,12 +4567,12 @@ function renderConditionalSharePage(share, options = {}, siteTitle, cloudIconUrl
   <nav class="sidebar">
     <div class="sidebar-section">
       <a class="sidebar-item active" href="${escapeAttr(base)}">
-        <span class="material-icons-round">ios_share</span> 分享目录
+        <span class="material-icons-round">ios_share</span> ${escapeHtml(t(lang, 'share.folderSidebar'))}
       </a>
     </div>
     <div class="sidebar-divider"></div>
     <div class="sidebar-section">
-      <div class="sidebar-label">分享规则</div>
+      <div class="sidebar-label">${escapeHtml(t(lang, 'share.ruleLabel'))}</div>
       <div class="sidebar-item" style="cursor:default;color:var(--on-surface-variant);font-weight:400;font-size:13px;line-height:1.5;padding:8px 16px;height:auto;border-radius:8px;">
         ${escapeHtml(expiresText)}<br>${escapeHtml(limitText)}
       </div>
@@ -3754,10 +4583,10 @@ function renderConditionalSharePage(share, options = {}, siteTitle, cloudIconUrl
     <div class="toolbar">
       <div class="toolbar-right">
         <div class="view-toggle">
-          <button class="view-toggle-btn" data-view="grid" onclick="setView('grid')" title="网格视图">
+          <button class="view-toggle-btn" data-view="grid" onclick="setView('grid')" title="${escapeAttr(t(lang, 'drive.gridView'))}">
             <span class="material-icons-round">grid_view</span>
           </button>
-          <button class="view-toggle-btn" data-view="list" onclick="setView('list')" title="列表视图">
+          <button class="view-toggle-btn" data-view="list" onclick="setView('list')" title="${escapeAttr(t(lang, 'drive.listView'))}">
             <span class="material-icons-round">view_list</span>
           </button>
         </div>
@@ -3766,8 +4595,8 @@ function renderConditionalSharePage(share, options = {}, siteTitle, cloudIconUrl
     ${isEmpty ? `
     <div class="empty-state">
       <span class="material-icons-round">folder_open</span>
-      <h3>目录为空</h3>
-      <p>这个分享目录下暂无可访问文件</p>
+      <h3>${escapeHtml(t(lang, 'share.dirEmptyTitle'))}</h3>
+      <p>${escapeHtml(t(lang, 'share.dirEmptyDesc'))}</p>
     </div>
     ` : `
     <div id="fileGrid" class="file-grid">
@@ -3778,7 +4607,7 @@ function renderConditionalSharePage(share, options = {}, siteTitle, cloudIconUrl
             <span class="material-icons-round" style="color:#F9AB00;font-size:32px">folder</span>
           </div>
           <div class="file-card-name">${escapeHtml(name)}</div>
-          <div class="file-card-meta"><span>文件夹</span></div>
+          <div class="file-card-meta"><span>${escapeHtml(t(lang, 'common.folder'))}</span></div>
         </div>`;
       }).join('')}
       ${files.map(file => {
@@ -3793,7 +4622,7 @@ function renderConditionalSharePage(share, options = {}, siteTitle, cloudIconUrl
           <div class="file-card-name" title="${escapeAttr(file.name)}">${escapeHtml(file.name)}</div>
           <div class="file-card-meta">
             <span>${formatSize(size)}</span>
-            <span>${formatDate(file.uploaded)}</span>
+            <span>${formatDate(file.uploaded, lang)}</span>
           </div>
         </div>`;
       }).join('')}
@@ -3802,10 +4631,10 @@ function renderConditionalSharePage(share, options = {}, siteTitle, cloudIconUrl
       <table class="file-list">
         <thead>
           <tr>
-            <th><div class="th-inner">名称</div></th>
-            <th><div class="th-inner">大小</div></th>
-            <th><div class="th-inner">修改时间</div></th>
-            <th style="width:80px">操作</th>
+            <th><div class="th-inner">${escapeHtml(t(lang, 'drive.colName'))}</div></th>
+            <th><div class="th-inner">${escapeHtml(t(lang, 'drive.colSize'))}</div></th>
+            <th><div class="th-inner">${escapeHtml(t(lang, 'drive.colDate'))}</div></th>
+            <th style="width:80px">${escapeHtml(t(lang, 'drive.colAction'))}</th>
           </tr>
         </thead>
         <tbody>
@@ -3832,9 +4661,9 @@ function renderConditionalSharePage(share, options = {}, siteTitle, cloudIconUrl
                 <span class="file-row-name">${escapeHtml(file.name)}</span>
               </div></td>
               <td class="file-row-meta">${formatSize(size)}</td>
-              <td class="file-row-meta">${formatDate(file.uploaded)}</td>
+              <td class="file-row-meta">${formatDate(file.uploaded, lang)}</td>
               <td>
-                <button class="icon-btn" title="下载" onclick="${jsAttr(`event.stopPropagation();startDownload(${jsString(relative)}, ${size})`)}">
+                <button class="icon-btn" title="${escapeAttr(t(lang, 'drive.download'))}" onclick="${jsAttr(`event.stopPropagation();startDownload(${jsString(relative)}, ${size})`)}">
                   <span class="material-icons-round">download</span>
                 </button>
               </td>
@@ -3846,16 +4675,17 @@ function renderConditionalSharePage(share, options = {}, siteTitle, cloudIconUrl
     `}
   </main>
 </div>
-`, siteTitle + ' - 分享目录');
+`, `${effectiveSiteTitle} - ${t(lang, 'share.folderTitleSuffix')}`, lang);
 }
 
-function renderDrivePage(folders, files, currentPath, siteTitle, cloudIconUrl = '') {
+function renderDrivePage(folders, files, currentPath, siteTitle = '', cloudIconUrl = '', lang = DEFAULT_LANG) {
+  const effectiveSiteTitle = siteTitle || t(lang, 'common.siteTitle');
   const pathParts = currentPath ? currentPath.split('/').filter(Boolean) : [];
 
   const breadcrumb = `<nav class="breadcrumb">
     <div class="breadcrumb-item">
       <a class="breadcrumb-link" href="/">
-        <span class="material-icons-round" style="font-size:18px;vertical-align:middle">cloud</span> 我的云盘
+        <span class="material-icons-round" style="font-size:18px;vertical-align:middle">cloud</span> ${escapeHtml(t(lang, 'drive.myDrive'))}
       </a>
     </div>
     ${pathParts.map((part, i) => {
@@ -3873,15 +4703,15 @@ function renderDrivePage(folders, files, currentPath, siteTitle, cloudIconUrl = 
     return `<div class="file-card" data-name="${escapeAttr(name)}" data-size="0" onclick="${jsAttr(`handleFolderClick(event, ${jsString(name)}, ${jsString(href)})`)}"
         oncontextmenu="${jsAttr(`showCtxMenu(event, ${jsString(name)})`)}">
       <div class="file-card-top">
-        <button class="row-check" type="button" title="选择" onclick="${jsAttr(`event.stopPropagation();toggleSelect(${jsString(name)})`)}"><span class="material-icons-round">check</span></button>
+        <button class="row-check" type="button" title="${escapeAttr(t(lang, 'drive.select'))}" onclick="${jsAttr(`event.stopPropagation();toggleSelect(${jsString(name)})`)}"><span class="material-icons-round">check</span></button>
       </div>
       <div class="file-card-icon" style="background:#FFF8E1">
         <span class="material-icons-round" style="color:#F9AB00;font-size:32px">folder</span>
       </div>
       <div class="file-card-name">${escapeHtml(name)}</div>
-      <div class="file-card-meta"><span>文件夹</span></div>
+      <div class="file-card-meta"><span>${escapeHtml(t(lang, 'common.folder'))}</span></div>
       <div class="file-card-actions">
-        <button class="icon-btn" title="更多" onclick="${jsAttr(`event.stopPropagation();showCtxMenu(event, ${jsString(name)})`)}">
+        <button class="icon-btn" title="${escapeAttr(t(lang, 'drive.more'))}" onclick="${jsAttr(`event.stopPropagation();showCtxMenu(event, ${jsString(name)})`)}">
           <span class="material-icons-round">more_vert</span>
         </button>
       </div>
@@ -3895,7 +4725,7 @@ function renderDrivePage(folders, files, currentPath, siteTitle, cloudIconUrl = 
     return `<div class="file-card" data-name="${escapeAttr(file.name)}" data-size="${size}" onclick="${jsAttr(`handleFileClick(event, ${jsString(file.name)})`)}"
         oncontextmenu="${jsAttr(`showCtxMenu(event, ${jsString(file.name)})`)}">
       <div class="file-card-top">
-        <button class="row-check" type="button" title="选择" onclick="${jsAttr(`event.stopPropagation();toggleSelect(${jsString(file.name)})`)}"><span class="material-icons-round">check</span></button>
+        <button class="row-check" type="button" title="${escapeAttr(t(lang, 'drive.select'))}" onclick="${jsAttr(`event.stopPropagation();toggleSelect(${jsString(file.name)})`)}"><span class="material-icons-round">check</span></button>
       </div>
       <div class="file-card-icon" style="background:${color}18">
         <span class="material-icons-round" style="color:${color};font-size:32px">${icon}</span>
@@ -3903,13 +4733,13 @@ function renderDrivePage(folders, files, currentPath, siteTitle, cloudIconUrl = 
       <div class="file-card-name" title="${escapeAttr(file.name)}">${escapeHtml(file.name)}</div>
       <div class="file-card-meta">
         <span>${formatSize(size)}</span>
-        <span>${formatDate(file.uploaded)}</span>
+        <span>${formatDate(file.uploaded, lang)}</span>
       </div>
       <div class="file-card-actions">
-        <button class="icon-btn" title="下载" onclick="${jsAttr(`event.stopPropagation();startDownload(${jsString(path)}, ${size})`)}">
+        <button class="icon-btn" title="${escapeAttr(t(lang, 'drive.download'))}" onclick="${jsAttr(`event.stopPropagation();startDownload(${jsString(path)}, ${size})`)}">
           <span class="material-icons-round">download</span>
         </button>
-        <button class="icon-btn" title="更多" onclick="${jsAttr(`event.stopPropagation();showCtxMenu(event, ${jsString(file.name)})`)}">
+        <button class="icon-btn" title="${escapeAttr(t(lang, 'drive.more'))}" onclick="${jsAttr(`event.stopPropagation();showCtxMenu(event, ${jsString(file.name)})`)}">
           <span class="material-icons-round">more_vert</span>
         </button>
       </div>
@@ -3919,7 +4749,7 @@ function renderDrivePage(folders, files, currentPath, siteTitle, cloudIconUrl = 
     const renderFolderRow = (name) => {
     const href = '/?path=' + encodeURIComponent(currentPath ? currentPath + '/' + name : name);
     return `<tr data-name="${escapeAttr(name)}" data-size="0" data-date="" onclick="${jsAttr(`handleFolderClick(event, ${jsString(name)}, ${jsString(href)})`)}">
-      <td class="file-row-checkcell"><button class="row-check" type="button" title="选择" onclick="${jsAttr(`event.stopPropagation();toggleSelect(${jsString(name)})`)}"><span class="material-icons-round">check</span></button></td>
+      <td class="file-row-checkcell"><button class="row-check" type="button" title="${escapeAttr(t(lang, 'drive.select'))}" onclick="${jsAttr(`event.stopPropagation();toggleSelect(${jsString(name)})`)}"><span class="material-icons-round">check</span></button></td>
       <td><div class="file-row-icon">
         <span class="material-icons-round" style="color:#F9AB00;font-size:22px">folder</span>
         <span class="file-row-name">${escapeHtml(name)}</span>
@@ -3927,7 +4757,7 @@ function renderDrivePage(folders, files, currentPath, siteTitle, cloudIconUrl = 
       <td class="file-row-meta">—</td>
       <td class="file-row-meta">—</td>
       <td><div class="file-row-actions">
-        <button class="icon-btn" title="更多" onclick="${jsAttr(`event.stopPropagation();showCtxMenu(event, ${jsString(name)})`)}">
+        <button class="icon-btn" title="${escapeAttr(t(lang, 'drive.more'))}" onclick="${jsAttr(`event.stopPropagation();showCtxMenu(event, ${jsString(name)})`)}">
           <span class="material-icons-round">more_vert</span>
         </button>
       </div></td>
@@ -3939,18 +4769,18 @@ function renderDrivePage(folders, files, currentPath, siteTitle, cloudIconUrl = 
     const path = currentPath ? currentPath + '/' + file.name : file.name;
     const size = Number(file.size) || 0;
     return `<tr data-name="${escapeAttr(file.name)}" data-size="${size}" data-date="${escapeAttr(file.uploaded || '')}" onclick="${jsAttr(`handleFileClick(event, ${jsString(file.name)})`)}">
-      <td class="file-row-checkcell"><button class="row-check" type="button" title="选择" onclick="${jsAttr(`event.stopPropagation();toggleSelect(${jsString(file.name)})`)}"><span class="material-icons-round">check</span></button></td>
+      <td class="file-row-checkcell"><button class="row-check" type="button" title="${escapeAttr(t(lang, 'drive.select'))}" onclick="${jsAttr(`event.stopPropagation();toggleSelect(${jsString(file.name)})`)}"><span class="material-icons-round">check</span></button></td>
       <td><div class="file-row-icon">
         <span class="material-icons-round" style="color:${color};font-size:22px">${icon}</span>
         <span class="file-row-name">${escapeHtml(file.name)}</span>
       </div></td>
       <td class="file-row-meta">${formatSize(size)}</td>
-      <td class="file-row-meta">${formatDate(file.uploaded)}</td>
+      <td class="file-row-meta">${formatDate(file.uploaded, lang)}</td>
       <td><div class="file-row-actions">
-        <button class="icon-btn" title="下载" onclick="${jsAttr(`event.stopPropagation();startDownload(${jsString(path)}, ${size})`)}">
+        <button class="icon-btn" title="${escapeAttr(t(lang, 'drive.download'))}" onclick="${jsAttr(`event.stopPropagation();startDownload(${jsString(path)}, ${size})`)}">
           <span class="material-icons-round">download</span>
         </button>
-        <button class="icon-btn" title="更多" onclick="${jsAttr(`event.stopPropagation();showCtxMenu(event, ${jsString(file.name)})`)}">
+        <button class="icon-btn" title="${escapeAttr(t(lang, 'drive.more'))}" onclick="${jsAttr(`event.stopPropagation();showCtxMenu(event, ${jsString(file.name)})`)}">
           <span class="material-icons-round">more_vert</span>
         </button>
       </div></td>
@@ -3960,29 +4790,31 @@ function renderDrivePage(folders, files, currentPath, siteTitle, cloudIconUrl = 
   const isEmpty = folders.length === 0 && files.length === 0;
 
   return renderHTML(`
+<script>window.__isDriveApp=true;</script>
 <header class="app-bar">
   <a class="app-bar-logo" href="/">
     ${renderLogoIcon(cloudIconUrl)}
-    <span class="app-bar-title">${siteTitle}</span>
+    <span class="app-bar-title">${escapeHtml(effectiveSiteTitle)}</span>
   </a>
   <div class="app-bar-spacer"></div>
     <div class="app-bar-actions">
-    <button class="icon-btn" id="darkModeToggle" title="夜间模式" onclick="toggleDarkMode(event)">
+    ${renderLangToggleButton(lang)}
+    <button class="icon-btn" id="darkModeToggle" title="${escapeAttr(t(lang, 'drive.darkMode'))}" onclick="toggleDarkMode(event)">
       <span class="material-icons-round">dark_mode</span>
     </button>
-    <button class="icon-btn" title="存储节点" onclick="openStorageNodes()">
+    <button class="icon-btn" title="${escapeAttr(t(lang, 'drive.storageNodes'))}" onclick="openStorageNodes()">
       <span class="material-icons-round">hub</span>
     </button>
-    <button class="icon-btn" title="分享管理" onclick="openShareManager()">
+    <button class="icon-btn" title="${escapeAttr(t(lang, 'drive.shareManager'))}" onclick="openShareManager()">
       <span class="material-icons-round">ios_share</span>
     </button>
-    <button class="icon-btn" title="界面设置" onclick="openSettings()">
+    <button class="icon-btn" title="${escapeAttr(t(lang, 'drive.uiSettings'))}" onclick="openSettings()">
       <span class="material-icons-round">palette</span>
     </button>
-    <button class="icon-btn" title="刷新" onclick="location.reload()">
+    <button class="icon-btn" title="${escapeAttr(t(lang, 'common.refresh'))}" onclick="location.reload()">
       <span class="material-icons-round">refresh</span>
     </button>
-    <button class="icon-btn" title="退出登录" onclick="logout()">
+    <button class="icon-btn" title="${escapeAttr(t(lang, 'drive.logout'))}" onclick="logout()">
       <span class="material-icons-round">logout</span>
     </button>
   </div>
@@ -3992,42 +4824,42 @@ function renderDrivePage(folders, files, currentPath, siteTitle, cloudIconUrl = 
   <nav class="sidebar">
         <div class="sidebar-section">
       <a class="sidebar-item active" href="/">
-        <span class="material-icons-round">cloud</span> 我的云盘
+        <span class="material-icons-round">cloud</span> ${escapeHtml(t(lang, 'drive.myDrive'))}
       </a>
       <button class="sidebar-item" onclick="openUpload()">
-        <span class="material-icons-round">cloud_upload</span> 上传文件
+        <span class="material-icons-round">cloud_upload</span> ${escapeHtml(t(lang, 'drive.uploadFile'))}
       </button>
       <button class="sidebar-item" onclick="openStorageNodes()">
-        <span class="material-icons-round">hub</span> 存储节点
+        <span class="material-icons-round">hub</span> ${escapeHtml(t(lang, 'drive.storageNodes'))}
       </button>
       <button class="sidebar-item" onclick="openShareManager()">
-        <span class="material-icons-round">ios_share</span> 分享管理
+        <span class="material-icons-round">ios_share</span> ${escapeHtml(t(lang, 'drive.shareManager'))}
       </button>
       <button class="sidebar-item" onclick="openSettings()">
-        <span class="material-icons-round">palette</span> 界面设置
+        <span class="material-icons-round">palette</span> ${escapeHtml(t(lang, 'drive.uiSettings'))}
       </button>
     </div>
     <div class="sidebar-divider"></div>
     <div class="sidebar-section">
-      <div class="sidebar-label">快速访问</div>
+      <div class="sidebar-label">${escapeHtml(t(lang, 'drive.quickAccess'))}</div>
       <a class="sidebar-item" href="/?path=">
-        <span class="material-icons-round">home</span> 根目录
+        <span class="material-icons-round">home</span> ${escapeHtml(t(lang, 'drive.rootDir'))}
       </a>
       <a class="sidebar-item" href="/?path=shared">
-        <span class="material-icons-round">folder_shared</span> 共享文件夹
+        <span class="material-icons-round">folder_shared</span> ${escapeHtml(t(lang, 'shared.folder'))}
       </a>
       <button class="sidebar-item" onclick="openOrphanCleanup()">
-        <span class="material-icons-round">cleaning_services</span> 清理空间
+        <span class="material-icons-round">cleaning_services</span> ${escapeHtml(t(lang, 'drive.cleanupMenu'))}
       </button>
     </div>
-    <button class="storage-info" id="storageInfo" onclick="toggleStorageDetails()" title="查看容量明细">
+    <button class="storage-info" id="storageInfo" onclick="toggleStorageDetails()" title="${escapeAttr(t(lang, 'drive.viewStorageDetails'))}">
       <div class="storage-text">
-        <span>${files.length} 个文件，${folders.length} 个文件夹</span>
+        <span>${escapeHtml(t(lang, 'drive.dirStats', { files: files.length, folders: folders.length }))}</span>
       </div>
       <div class="storage-bar">
         <div class="storage-fill" id="storageFill" style="width:0%"></div>
       </div>
-      <div class="storage-text" id="storageText">计算中...</div>
+      <div class="storage-text" id="storageText">${escapeHtml(t(lang, 'drive.calculating'))}</div>
       <div class="storage-details" id="storageDetails"></div>
     </button>
   </nav>
@@ -4037,17 +4869,17 @@ function renderDrivePage(folders, files, currentPath, siteTitle, cloudIconUrl = 
 
     <div class="toolbar">
       <button class="fab" onclick="openUpload()">
-        <span class="material-icons-round">upload</span> 上传
+        <span class="material-icons-round">upload</span> ${escapeHtml(t(lang, 'drive.upload'))}
       </button>
       <button class="btn-outlined" onclick="openNewFolder()">
-        <span class="material-icons-round">create_new_folder</span> 新建文件夹
+        <span class="material-icons-round">create_new_folder</span> ${escapeHtml(t(lang, 'drive.newFolder'))}
       </button>
       <div class="toolbar-right">
         <div class="view-toggle">
-          <button class="view-toggle-btn" data-view="grid" onclick="setView('grid')" title="网格视图">
+          <button class="view-toggle-btn" data-view="grid" onclick="setView('grid')" title="${escapeAttr(t(lang, 'drive.gridView'))}">
             <span class="material-icons-round">grid_view</span>
           </button>
-          <button class="view-toggle-btn" data-view="list" onclick="setView('list')" title="列表视图">
+          <button class="view-toggle-btn" data-view="list" onclick="setView('list')" title="${escapeAttr(t(lang, 'drive.listView'))}">
             <span class="material-icons-round">view_list</span>
           </button>
         </div>
@@ -4056,33 +4888,33 @@ function renderDrivePage(folders, files, currentPath, siteTitle, cloudIconUrl = 
 
     <!-- ── Horizontal Action Bar ── -->
     <div class="action-bar" id="actionBar">
-      <button class="action-btn" onclick="toggleSelectAll()" title="全选 / 取消全选">
-        <span class="material-icons-round">select_all</span><span>全选</span>
+      <button class="action-btn" onclick="toggleSelectAll()" title="${escapeAttr(t(lang, 'drive.selectAllToggle'))}">
+        <span class="material-icons-round">select_all</span><span>${escapeHtml(t(lang, 'drive.selectAll'))}</span>
       </button>
       <div class="action-bar-divider"></div>
-      <span class="action-bar-count" id="actionBarCount">未选中</span>
+      <span class="action-bar-count" id="actionBarCount">${escapeHtml(t(lang, 'drive.unselected'))}</span>
       <div class="action-bar-divider"></div>
-      <button class="action-btn" onclick="copySelected()" title="复制">
-        <span class="material-icons-round">content_copy</span><span>复制</span>
+      <button class="action-btn" onclick="copySelected()" title="${escapeAttr(t(lang, 'drive.copy'))}">
+        <span class="material-icons-round">content_copy</span><span>${escapeHtml(t(lang, 'drive.copy'))}</span>
       </button>
-      <button class="action-btn" onclick="cutSelected()" title="剪切">
-        <span class="material-icons-round">content_cut</span><span>剪切</span>
+      <button class="action-btn" onclick="cutSelected()" title="${escapeAttr(t(lang, 'drive.cut'))}">
+        <span class="material-icons-round">content_cut</span><span>${escapeHtml(t(lang, 'drive.cut'))}</span>
       </button>
-      <button class="action-btn" onclick="pasteFiles()" title="粘贴" id="pasteBtn" disabled>
-        <span class="material-icons-round">content_paste</span><span>粘贴</span>
+      <button class="action-btn" onclick="pasteFiles()" title="${escapeAttr(t(lang, 'drive.paste'))}" id="pasteBtn" disabled>
+        <span class="material-icons-round">content_paste</span><span>${escapeHtml(t(lang, 'drive.paste'))}</span>
       </button>
       <div class="action-bar-divider"></div>
-      <button class="action-btn" onclick="previewSelected()" title="预览">
-        <span class="material-icons-round">visibility</span><span>预览</span>
+      <button class="action-btn" onclick="previewSelected()" title="${escapeAttr(t(lang, 'drive.preview'))}">
+        <span class="material-icons-round">visibility</span><span>${escapeHtml(t(lang, 'drive.preview'))}</span>
       </button>
-      <button class="action-btn" onclick="renameSelected()" title="重命名">
-        <span class="material-icons-round">drive_file_rename_outline</span><span>重命名</span>
+      <button class="action-btn" onclick="renameSelected()" title="${escapeAttr(t(lang, 'drive.rename'))}">
+        <span class="material-icons-round">drive_file_rename_outline</span><span>${escapeHtml(t(lang, 'drive.rename'))}</span>
       </button>
-      <button class="action-btn" onclick="downloadSelected()" title="下载">
-        <span class="material-icons-round">download</span><span>下载</span>
+      <button class="action-btn" onclick="downloadSelected()" title="${escapeAttr(t(lang, 'drive.download'))}">
+        <span class="material-icons-round">download</span><span>${escapeHtml(t(lang, 'drive.download'))}</span>
       </button>
-      <button class="action-btn danger" onclick="deleteSelected()" title="删除">
-        <span class="material-icons-round">delete_outline</span><span>删除</span>
+      <button class="action-btn danger" onclick="deleteSelected()" title="${escapeAttr(t(lang, 'drive.delete'))}">
+        <span class="material-icons-round">delete_outline</span><span>${escapeHtml(t(lang, 'drive.delete'))}</span>
       </button>
       <div class="download-progress" id="downloadProgress" aria-live="polite">
         <span class="material-icons-round">downloading</span>
@@ -4101,10 +4933,10 @@ function renderDrivePage(folders, files, currentPath, siteTitle, cloudIconUrl = 
     ${isEmpty ? `
     <div class="empty-state">
       <span class="material-icons-round">cloud_upload</span>
-      <h3>此文件夹为空</h3>
-      <p>点击"上传"按钮开始上传文件，或创建新文件夹</p>
+      <h3>${escapeHtml(t(lang, 'drive.emptyTitle'))}</h3>
+      <p>${escapeHtml(t(lang, 'drive.emptyDesc'))}</p>
       <button class="fab" onclick="openUpload()" style="margin-top:8px">
-        <span class="material-icons-round">upload</span> 立即上传
+        <span class="material-icons-round">upload</span> ${escapeHtml(t(lang, 'drive.uploadNow'))}
       </button>
     </div>
     ` : `
@@ -4119,10 +4951,10 @@ function renderDrivePage(folders, files, currentPath, siteTitle, cloudIconUrl = 
       <table class="file-list">
         <thead>
           <tr>
-            <th class="file-row-checkcell"><button class="row-check all" type="button" title="全选" onclick="event.stopPropagation();toggleSelectAll()"><span class="material-icons-round">check</span></button></th>
-            <th onclick="sortTable('name')"><div class="th-inner">名称 <span class="material-icons-round" style="font-size:14px">unfold_more</span></div></th>
-            <th onclick="sortTable('size')"><div class="th-inner">大小 <span class="material-icons-round" style="font-size:14px">unfold_more</span></div></th>
-            <th onclick="sortTable('date')"><div class="th-inner">修改时间 <span class="material-icons-round" style="font-size:14px">unfold_more</span></div></th>
+            <th class="file-row-checkcell"><button class="row-check all" type="button" title="${escapeAttr(t(lang, 'drive.selectAll'))}" onclick="event.stopPropagation();toggleSelectAll()"><span class="material-icons-round">check</span></button></th>
+            <th onclick="sortTable('name')"><div class="th-inner">${escapeHtml(t(lang, 'drive.colName'))} <span class="material-icons-round" style="font-size:14px">unfold_more</span></div></th>
+            <th onclick="sortTable('size')"><div class="th-inner">${escapeHtml(t(lang, 'drive.colSize'))} <span class="material-icons-round" style="font-size:14px">unfold_more</span></div></th>
+            <th onclick="sortTable('date')"><div class="th-inner">${escapeHtml(t(lang, 'drive.colDate'))} <span class="material-icons-round" style="font-size:14px">unfold_more</span></div></th>
             <th style="width:80px"></th>
           </tr>
         </thead>
@@ -4138,26 +4970,26 @@ function renderDrivePage(folders, files, currentPath, siteTitle, cloudIconUrl = 
 
 <!-- Selection Bar -->
 <div class="selection-bar" id="selectionBar">
-  <button class="icon-btn" onclick="clearSelection()" title="取消选择">
+  <button class="icon-btn" onclick="clearSelection()" title="${escapeAttr(t(lang, 'drive.clearSelection'))}">
     <span class="material-icons-round">close</span>
   </button>
-  <button class="icon-btn" onclick="toggleSelectAll()" title="全选 / 取消全选">
+  <button class="icon-btn" onclick="toggleSelectAll()" title="${escapeAttr(t(lang, 'drive.selectAllToggle'))}">
     <span class="material-icons-round">select_all</span>
   </button>
-  <span class="selection-bar-count" id="selectionCount">0 个已选中</span>
-  <button class="icon-btn" onclick="copySelected()" title="复制">
+  <span class="selection-bar-count" id="selectionCount">${escapeHtml(t(lang, 'drive.selectedBarCount', { n: 0 }))}</span>
+  <button class="icon-btn" onclick="copySelected()" title="${escapeAttr(t(lang, 'drive.copy'))}">
     <span class="material-icons-round">content_copy</span>
   </button>
-  <button class="icon-btn" onclick="cutSelected()" title="剪切">
+  <button class="icon-btn" onclick="cutSelected()" title="${escapeAttr(t(lang, 'drive.cut'))}">
     <span class="material-icons-round">content_cut</span>
   </button>
-  <button class="icon-btn" onclick="pasteFiles()" title="粘贴" id="pasteBtnIsland" disabled>
+  <button class="icon-btn" onclick="pasteFiles()" title="${escapeAttr(t(lang, 'drive.paste'))}" id="pasteBtnIsland" disabled>
     <span class="material-icons-round">content_paste</span>
   </button>
-  <button class="icon-btn" onclick="downloadSelected()" title="下载">
+  <button class="icon-btn" onclick="downloadSelected()" title="${escapeAttr(t(lang, 'drive.download'))}">
     <span class="material-icons-round">download</span>
   </button>
-  <button class="icon-btn" onclick="deleteSelected()" title="删除">
+  <button class="icon-btn" onclick="deleteSelected()" title="${escapeAttr(t(lang, 'drive.delete'))}">
     <span class="material-icons-round">delete_outline</span>
   </button>
 </div>
@@ -4167,22 +4999,22 @@ function renderDrivePage(folders, files, currentPath, siteTitle, cloudIconUrl = 
   <div class="modal">
     <div class="modal-header">
       <span class="material-icons-round" style="color:var(--primary)">cloud_upload</span>
-      <span class="modal-title">上传文件</span>
+      <span class="modal-title">${escapeHtml(t(lang, 'upload.modalTitle'))}</span>
     </div>
     <div class="modal-body">
       <div class="upload-zone" onclick="document.getElementById('fileInput').click()"
         ondrop="handleDrop(event)" ondragover="handleDragOver(event)" ondragleave="handleDragLeave()">
         <span class="material-icons-round">upload_file</span>
-        <h4>拖放文件到此处</h4>
-        <p>或点击选择文件，支持多文件同时上传</p>
+        <h4>${escapeHtml(t(lang, 'upload.dropTitle'))}</h4>
+        <p>${escapeHtml(t(lang, 'upload.dropDesc'))}</p>
       </div>
       <input type="file" id="fileInput" multiple style="display:none" onchange="handleFileInput(event)">
       <div class="progress-list" id="progressList"></div>
     </div>
     <div class="modal-footer">
-      <button class="btn-outlined" onclick="closeUpload()">关闭</button>
+      <button class="btn-outlined" onclick="closeUpload()">${escapeHtml(t(lang, 'common.close'))}</button>
       <button class="fab" style="box-shadow:none" onclick="document.getElementById('fileInput').click()">
-        <span class="material-icons-round">folder_open</span> 选择文件
+        <span class="material-icons-round">folder_open</span> ${escapeHtml(t(lang, 'upload.chooseFiles'))}
       </button>
     </div>
   </div>
@@ -4193,17 +5025,17 @@ function renderDrivePage(folders, files, currentPath, siteTitle, cloudIconUrl = 
   <div class="modal">
     <div class="modal-header">
       <span class="material-icons-round" style="color:#F9AB00">create_new_folder</span>
-      <span class="modal-title">新建文件夹</span>
+      <span class="modal-title">${escapeHtml(t(lang, 'folderModal.title'))}</span>
     </div>
     <div class="modal-body">
-      <label class="field-label" for="folderNameInput">文件夹名称</label>
-      <input class="text-field" id="folderNameInput" type="text" placeholder="请输入文件夹名称"
+      <label class="field-label" for="folderNameInput">${escapeHtml(t(lang, 'folderModal.nameLabel'))}</label>
+      <input class="text-field" id="folderNameInput" type="text" placeholder="${escapeAttr(t(lang, 'folderModal.namePlaceholder'))}"
         onkeydown="if(event.key==='Enter')createFolder()">
     </div>
     <div class="modal-footer">
-      <button class="btn-outlined" onclick="closeNewFolder()">取消</button>
+      <button class="btn-outlined" onclick="closeNewFolder()">${escapeHtml(t(lang, 'common.cancel'))}</button>
       <button class="fab" style="box-shadow:none" onclick="createFolder()">
-        <span class="material-icons-round">check</span> 创建
+        <span class="material-icons-round">check</span> ${escapeHtml(t(lang, 'folderModal.createBtn'))}
       </button>
     </div>
   </div>
@@ -4214,60 +5046,60 @@ function renderDrivePage(folders, files, currentPath, siteTitle, cloudIconUrl = 
   <div class="modal">
     <div class="modal-header">
       <span class="material-icons-round" style="color:var(--primary)">ios_share</span>
-      <span class="modal-title" id="shareModalTitle">分享设置</span>
+      <span class="modal-title" id="shareModalTitle">${escapeHtml(t(lang, 'share.modalSettingsTitle'))}</span>
     </div>
     <div class="modal-body">
       <div class="share-summary">
         <span class="material-icons-round">insert_drive_file</span>
         <div class="share-summary-main">
-          <div class="share-summary-label">分享对象</div>
+          <div class="share-summary-label">${escapeHtml(t(lang, 'share.targetLabel'))}</div>
           <div class="share-summary-path" id="shareTargetPath"></div>
         </div>
       </div>
-      <input class="text-field" id="shareSearchInput" type="search" placeholder="搜索分享路径或后缀" aria-label="搜索分享" style="display:none;margin-bottom:14px" oninput="renderShareRecords(shareRecordsCache)">
+      <input class="text-field" id="shareSearchInput" type="search" placeholder="${escapeAttr(t(lang, 'share.searchPlaceholder'))}" aria-label="${escapeAttr(t(lang, 'share.searchAria'))}" style="display:none;margin-bottom:14px" oninput="renderShareRecords(shareRecordsCache)">
       <div class="share-form-grid" id="shareFormGrid">
         <div class="full">
-          <label class="field-label" for="shareSuffixInput">分享链接后缀 /s/</label>
-          <input class="text-field" id="shareSuffixInput" type="text" maxlength="64" placeholder="例如 my-file，留空自动生成" autocomplete="off" spellcheck="false">
-          <div class="share-hint">1–64 位字母、数字、下划线或短横线，以字母或数字开头，统一转为小写。修改后旧分享链接和直链失效；刷新链接会生成随机后缀。</div>
+          <label class="field-label" for="shareSuffixInput">${escapeHtml(t(lang, 'share.suffixLabel'))}</label>
+          <input class="text-field" id="shareSuffixInput" type="text" maxlength="64" placeholder="${escapeAttr(t(lang, 'share.suffixPlaceholder'))}" autocomplete="off" spellcheck="false">
+          <div class="share-hint">${escapeHtml(t(lang, 'share.suffixHint'))}</div>
         </div>
         <div class="full">
-          <label class="field-label" for="sharePasswordInput">访问密码</label>
-          <input class="text-field" id="sharePasswordInput" type="password" placeholder="留空表示无需密码">
-          <div class="share-hint" id="sharePasswordHint">创建新分享时留空表示无需密码</div>
+          <label class="field-label" for="sharePasswordInput">${escapeHtml(t(lang, 'login.pwdLabel'))}</label>
+          <input class="text-field" id="sharePasswordInput" type="password" placeholder="${escapeAttr(t(lang, 'share.pwdPlaceholderDefault'))}">
+          <div class="share-hint" id="sharePasswordHint">${escapeHtml(t(lang, 'share.pwdHintCreate'))}</div>
           <label class="share-hint" id="shareClearPasswordLabel" style="display:none;align-items:center;gap:6px">
-            <input type="checkbox" id="shareClearPasswordInput"> 移除当前密码
+            <input type="checkbox" id="shareClearPasswordInput"> ${escapeHtml(t(lang, 'share.clearPwd'))}
           </label>
         </div>
         <div>
-          <label class="field-label" for="shareDaysInput">有效天数</label>
+          <label class="field-label" for="shareDaysInput">${escapeHtml(t(lang, 'share.daysLabel'))}</label>
           <input class="text-field" id="shareDaysInput" type="number" min="0" step="1" placeholder="0">
-          <div class="share-hint">0 或留空表示长期有效</div>
+          <div class="share-hint">${escapeHtml(t(lang, 'share.daysHint'))}</div>
         </div>
         <div>
-          <label class="field-label" for="shareMaxAccessInput">访问次数</label>
+          <label class="field-label" for="shareMaxAccessInput">${escapeHtml(t(lang, 'share.maxAccessLabel'))}</label>
           <input class="text-field" id="shareMaxAccessInput" type="number" min="0" step="1" placeholder="0">
-          <div class="share-hint">0 或留空表示不限次数</div>
+          <div class="share-hint">${escapeHtml(t(lang, 'share.maxAccessHint'))}</div>
         </div>
       </div>
       <div class="share-result" id="shareResult">
-        <div class="share-hint">分享链接已创建</div>
+        <div class="share-hint">${escapeHtml(t(lang, 'share.createdHint'))}</div>
         <div class="share-link-row">
           <input class="text-field" id="shareLinkInput" type="text" readonly>
           <button class="btn-outlined" onclick="copyCreatedShareLink()">
-            <span class="material-icons-round">content_copy</span> 复制
+            <span class="material-icons-round">content_copy</span> ${escapeHtml(t(lang, 'common.copy'))}
           </button>
         </div>
       </div>
       <div class="share-records" id="shareRecords">
-        <div class="share-record-empty">正在加载分享记录...</div>
+        <div class="share-record-empty">${escapeHtml(t(lang, 'share.loadingRecords'))}</div>
       </div>
     </div>
     <div class="modal-footer">
-      <button class="btn-outlined" id="shareNewBtn" onclick="resetShareForm()" style="display:none">新建分享</button>
-      <button class="btn-outlined" onclick="closeShareModal()">关闭</button>
+      <button class="btn-outlined" id="shareNewBtn" onclick="resetShareForm()" style="display:none">${escapeHtml(t(lang, 'share.newBtn'))}</button>
+      <button class="btn-outlined" onclick="closeShareModal()">${escapeHtml(t(lang, 'common.close'))}</button>
       <button class="fab" style="box-shadow:none" id="shareCreateBtn" onclick="submitShareForm()">
-        <span class="material-icons-round">ios_share</span> 创建分享
+        <span class="material-icons-round">ios_share</span> ${escapeHtml(t(lang, 'share.createBtn'))}
       </button>
     </div>
   </div>
@@ -4278,44 +5110,44 @@ function renderDrivePage(folders, files, currentPath, siteTitle, cloudIconUrl = 
   <div class="modal">
     <div class="modal-header">
       <span class="material-icons-round" style="color:var(--primary)">hub</span>
-      <span class="modal-title">存储节点</span>
+      <span class="modal-title">${escapeHtml(t(lang, 'nodes.modalTitle'))}</span>
     </div>
     <div class="modal-body">
       <div class="node-list" id="storageNodeList"></div>
       <!-- R2 File Viewer (hidden by default) -->
       <div class="r2file-view" id="r2fileView">
         <div class="r2file-toolbar">
-          <button class="icon-btn" title="返回节点列表" onclick="backToNodeList()">
+          <button class="icon-btn" title="${escapeAttr(t(lang, 'nodes.backToList'))}" onclick="backToNodeList()">
             <span class="material-icons-round">arrow_back</span>
           </button>
-          <span class="node-row-title" id="r2fileTitle">R2 文件</span>
+          <span class="node-row-title" id="r2fileTitle">${escapeHtml(t(lang, 'nodes.r2FilesTitle'))}</span>
         </div>
         <div class="r2file-stats" id="r2fileStats"></div>
         <div class="r2file-list" id="r2fileList"></div>
         <div class="r2file-load-more" id="r2fileLoadMore" style="display:none">
-          <button id="r2fileLoadBtn" onclick="loadNodeR2Files()">加载更多...</button>
+          <button id="r2fileLoadBtn" onclick="loadNodeR2Files()">${escapeHtml(t(lang, 'nodes.loadMore'))}</button>
         </div>
       </div>
       <!-- End R2 File Viewer -->
       <div class="node-form-grid">
         <div>
-          <label class="field-label" for="nodeNameInput">节点名称</label>
-          <input class="text-field" id="nodeNameInput" type="text" placeholder="账号 A">
+          <label class="field-label" for="nodeNameInput">${escapeHtml(t(lang, 'nodes.nameLabel'))}</label>
+          <input class="text-field" id="nodeNameInput" type="text" placeholder="${escapeAttr(t(lang, 'nodes.namePlaceholder'))}">
         </div>
         <div class="full">
-          <label class="field-label" for="nodeUrlInput">节点 Worker 地址</label>
+          <label class="field-label" for="nodeUrlInput">${escapeHtml(t(lang, 'nodes.urlLabel'))}</label>
           <input class="text-field" id="nodeUrlInput" type="url" placeholder="https://node.example.workers.dev">
         </div>
         <div class="full">
-          <label class="field-label" for="nodeTokenInput">节点密钥</label>
+          <label class="field-label" for="nodeTokenInput">${escapeHtml(t(lang, 'nodes.tokenLabel'))}</label>
           <input class="text-field" id="nodeTokenInput" type="password" placeholder="STORAGE_NODE_TOKEN">
         </div>
       </div>
     </div>
     <div class="modal-footer">
-      <button class="btn-outlined" onclick="closeStorageNodes()">关闭</button>
+      <button class="btn-outlined" onclick="closeStorageNodes()">${escapeHtml(t(lang, 'common.close'))}</button>
       <button class="fab" style="box-shadow:none" onclick="saveStorageNode()">
-        <span class="material-icons-round">add</span> 添加节点
+        <span class="material-icons-round">add</span> ${escapeHtml(t(lang, 'nodes.addNodeBtn'))}
       </button>
     </div>
   </div>
@@ -4326,26 +5158,32 @@ function renderDrivePage(folders, files, currentPath, siteTitle, cloudIconUrl = 
   <div class="modal">
     <div class="modal-header">
       <span class="material-icons-round" style="color:var(--primary)">palette</span>
-      <span class="modal-title">界面设置</span>
+      <span class="modal-title">${escapeHtml(t(lang, 'settings.title'))}</span>
     </div>
     <div class="modal-body">
-      <label class="field-label" for="uiThemeSelect">界面风格</label>
+      <label class="field-label" for="uiLangSelect">${escapeHtml(t(lang, 'settings.langLabel'))}</label>
+      <select class="text-field" id="uiLangSelect" onchange="setAppLanguage(this.value)">
+        <option value="zh-TW"${lang === 'zh-TW' ? ' selected' : ''}>${escapeHtml(t(lang, 'settings.langZhTW'))}</option>
+        <option value="zh-CN"${lang === 'zh-CN' ? ' selected' : ''}>${escapeHtml(t(lang, 'settings.langZhCN'))}</option>
+      </select>
+      <div class="share-hint" style="margin-bottom:16px">${escapeHtml(t(lang, 'settings.langHint'))}</div>
+      <label class="field-label" for="uiThemeSelect">${escapeHtml(t(lang, 'settings.themeLabel'))}</label>
       <select class="text-field" id="uiThemeSelect" onchange="saveUiTheme(this.value)">
-        <option value="default">默认</option>
+        <option value="default">${escapeHtml(t(lang, 'settings.themeDefault'))}</option>
         <option value="hollow">By Hollow_Lie</option>
       </select>
-      <div class="share-hint" style="margin-bottom:16px">默认保持原本 Material 风格；By Hollow_Lie 启用 pull.js 的毛玻璃卡片、圆形选择器和悬浮操作岛。</div>
-      <label class="field-label">自定义壁纸</label>
-      <div class="bg-preview empty" id="bgPreview">尚未设置自定义壁纸</div>
+      <div class="share-hint" style="margin-bottom:16px">${escapeHtml(t(lang, 'settings.themeHint'))}</div>
+      <label class="field-label">${escapeHtml(t(lang, 'settings.bgLabel'))}</label>
+      <div class="bg-preview empty" id="bgPreview">${escapeHtml(t(lang, 'settings.noBg'))}</div>
       <input type="file" id="bgFileInput" accept="image/*" style="display:none" onchange="handleBgFileInput(event)">
       <div class="settings-actions">
-        <button class="btn-outlined" onclick="document.getElementById('bgFileInput').click()"><span class="material-icons-round">image</span> 选择图片</button>
-        <button class="btn-outlined" onclick="clearDriveBackground()"><span class="material-icons-round">hide_image</span> 清除壁纸</button>
+        <button class="btn-outlined" onclick="document.getElementById('bgFileInput').click()"><span class="material-icons-round">image</span> ${escapeHtml(t(lang, 'settings.chooseImg'))}</button>
+        <button class="btn-outlined" onclick="clearDriveBackground()"><span class="material-icons-round">hide_image</span> ${escapeHtml(t(lang, 'settings.clearBg'))}</button>
       </div>
-      <div class="share-hint">图片会保存到当前 R2 桶，最大 8MB。建议使用 16:9 横图。</div>
+      <div class="share-hint">${escapeHtml(t(lang, 'settings.bgHint'))}</div>
     </div>
     <div class="modal-footer">
-      <button class="btn-outlined" onclick="closeSettings()">关闭</button>
+      <button class="btn-outlined" onclick="closeSettings()">${escapeHtml(t(lang, 'common.close'))}</button>
     </div>
   </div>
 </div>
@@ -4355,32 +5193,32 @@ function renderDrivePage(folders, files, currentPath, siteTitle, cloudIconUrl = 
   <div class="modal">
     <div class="modal-header">
       <span class="material-icons-round" style="color:var(--warning)">cleaning_services</span>
-      <span class="modal-title">清扫孤儿文件</span>
+      <span class="modal-title">${escapeHtml(t(lang, 'orphan.title'))}</span>
     </div>
     <div class="modal-body">
       <p style="font-size:13px;color:var(--on-surface-variant);margin-bottom:12px">
-        扫描 R2 存储桶中未被任何文件映射引用的"孤儿"对象。这些对象通常由删除操作异常中断产生，占用存储空间但不可访问。
+        ${escapeHtml(t(lang, 'orphan.desc'))}
       </p>
       <div class="orphan-stats" id="orphanStats"></div>
       <label class="orphan-select-all" id="orphanSelectAllLabel" style="display:none">
         <input type="checkbox" id="orphanCheckAll" onchange="toggleOrphanSelectAll()">
-        <span>全选 / 取消全选</span>
+        <span>${escapeHtml(t(lang, 'drive.selectAllToggle'))}</span>
       </label>
       <div class="orphan-list" id="orphanList">
-        <div style="padding:16px;color:var(--on-surface-variant);text-align:center">点击"扫描"按钮查找未被引用的 R2 对象</div>
+        <div style="padding:16px;color:var(--on-surface-variant);text-align:center">${escapeHtml(t(lang, 'orphan.prompt'))}</div>
       </div>
     </div>
     <div class="modal-footer">
-      <button class="btn-outlined" onclick="closeOrphanCleanup()">关闭</button>
+      <button class="btn-outlined" onclick="closeOrphanCleanup()">${escapeHtml(t(lang, 'common.close'))}</button>
       <button class="btn-outlined" id="orphanScanBtn" onclick="scanOrphans()" style="color:var(--warning);border-color:var(--warning)">
-        <span class="material-icons-round">search</span> 开始扫描
+        <span class="material-icons-round">search</span> ${escapeHtml(t(lang, 'orphan.startScan'))}
       </button>
       <button class="fab" style="box-shadow:none;background:var(--error)" id="orphanDeleteBtn" onclick="deleteSelectedOrphans()" disabled>
-        <span class="material-icons-round">delete_forever</span> 删除选中
+        <span class="material-icons-round">delete_forever</span> ${escapeHtml(t(lang, 'orphan.deleteSelected'))}
       </button>
     </div>
   </div>
-</div>`, siteTitle);
+</div>`, effectiveSiteTitle, lang);
 }
 
 // ── Session (Cookie-based) ──
@@ -4570,10 +5408,10 @@ function publicNode(node) {
   };
 }
 
-function mainStorageNode() {
+function mainStorageNode(lang = DEFAULT_LANG) {
   return {
     id: MAIN_STORAGE_NODE_ID,
-    name: '主控账号',
+    name: t(lang, 'common.mainAccount'),
     url: '',
     token: '',
     enabled: true,
@@ -4959,15 +5797,15 @@ function normalizeShareId(id = '') {
   return /^[a-z0-9][a-z0-9_-]{0,63}$/.test(clean) ? clean : '';
 }
 
-function requestedShareId(value) {
+function requestedShareId(value, lang = DEFAULT_LANG) {
   if (!String(value || '').trim()) return crypto.randomUUID().replace(/-/g, '');
   const id = normalizeShareId(value);
-  if (!id) throw new Error('分享后缀须为 1–64 位英文字母、数字、下划线或短横线，且以字母或数字开头');
+  if (!id) throw new Error(t(lang, 'share.suffixInvalid'));
   return id;
 }
 
 // D1's primary key makes suffix reservation atomic, including concurrent creates.
-async function insertShare(env, share, previousId = '') {
+async function insertShare(env, share, previousId = '', lang = DEFAULT_LANG) {
   const normalized = normalizeShareRecord({ ...share, updatedAt: new Date().toISOString() });
   if (!normalized) throw new Error('invalid share');
   if (env.DB) {
@@ -4981,11 +5819,11 @@ async function insertShare(env, share, previousId = '') {
         await insert.run();
       }
     } catch (err) {
-      if (await getShare(env, normalized.id)) throw new Error('分享后缀已被使用，请更换');
+      if (await getShare(env, normalized.id)) throw new Error(t(lang, 'share.suffixTaken'));
       throw err;
     }
   } else {
-    if (await getShare(env, normalized.id)) throw new Error('分享后缀已被使用，请更换');
+    if (await getShare(env, normalized.id)) throw new Error(t(lang, 'share.suffixTaken'));
     await saveShare(env, normalized);
     if (previousId) await deleteShare(env, previousId);
   }
@@ -5109,10 +5947,10 @@ async function verifySharePassword(share, password, env) {
   return constantTimeEqual(expected, share.passwordHash);
 }
 
-async function createShare(env, body = {}) {
+async function createShare(env, body = {}, lang = DEFAULT_LANG) {
   const cleanPath = assertVirtualPath(body.path || '');
   const targetType = await getShareTargetType(env, cleanPath);
-  const id = requestedShareId(body.suffix);
+  const id = requestedShareId(body.suffix, lang);
   const now = new Date().toISOString();
   const password = String(body.password || '');
   const expiresAt = parseShareExpiresAt(body.expiresAt, body.ttlSeconds);
@@ -5130,16 +5968,16 @@ async function createShare(env, body = {}) {
     createdAt: now,
     updatedAt: now
   };
-  await insertShare(env, share);
+  await insertShare(env, share, '', lang);
   return normalizeShareRecord(share);
 }
 
-async function updateShare(env, id, body = {}) {
+async function updateShare(env, id, body = {}, lang = DEFAULT_LANG) {
   const share = await getShare(env, id);
   if (!share) throw new Error('not found');
   const updated = { ...share };
   if (Object.prototype.hasOwnProperty.call(body, 'suffix')) {
-    updated.id = requestedShareId(body.suffix);
+    updated.id = requestedShareId(body.suffix, lang);
   }
 
   if (Object.prototype.hasOwnProperty.call(body, 'expiresAt') || Object.prototype.hasOwnProperty.call(body, 'ttlSeconds')) {
@@ -5162,7 +6000,7 @@ async function updateShare(env, id, body = {}) {
   }
 
   if (body.resetAccessCount === true) updated.accessCount = 0;
-  if (updated.id !== share.id) await insertShare(env, updated, share.id);
+  if (updated.id !== share.id) await insertShare(env, updated, share.id, lang);
   else await saveShare(env, updated);
   return getShare(env, updated.id);
 }
@@ -6250,7 +7088,7 @@ function manifestNodeUsageDeltas(parts, sign = 1, preservedPartIds = new Set()) 
   return deltas;
 }
 
-async function getStorageNodeUsages(env, nodes) {
+async function getStorageNodeUsages(env, nodes, lang = DEFAULT_LANG) {
   const usages = await Promise.all(nodes.map(async (node, index) => {
     try {
       if (node.id === MAIN_STORAGE_NODE_ID || node.storageType === 'r2') {
@@ -6264,7 +7102,7 @@ async function getStorageNodeUsages(env, nodes) {
         }
         const used = Math.max(r2Used, estimatedUsed);
         return {
-          node: { ...node, id: MAIN_STORAGE_NODE_ID, name: node.name || '主控账号', storageType: 'r2' },
+          node: { ...node, id: MAIN_STORAGE_NODE_ID, name: node.name || t(lang, 'common.mainAccount'), storageType: 'r2' },
           index,
           used,
           total: STORAGE_TOTAL_BYTES,
@@ -6346,8 +7184,8 @@ function chooseBalancedNode(usages) {
   })[0];
 }
 
-async function allocateDistributedParts(env, nodes, partSizes) {
-  const usages = await getStorageNodeUsages(env, nodes);
+async function allocateDistributedParts(env, nodes, partSizes, lang = DEFAULT_LANG) {
+  const usages = await getStorageNodeUsages(env, nodes, lang);
   if (!usages.length) throw new Error('no available storage nodes');
 
   // 过滤：只使用可达的节点（主节点始终可达，外部节点需通过 ping 验证）
@@ -6592,7 +7430,7 @@ function isEditableTextFile(path = '') {
   return ['txt','md','markdown','log','csv','json','jsonl','xml','html','css','js','ts','jsx','tsx','mjs','cjs','py','java','c','cpp','h','hpp','go','rs','rb','php','sh','bash','zsh','ps1','sql','yaml','yml','toml','ini','cfg','conf','env','gitignore','dockerfile','makefile'].includes(ext);
 }
 
-async function textFileResponse(request, env, R2, path) {
+async function textFileResponse(request, env, R2, path, lang = DEFAULT_LANG) {
   const clean = assertVirtualPath(path);
   if (!isEditableTextFile(clean)) return jsonResponse({ ok: false, error: 'not an editable text file' }, 400);
   const entry = await getFileEntry(env, clean);
@@ -6612,7 +7450,7 @@ async function textFileResponse(request, env, R2, path) {
   }
   const expected = request.headers.get('If-Match') || '';
   if (expected && meta.etag && expected !== meta.etag) {
-    return jsonResponse({ ok: false, error: '文件已被其他操作修改，请刷新后再保存' }, 409);
+    return jsonResponse({ ok: false, error: t(lang, 'backend.textConflict') }, 409);
   }
   const text = await request.text();
   const bytes = new TextEncoder().encode(text);
@@ -6631,7 +7469,7 @@ async function textFileResponse(request, env, R2, path) {
   return jsonResponse({ ok: true, size: bytes.byteLength, etag: object?.etag || '' });
 }
 
-async function resolveManifestParts(manifest, env) {
+async function resolveManifestParts(manifest, env, lang = DEFAULT_LANG) {
   const nodes = await getStorageNodes(env, true);
   const nodeMap = new Map(nodes.map(node => [node.id, node]));
   return [...manifest.parts].sort((a, b) => a.partNumber - b.partNumber).map(part => {
@@ -6640,7 +7478,7 @@ async function resolveManifestParts(manifest, env) {
         ...part,
         storageType: 'r2',
         nodeId: MAIN_STORAGE_NODE_ID,
-        nodeName: part.nodeName || '主控账号'
+        nodeName: part.nodeName || t(lang, 'common.mainAccount')
       };
     }
     const node = nodeMap.get(part.nodeId);
@@ -6937,12 +7775,15 @@ export default {
     const url = new URL(request.url);
     const path = url.pathname;
     const R2 = env.R2_BUCKET;
-    const siteTitle = env.SITE_TITLE || 'R2 云盘';
+    const fallbackLang = normalizeLang(getRequestCookieLang(request) || DEFAULT_LANG);
     const cloudIconUrl = env.CLOUD_ICON_URL || '';
     const loginBackgroundUrl = env.LOGIN_BACKGROUND_URL || '';
 
     if (!R2) {
-      return new Response('未配置 R2 存储桶。请在 wrangler.toml 中绑定 R2_BUCKET。', { status: 500 });
+      return new Response(t(fallbackLang, 'backend.missingR2'), {
+        status: 500,
+        headers: { 'Content-Type': 'text/plain;charset=UTF-8' }
+      });
     }
 
     if (path.startsWith('/api/node/')) {
@@ -6950,12 +7791,18 @@ export default {
     }
 
     if (!hasMetadataStore(env)) {
-      return new Response('未配置 D1 数据库。文件路径映射需要绑定 DB。', { status: 500 });
+      return new Response(t(fallbackLang, 'backend.missingDb'), {
+        status: 500,
+        headers: { 'Content-Type': 'text/plain;charset=UTF-8' }
+      });
     }
+
+    const lang = await resolveRequestLang(request, env);
+    const siteTitle = env.SITE_TITLE || t(lang, 'common.siteTitle');
 
         // ── Auth endpoints ──
     if (path === '/login') {
-      if (request.method === 'GET') return new Response(renderLoginPage('', siteTitle, cloudIconUrl, loginBackgroundUrl), { headers: { 'Content-Type': 'text/html;charset=UTF-8' } });
+      if (request.method === 'GET') return new Response(renderLoginPage('', siteTitle, cloudIconUrl, loginBackgroundUrl, lang), { headers: { 'Content-Type': 'text/html;charset=UTF-8' } });
     }
 
     if (path === '/api/login' && request.method === 'POST') {
@@ -6986,7 +7833,7 @@ export default {
       const subPath = url.searchParams.get('path') || '';
       const sharedPath = joinVirtualPath(SHARED_PREFIX, subPath);
       const { folders, files } = await listDirectory(env, sharedPath);
-      const html = renderSharedPage(folders, files, subPath, siteTitle, cloudIconUrl);
+      const html = renderSharedPage(folders, files, subPath, siteTitle, cloudIconUrl, lang);
       return new Response(html, { headers: { 'Content-Type': 'text/html;charset=UTF-8' } });
     }
 
@@ -7003,7 +7850,7 @@ export default {
       const shareId = normalizeShareId(path.slice(3).split('/')[0] || '');
       const share = await getShare(env, shareId);
       if (!share) {
-        return new Response(renderShareMessagePage('分享不存在', '这个分享链接不存在或已被删除。', siteTitle, cloudIconUrl), {
+        return new Response(renderShareMessagePage(t(lang, 'share.notFoundTitle'), t(lang, 'share.notFoundMsg'), siteTitle, cloudIconUrl, lang), {
           status: 404,
           headers: { 'Content-Type': 'text/html;charset=UTF-8' }
         });
@@ -7012,15 +7859,15 @@ export default {
       const hasAccess = await hasShareAccess(request, env, share);
       const reason = shareInactiveReason(share);
       if (reason === 'expired' || (reason && !(shareNeedsPassword(share) && hasAccess))) {
-        const message = reason === 'access_limit' ? '这个分享链接的访问次数已用完。' : '这个分享链接已过期。';
-        return new Response(renderShareMessagePage('分享不可用', message, siteTitle, cloudIconUrl), {
+        const message = reason === 'access_limit' ? t(lang, 'share.accessLimitMsg') : t(lang, 'share.expiredMsg');
+        return new Response(renderShareMessagePage(t(lang, 'share.unavailableTitle'), message, siteTitle, cloudIconUrl, lang), {
           status: 410,
           headers: { 'Content-Type': 'text/html;charset=UTF-8' }
         });
       }
 
       if (shareNeedsPassword(share) && !hasAccess) {
-        return new Response(renderSharePasswordPage(share, siteTitle, cloudIconUrl), {
+        return new Response(renderSharePasswordPage(share, siteTitle, cloudIconUrl, '', lang), {
           headers: { 'Content-Type': 'text/html;charset=UTF-8' }
         });
       }
@@ -7029,19 +7876,19 @@ export default {
       if (activeShare.targetType === 'file') {
         const file = await getFileEntry(env, activeShare.path);
         if (!file) {
-          return new Response(renderShareMessagePage('文件不存在', '分享的文件已被移动或删除。', siteTitle, cloudIconUrl), {
+          return new Response(renderShareMessagePage(t(lang, 'share.fileNotFoundTitle'), t(lang, 'share.fileNotFoundMsg'), siteTitle, cloudIconUrl, lang), {
             status: 404,
             headers: { 'Content-Type': 'text/html;charset=UTF-8' }
           });
         }
-        const html = renderConditionalSharePage(activeShare, { file }, siteTitle, cloudIconUrl);
+        const html = renderConditionalSharePage(activeShare, { file }, siteTitle, cloudIconUrl, lang);
         return new Response(html, { headers: { 'Content-Type': 'text/html;charset=UTF-8' } });
       }
 
       const subPath = assertVirtualPath(url.searchParams.get('path') || '', { allowRoot: true });
       const folderPath = shareTargetPath(activeShare, subPath);
       const { folders, files } = await listDirectory(env, folderPath);
-      const html = renderConditionalSharePage(activeShare, { folders, files, currentPath: subPath }, siteTitle, cloudIconUrl);
+      const html = renderConditionalSharePage(activeShare, { folders, files, currentPath: subPath }, siteTitle, cloudIconUrl, lang);
       return new Response(html, { headers: { 'Content-Type': 'text/html;charset=UTF-8' } });
     }
 
@@ -7049,12 +7896,12 @@ export default {
       if (!isSameOriginRequest(request)) return csrfErrorResponse();
       const body = await request.json().catch(() => ({}));
       const share = await getShare(env, body.id);
-      if (!share) return jsonResponse({ ok: false, error: 'share not found' }, 404);
+      if (!share) return jsonResponse({ ok: false, error: t(lang, 'share.errNotFound') }, 404);
       const reason = shareInactiveReason(share);
-      if (reason) return jsonResponse({ ok: false, error: reason === 'access_limit' ? 'access limit reached' : 'share expired' }, 410);
+      if (reason) return jsonResponse({ ok: false, error: reason === 'access_limit' ? t(lang, 'share.errLimitReached') : t(lang, 'share.errExpired') }, 410);
       if (!shareNeedsPassword(share)) return jsonResponse({ ok: true, url: '/s/' + share.id });
       if (!await verifySharePassword(share, body.password || '', env)) {
-        return jsonResponse({ ok: false, error: 'password incorrect' }, 403);
+        return jsonResponse({ ok: false, error: t(lang, 'share.errPasswordIncorrect') }, 403);
       }
       const updatedShare = await consumeShareAccess(env, share);
       const token = await generateShareAccessToken(updatedShare, env);
@@ -7122,6 +7969,7 @@ export default {
       const settings = await kvGetJson(env, UI_SETTINGS_KV_KEY) || {};
       return jsonResponse({
         theme: settings.theme === 'hollow' ? 'hollow' : 'default',
+        lang: normalizeLang(settings.lang),
         driveBackgroundUrl: settings.driveBackground ? '/api/ui-background' : '',
         updatedAt: settings.updatedAt || ''
       });
@@ -7169,6 +8017,7 @@ export default {
       const settings = await kvGetJson(env, UI_SETTINGS_KV_KEY) || {};
       return jsonResponse({
         theme: settings.theme === 'hollow' ? 'hollow' : 'default',
+        lang: normalizeLang(settings.lang),
         driveBackgroundUrl: settings.driveBackground ? '/api/ui-background' : '',
         updatedAt: settings.updatedAt || ''
       });
@@ -7177,9 +8026,24 @@ export default {
     if (path === '/api/ui-settings' && request.method === 'PUT') {
       const body = await request.json().catch(() => ({}));
       const current = await kvGetJson(env, UI_SETTINGS_KV_KEY) || {};
-      const theme = body.theme === 'hollow' ? 'hollow' : 'default';
-      await kvPutJson(env, UI_SETTINGS_KV_KEY, { ...current, theme, updatedAt: new Date().toISOString() });
-      return jsonResponse({ ok: true, theme });
+      const hasTheme = Object.prototype.hasOwnProperty.call(body, 'theme') && body.theme !== undefined && body.theme !== null;
+      const hasLang = Object.prototype.hasOwnProperty.call(body, 'lang') && body.lang !== undefined && body.lang !== null;
+      const theme = hasTheme
+        ? (body.theme === 'hollow' ? 'hollow' : 'default')
+        : (current.theme === 'hollow' ? 'hollow' : 'default');
+      const nextLang = hasLang
+        ? normalizeLang(body.lang)
+        : normalizeLang(current.lang);
+      const updatedAt = new Date().toISOString();
+      await kvPutJson(env, UI_SETTINGS_KV_KEY, { ...current, theme, lang: nextLang, updatedAt });
+      const headers = {
+        'Content-Type': 'application/json;charset=UTF-8',
+        'Cache-Control': 'no-store'
+      };
+      if (hasLang) {
+        headers['Set-Cookie'] = `${LANG_COOKIE}=${encodeURIComponent(nextLang)}; Path=/; Max-Age=31536000; SameSite=Lax${url.protocol === 'https:' ? '; Secure' : ''}`;
+      }
+      return new Response(JSON.stringify({ ok: true, theme, lang: nextLang, updatedAt }), { headers });
     }
 
     if (path === '/api/ui-background' && request.method === 'GET') {
@@ -7216,7 +8080,7 @@ export default {
     }
 
     if (path === '/api/text-file' && (request.method === 'GET' || request.method === 'PUT')) {
-      return textFileResponse(request, env, R2, url.searchParams.get('path') || '');
+      return textFileResponse(request, env, R2, url.searchParams.get('path') || '', lang);
     }
 
     if (path === '/api/shares' && request.method === 'GET') {
@@ -7239,7 +8103,7 @@ export default {
     if (path === '/api/shares' && request.method === 'POST') {
       try {
         const body = await request.json().catch(() => ({}));
-        const share = await createShare(env, body);
+        const share = await createShare(env, body, lang);
         return jsonResponse({ ok: true, share: publicShare(share) });
       } catch (err) {
         const message = err?.message || 'share create failed';
@@ -7251,7 +8115,7 @@ export default {
       try {
         const body = await request.json().catch(() => ({}));
         const id = body.id || url.searchParams.get('id') || '';
-        const share = await updateShare(env, id, body);
+        const share = await updateShare(env, id, body, lang);
         return jsonResponse({ ok: true, share: publicShare(share) });
       } catch (err) {
         const message = err?.message || 'share update failed';
@@ -7398,7 +8262,7 @@ export default {
           const mainUsed = await calculateR2Usage(R2);
           const usageNodes = [{
             id: 'main',
-            name: '主控账号',
+            name: t(lang, 'common.mainAccount'),
             used: mainUsed,
             total: STORAGE_TOTAL_BYTES,
             online: true
@@ -7616,7 +8480,7 @@ export default {
         return jsonResponse({ ok: false, error: 'file below distributed threshold' }, 409);
       }
       const cleanPath = assertVirtualPath(filePath);
-      const nodes = [mainStorageNode(), ...await getStorageNodes(env)];
+      const nodes = [mainStorageNode(lang), ...await getStorageNodes(env)];
 
       const sessionId = crypto.randomUUID();
       const now = new Date().toISOString();
@@ -7625,7 +8489,7 @@ export default {
       for (let partNumber = 1; partNumber <= totalParts; partNumber++) {
         partSizes.push(Math.min(chunkSize, fileSize - (partNumber - 1) * chunkSize));
       }
-      const allocatedNodes = await allocateDistributedParts(env, nodes, partSizes);
+      const allocatedNodes = await allocateDistributedParts(env, nodes, partSizes, lang);
       const parts = [];
 
       for (let partNumber = 1; partNumber <= totalParts; partNumber++) {
@@ -7640,7 +8504,7 @@ export default {
           key: partKey,
           storageType: isMain ? 'r2' : 'node',
           nodeId: isMain ? MAIN_STORAGE_NODE_ID : node.id,
-          nodeName: isMain ? '主控账号' : node.name,
+          nodeName: isMain ? t(lang, 'common.mainAccount') : node.name,
           nodeUrl: isMain ? '' : node.url,
           token: isMain ? '' : node.token,
           uploadToken,
@@ -7920,7 +8784,7 @@ export default {
       const prefix = url.searchParams.get('path') || '';
       const cleanPrefix = assertVirtualPath(prefix, { allowRoot: true });
       const { folders, files } = await listDirectory(env, cleanPrefix);
-      const html = renderDrivePage(folders, files, cleanPrefix, siteTitle, cloudIconUrl);
+      const html = renderDrivePage(folders, files, cleanPrefix, siteTitle, cloudIconUrl, lang);
       return new Response(html, { headers: { 'Content-Type': 'text/html;charset=UTF-8' } });
     }
 
