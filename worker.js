@@ -2584,22 +2584,30 @@ function handleDrop(e) {
 }
 function handleDragOver(e) { e.preventDefault(); document.querySelector('.upload-zone')?.classList.add('drag-over'); }
 function handleDragLeave() { document.querySelector('.upload-zone')?.classList.remove('drag-over'); }
-function handleFileInput(e) { uploadFiles(e.target.files); }
+function handleFileInput(e) {
+  uploadFiles(e.target.files);
+  e.target.value = '';
+}
 
 const DIRECT_UPLOAD_LIMIT = 512 * 1024; // 512 KB - 小于此大小的文件直传主 R2，大于则走分布式存储
 const MULTIPART_DEFAULT_CHUNK = 32 * 1024 * 1024;
 const MULTIPART_MAX_CHUNK = 90 * 1024 * 1024;
 const MULTIPART_MAX_PARTS = 10000;
 
+let activeUploadCount = 0;
+let uploadQueueChain = Promise.resolve();
+
 function uploadFiles(files) {
-  if (!files.length) return;
+  const selected = [...(files || [])];
+  if (!selected.length) return;
   const list = document.getElementById('progressList');
-  if (list) list.innerHTML = '';
-  const tasks = [...files].map(file => {
+  if (list && activeUploadCount === 0) list.innerHTML = '';
+
+  const jobs = selected.map(file => {
     const item = document.createElement('div'); item.className = 'progress-item';
     const nameRow = document.createElement('div'); nameRow.className = 'progress-item-name';
     const nameSpan = document.createElement('span'); nameSpan.textContent = file.name;
-    const pctSpan = document.createElement('span'); pctSpan.textContent = '0%';
+    const pctSpan = document.createElement('span'); pctSpan.textContent = '排队中';
     nameRow.append(nameSpan, pctSpan);
     const bar = document.createElement('div'); bar.className = 'progress-bar';
     const fill = document.createElement('div'); fill.className = 'progress-fill'; fill.style.width = '0%';
@@ -2607,18 +2615,31 @@ function uploadFiles(files) {
     if (list) list.append(item);
 
     const path = currentPath ? currentPath + '/' + file.name : file.name;
-    return uploadSingleFile(file, path, fill, pctSpan);
+    return { file, path, fill, pctSpan };
   });
 
-  Promise.allSettled(tasks).then(results => {
-    const failed = results.filter(result => result.status === 'rejected');
+  activeUploadCount += jobs.length;
+  const batchPromise = uploadQueueChain.then(async () => {
+    const failed = [];
+    for (const job of jobs) {
+      job.pctSpan.textContent = '0%';
+      try {
+        await uploadSingleFile(job.file, job.path, job.fill, job.pctSpan);
+      } catch (err) {
+        failed.push(err);
+      } finally {
+        activeUploadCount = Math.max(0, activeUploadCount - 1);
+      }
+    }
     if (failed.length) {
-      const message = failed[0].reason?.message || '上传失败';
+      const message = failed[0]?.message || '上传失败';
       showSnackbar(failed.length + ' 个文件上传失败：' + message);
       return;
     }
     showSnackbar('上传完成', '刷新', () => location.reload());
   });
+  uploadQueueChain = batchPromise.catch(() => {});
+  return batchPromise;
 }
 
 function uploadSingleFile(file, path, fill, pctSpan) {
@@ -4657,6 +4678,37 @@ function d1KvStore(DB) {
         ON CONFLICT("key") DO UPDATE SET "value" = excluded."value", expires_at = excluded.expires_at
       `).bind(key, String(value), Number.isFinite(expiresAt) ? expiresAt : null).run();
     },
+    async putIfAbsent(key, value, options = {}) {
+      await ensureD1KvSchema(DB);
+      const now = Math.floor(Date.now() / 1000);
+      const expiresAt = options.expiration
+        ? Number(options.expiration)
+        : (options.expirationTtl ? now + Number(options.expirationTtl) : null);
+      const res = await DB.prepare(`
+        INSERT INTO ${D1_KV_TABLE} ("key", "value", expires_at)
+        VALUES (?, ?, ?)
+        ON CONFLICT("key") DO NOTHING
+      `).bind(key, String(value), Number.isFinite(expiresAt) ? expiresAt : null).run();
+      return (res?.meta?.changes || 0) > 0;
+    },
+    async compareAndSwap(key, expectedValue, newValue, options = {}) {
+      await ensureD1KvSchema(DB);
+      const now = Math.floor(Date.now() / 1000);
+      const expiresAt = options.expiration
+        ? Number(options.expiration)
+        : (options.expirationTtl ? now + Number(options.expirationTtl) : null);
+      const res = await DB.prepare(`
+        UPDATE ${D1_KV_TABLE}
+        SET "value" = ?, expires_at = ?
+        WHERE "key" = ? AND "value" = ?
+      `).bind(
+        String(newValue),
+        Number.isFinite(expiresAt) ? expiresAt : null,
+        key,
+        String(expectedValue)
+      ).run();
+      return (res?.meta?.changes || 0) > 0;
+    },
     async delete(key) {
       await ensureD1KvSchema(DB);
       await DB.prepare(`DELETE FROM ${D1_KV_TABLE} WHERE "key" = ?`).bind(key).run();
@@ -5242,7 +5294,7 @@ async function putDirectoryIndex(env, path, index) {
   }, clean));
 }
 
-async function rebuildDirectoryIndexFromKv(env, path = '') {
+async function buildDirectoryIndexSnapshotFromKv(env, path = '') {
   const clean = assertVirtualPath(path, { allowRoot: true });
   const folderPrefix = FS_FOLDER_PREFIX + (clean ? clean + '/' : '');
   const filePrefix = FS_FILE_PREFIX + (clean ? clean + '/' : '');
@@ -5259,11 +5311,31 @@ async function rebuildDirectoryIndexFromKv(env, path = '') {
     if (relative && !relative.includes('/')) fileKeys.push(key);
   }
 
-  const files = (await Promise.all(fileKeys.map(key => kvGetJson(env, key))))
+  const fileEntryMap = await batchGetKvJson(env, fileKeys);
+  const files = [...fileEntryMap.values()]
     .filter(entry => entry?.type === 'file')
     .map(publicFileEntry);
 
-  const index = normalizeDirectoryIndex({ folders: [...folderNames], files }, clean);
+  return normalizeDirectoryIndex({ folders: [...folderNames], files }, clean);
+}
+
+async function rebuildDirectoryIndexFromKv(env, path = '') {
+  const clean = assertVirtualPath(path, { allowRoot: true });
+  const key = directoryIndexKey(clean);
+  const kv = requireFsKv(env);
+  const index = await buildDirectoryIndexSnapshotFromKv(env, clean);
+  if (typeof kv.putIfAbsent === 'function' && typeof kv.compareAndSwap === 'function') {
+    const existingRaw = await kv.get(key);
+    const json = JSON.stringify(index);
+    const ok = existingRaw
+      ? await kv.compareAndSwap(key, existingRaw, json)
+      : await kv.putIfAbsent(key, json);
+    if (!ok) {
+      const concurrent = await kvGetJson(env, key);
+      if (concurrent?.version === 1) return normalizeDirectoryIndex(concurrent, clean);
+    }
+    return index;
+  }
   await putDirectoryIndex(env, clean, index);
   return index;
 }
@@ -5277,9 +5349,51 @@ async function getDirectoryIndex(env, path = '') {
 
 async function mutateDirectoryIndex(env, path, mutator) {
   const clean = assertVirtualPath(path, { allowRoot: true });
-  const index = await getDirectoryIndex(env, clean);
-  mutator(index);
-  await putDirectoryIndex(env, clean, index);
+  const key = directoryIndexKey(clean);
+  const kv = requireFsKv(env);
+
+  if (typeof kv.compareAndSwap !== 'function' || typeof kv.putIfAbsent !== 'function') {
+    const index = await getDirectoryIndex(env, clean);
+    mutator(index);
+    await putDirectoryIndex(env, clean, index);
+    return;
+  }
+
+  const maxRetries = 20;
+  for (let attempt = 0; attempt < maxRetries; attempt++) {
+    const raw = await kv.get(key);
+    let parsed = null;
+    if (raw) {
+      try { parsed = JSON.parse(raw); } catch { parsed = null; }
+    }
+
+    if (raw && parsed?.version === 1) {
+      const index = normalizeDirectoryIndex(parsed, clean);
+      mutator(index);
+      const nextJson = JSON.stringify(normalizeDirectoryIndex({
+        ...index,
+        updatedAt: new Date().toISOString()
+      }, clean));
+      if (await kv.compareAndSwap(key, raw, nextJson)) return;
+    } else {
+      const index = await buildDirectoryIndexSnapshotFromKv(env, clean);
+      mutator(index);
+      const nextJson = JSON.stringify(normalizeDirectoryIndex({
+        ...index,
+        updatedAt: new Date().toISOString()
+      }, clean));
+      const ok = raw
+        ? await kv.compareAndSwap(key, raw, nextJson)
+        : await kv.putIfAbsent(key, nextJson);
+      if (ok) return;
+    }
+
+    await delay(10 + Math.floor(Math.random() * 35));
+  }
+
+  const rebuilt = await buildDirectoryIndexSnapshotFromKv(env, clean);
+  mutator(rebuilt);
+  await putDirectoryIndex(env, clean, rebuilt);
 }
 
 async function addFolderToDirectoryIndex(env, folderPath) {
@@ -5289,8 +5403,12 @@ async function addFolderToDirectoryIndex(env, folderPath) {
   await mutateDirectoryIndex(env, parent, index => {
     if (!index.folders.includes(name)) index.folders.push(name);
   });
-  if (!await kvGetJson(env, directoryIndexKey(clean))) {
-    await putDirectoryIndex(env, clean, { folders: [], files: [] });
+  const kv = requireFsKv(env);
+  const emptyIndex = normalizeDirectoryIndex({ folders: [], files: [] }, clean);
+  if (typeof kv.putIfAbsent === 'function') {
+    await kv.putIfAbsent(directoryIndexKey(clean), JSON.stringify(emptyIndex));
+  } else if (!await kvGetJson(env, directoryIndexKey(clean))) {
+    await putDirectoryIndex(env, clean, emptyIndex);
   }
 }
 
