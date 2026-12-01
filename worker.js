@@ -303,10 +303,19 @@ const I18N_MESSAGES = {
     'clipboard.pastePartial': '操作完成，失敗 {n} 項，正在重新整理...',
     'clipboard.pasteDone': '操作完成，正在重新整理...',
     'clipboard.pasteFailed': '貼上失敗',
-    'clipboard.selectOneRename': '請只選擇一個檔案重新命名',
+    'clipboard.selectOneRename': '請只選擇一個項目重新命名',
     'clipboard.renamePrompt': '重新命名為:',
+    'clipboard.renameModalTitle': '重新命名',
+    'clipboard.renameCurrentLabel': '原名稱',
+    'clipboard.renameNameLabel': '新名稱',
+    'clipboard.renamePlaceholder': '請輸入新名稱',
+    'clipboard.renameSubmitBtn': '確認重新命名',
+    'clipboard.renameSavingBtn': '重新命名中...',
+    'clipboard.renameInvalidSlash': '名稱不能包含 / 或 \\',
+    'clipboard.renameInvalidDot': '名稱不能為 . 或 ..',
     'clipboard.renamed': '已重新命名',
     'clipboard.renameFailed': '重新命名失敗',
+    'clipboard.renameFailedPrefix': '重新命名失敗：{msg}',
     'clipboard.selectDownload': '請先選擇要下載的檔案',
     'clipboard.selectOnePreview': '請只選擇一個檔案進行預覽',
     'clipboard.linkCopied': '連結已複製',
@@ -443,7 +452,9 @@ const I18N_MESSAGES = {
 
     'backend.missingR2': '未設定 R2 儲存桶。請在 wrangler.toml 中綁定 R2_BUCKET。',
     'backend.missingDb': '未設定 D1 資料庫。檔案路徑對應需要綁定 DB。',
-    'backend.textConflict': '檔案已被其他操作修改，請重新整理後再儲存'
+    'backend.textConflict': '檔案已被其他操作修改，請重新整理後再儲存',
+    'backend.renameTargetExists': '目標名稱已存在，請更換其他名稱',
+    'backend.invalidMoveTarget': '無法將資料夾移動或重新命名到自身或其子目錄'
   },
   'zh-CN': {
     'common.siteTitle': 'R2 云盘',
@@ -641,10 +652,19 @@ const I18N_MESSAGES = {
     'clipboard.pastePartial': '操作完成，失败 {n} 项，正在刷新...',
     'clipboard.pasteDone': '操作完成，正在刷新...',
     'clipboard.pasteFailed': '粘贴失败',
-    'clipboard.selectOneRename': '请只选择一个文件进行重命名',
+    'clipboard.selectOneRename': '请只选择一个项目进行重命名',
     'clipboard.renamePrompt': '重命名为:',
+    'clipboard.renameModalTitle': '重命名',
+    'clipboard.renameCurrentLabel': '原名称',
+    'clipboard.renameNameLabel': '新名称',
+    'clipboard.renamePlaceholder': '请输入新名称',
+    'clipboard.renameSubmitBtn': '确认重命名',
+    'clipboard.renameSavingBtn': '重命名中...',
+    'clipboard.renameInvalidSlash': '名称不能包含 / 或 \\',
+    'clipboard.renameInvalidDot': '名称不能为 . 或 ..',
     'clipboard.renamed': '已重命名',
     'clipboard.renameFailed': '重命名失败',
+    'clipboard.renameFailedPrefix': '重命名失败：{msg}',
     'clipboard.selectDownload': '请先选择要下载的文件',
     'clipboard.selectOnePreview': '请只选择一个文件进行预览',
     'clipboard.linkCopied': '链接已复制',
@@ -781,7 +801,9 @@ const I18N_MESSAGES = {
 
     'backend.missingR2': '未配置 R2 存储桶。请在 wrangler.toml 中绑定 R2_BUCKET。',
     'backend.missingDb': '未配置 D1 数据库。文件路径映射需要绑定 DB。',
-    'backend.textConflict': '文件已被其他操作修改，请刷新后再保存'
+    'backend.textConflict': '文件已被其他操作修改，请刷新后再保存',
+    'backend.renameTargetExists': '目标名称已存在，请更换其他名称',
+    'backend.invalidMoveTarget': '无法将文件夹移动或重命名到自身或其子目录'
   }
 };
 
@@ -1028,6 +1050,7 @@ function renderHTML(content, title = '', lang = DEFAULT_LANG) {
   }
   .icon-btn:hover { background: rgba(60,64,67,.08); }
   .icon-btn:active { background: rgba(60,64,67,.12); }
+  .icon-btn:disabled { opacity: .38; cursor: default; pointer-events: none; }
   .icon-btn .material-icons-round { font-size: 20px; }
 
   .theme-ripple {
@@ -2479,6 +2502,8 @@ function updateSelectionBar() {
   bar.classList.toggle('open', n > 0);
   const countEl = document.getElementById('selectionCount');
   if (countEl) countEl.textContent = tr('drive.selectedBarCount', { n });
+  const renameBtn = document.getElementById('selectionRenameBtn');
+  if (renameBtn) renameBtn.disabled = n !== 1;
   updateSelectAllState();
 }
 function setPasteButtonsDisabled(disabled) {
@@ -2680,18 +2705,90 @@ async function pasteFiles() {
 }
 
 // ── Rename Selected ──
+let renameTargetName = '';
+let renameInFlight = false;
+function openRenameModal(name) {
+  if (!name) return;
+  renameTargetName = name;
+  renameInFlight = false;
+  const modal = document.getElementById('renameModal');
+  const origEl = document.getElementById('renameOriginalName');
+  const input = document.getElementById('renameNameInput');
+  const errEl = document.getElementById('renameModalError');
+  const btn = document.getElementById('renameSubmitBtn');
+  const btnText = document.getElementById('renameSubmitBtnText');
+  if (origEl) origEl.textContent = name;
+  if (errEl) errEl.textContent = '';
+  if (btn) btn.disabled = false;
+  if (btnText) btnText.textContent = tr('clipboard.renameSubmitBtn');
+  if (input) input.value = name;
+  modal?.classList.add('open');
+  setTimeout(() => {
+    if (!input) return;
+    input.focus();
+    input.select();
+  }, 80);
+}
+function closeRenameModal() {
+  if (renameInFlight) return;
+  document.getElementById('renameModal')?.classList.remove('open');
+  renameTargetName = '';
+}
+async function submitRenameModal() {
+  if (renameInFlight || !renameTargetName) return;
+  const input = document.getElementById('renameNameInput');
+  const errEl = document.getElementById('renameModalError');
+  const btn = document.getElementById('renameSubmitBtn');
+  const btnText = document.getElementById('renameSubmitBtnText');
+  const newName = (input?.value || '').trim();
+  if (!newName) { input?.focus(); return; }
+  if (newName === renameTargetName) { closeRenameModal(); return; }
+  if (newName.includes('/') || newName.includes('\\\\')) {
+    if (errEl) errEl.textContent = tr('clipboard.renameInvalidSlash');
+    input?.focus();
+    return;
+  }
+  if (newName === '.' || newName === '..') {
+    if (errEl) errEl.textContent = tr('clipboard.renameInvalidDot');
+    input?.focus();
+    return;
+  }
+  const oldPath = currentPath ? currentPath + '/' + renameTargetName : renameTargetName;
+  const newPath = currentPath ? currentPath + '/' + newName : newName;
+  renameInFlight = true;
+  if (errEl) errEl.textContent = '';
+  if (btn) btn.disabled = true;
+  if (btnText) btnText.textContent = tr('clipboard.renameSavingBtn');
+  try {
+    const res = await fetch('/api/rename', {
+      method: 'POST',
+      headers: jsonHeaders(),
+      body: JSON.stringify({ from: oldPath, to: newPath })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || data.ok === false) {
+      const msg = data.error || tr('clipboard.renameFailed');
+      if (errEl) errEl.textContent = msg;
+      showSnackbar(tr('clipboard.renameFailedPrefix', { msg }));
+      return;
+    }
+    renameInFlight = false;
+    closeRenameModal();
+    showSnackbar(tr('clipboard.renamed'));
+    location.reload();
+  } catch (err) {
+    const msg = err?.message || tr('clipboard.renameFailed');
+    if (errEl) errEl.textContent = msg;
+    showSnackbar(tr('clipboard.renameFailedPrefix', { msg }));
+  } finally {
+    renameInFlight = false;
+    if (btn) btn.disabled = false;
+    if (btnText) btnText.textContent = tr('clipboard.renameSubmitBtn');
+  }
+}
 function renameSelected() {
   if (selectedFiles.size !== 1) { showSnackbar(tr('clipboard.selectOneRename')); return; }
-  const name = [...selectedFiles][0];
-  const newName = prompt(tr('clipboard.renamePrompt'), name);
-  if (!newName || newName === name) return;
-  const oldPath = currentPath ? currentPath + '/' + name : name;
-  const newPath = currentPath ? currentPath + '/' + newName : newName;
-  fetch('/api/rename', {
-    method: 'POST',
-    headers: jsonHeaders(),
-    body: JSON.stringify({ from: oldPath, to: newPath })
-  }).then(r => r.ok ? (showSnackbar(tr('clipboard.renamed')), location.reload()) : showSnackbar(tr('clipboard.renameFailed')));
+  openRenameModal([...selectedFiles][0]);
 }
 
 // ── Download Selected ──
@@ -2952,6 +3049,8 @@ function showCtxMenu(e, name) {
 document.addEventListener('click', () => document.getElementById('contextMenu')?.classList.remove('open'));
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') {
+    var rm = document.getElementById('renameModal');
+    if (rm && rm.classList.contains('open')) { closeRenameModal(); return; }
     var po = document.getElementById('previewOverlay');
     if (po && po.classList.contains('open')) { closePreview(); return; }
     clearSelection();
@@ -3005,12 +3104,7 @@ function ctxDownload() {
 }
 function ctxRename() {
   if (!ctxTarget) return;
-  const newName = prompt(tr('clipboard.renamePrompt'), ctxTarget);
-  if (!newName || newName === ctxTarget) return;
-  const oldPath = currentPath ? currentPath + '/' + ctxTarget : ctxTarget;
-  const newPath = currentPath ? currentPath + '/' + newName : newName;
-  fetch('/api/rename', { method: 'POST', headers: jsonHeaders(), body: JSON.stringify({from: oldPath, to: newPath}) })
-    .then(r => r.ok ? (showSnackbar(tr('clipboard.renamed')), location.reload()) : showSnackbar(tr('clipboard.renameFailed')));
+  openRenameModal(ctxTarget);
 }
 function ctxCopyLink() {
   if (!ctxTarget) return;
@@ -4151,7 +4245,7 @@ function applyVersionResult(data, checkedAt) {
 // ── Init ──
 document.addEventListener('DOMContentLoaded', () => {
   setView(viewMode);
-  currentPath = decodeURIComponent(new URLSearchParams(location.search).get('path') || '');
+  currentPath = new URLSearchParams(location.search).get('path') || '';
   initDarkMode();
   checkClipboardFromStore();
   updateStorageInfo();
@@ -4986,6 +5080,9 @@ function renderDrivePage(folders, files, currentPath, siteTitle = '', cloudIconU
   <button class="icon-btn" onclick="pasteFiles()" title="${escapeAttr(t(lang, 'drive.paste'))}" id="pasteBtnIsland" disabled>
     <span class="material-icons-round">content_paste</span>
   </button>
+  <button class="icon-btn" id="selectionRenameBtn" onclick="renameSelected()" title="${escapeAttr(t(lang, 'drive.rename'))}" disabled>
+    <span class="material-icons-round">drive_file_rename_outline</span>
+  </button>
   <button class="icon-btn" onclick="downloadSelected()" title="${escapeAttr(t(lang, 'drive.download'))}">
     <span class="material-icons-round">download</span>
   </button>
@@ -5036,6 +5133,30 @@ function renderDrivePage(folders, files, currentPath, siteTitle = '', cloudIconU
       <button class="btn-outlined" onclick="closeNewFolder()">${escapeHtml(t(lang, 'common.cancel'))}</button>
       <button class="fab" style="box-shadow:none" onclick="createFolder()">
         <span class="material-icons-round">check</span> ${escapeHtml(t(lang, 'folderModal.createBtn'))}
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Rename Modal -->
+<div class="modal-overlay" id="renameModal" onclick="if(event.target===this)closeRenameModal()">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="material-icons-round" style="color:var(--primary)">drive_file_rename_outline</span>
+      <span class="modal-title">${escapeHtml(t(lang, 'clipboard.renameModalTitle'))}</span>
+    </div>
+    <div class="modal-body">
+      <label class="field-label">${escapeHtml(t(lang, 'clipboard.renameCurrentLabel'))}</label>
+      <div class="text-field" id="renameOriginalName" style="background:var(--background);color:var(--on-surface-variant);margin-bottom:12px;word-break:break-all"></div>
+      <label class="field-label" for="renameNameInput">${escapeHtml(t(lang, 'clipboard.renameNameLabel'))}</label>
+      <input class="text-field" id="renameNameInput" type="text" placeholder="${escapeAttr(t(lang, 'clipboard.renamePlaceholder'))}"
+        onkeydown="if(event.key==='Enter')submitRenameModal()">
+      <p class="login-error" id="renameModalError" style="min-height:18px;margin-top:8px;text-align:left"></p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-outlined" onclick="closeRenameModal()">${escapeHtml(t(lang, 'common.cancel'))}</button>
+      <button class="fab" id="renameSubmitBtn" style="box-shadow:none" onclick="submitRenameModal()">
+        <span class="material-icons-round">check</span> <span id="renameSubmitBtnText">${escapeHtml(t(lang, 'clipboard.renameSubmitBtn'))}</span>
       </button>
     </div>
   </div>
@@ -6617,13 +6738,471 @@ async function copyVirtualPath(env, R2, from, to) {
   return { type: 'folder', copied: source.files.length };
 }
 
-async function moveVirtualPath(env, R2, from, to) {
-  const source = await getVirtualPathSource(env, from);
-  const target = assertVirtualOperationAllowed(source, to);
+function parseKvJsonSafe(raw) {
+  if (typeof raw !== 'string' || !raw) return null;
+  try { return JSON.parse(raw); } catch { return null; }
+}
+
+async function moveVirtualPathD1(env, R2, cleanFrom, cleanTo, options = {}) {
+  const DB = env.DB;
+  const lang = options.lang || DEFAULT_LANG;
+  const failIfExists = options.failIfExists === true;
+  await ensureD1KvSchema(DB);
+
+  const fromParent = virtualParentPath(cleanFrom);
+  const toParent = virtualParentPath(cleanTo);
+  const fromName = virtualPathName(cleanFrom);
+  const toName = virtualPathName(cleanTo);
+
+  if (toParent && toParent !== fromParent) {
+    await ensureFolderHierarchy(env, toParent);
+  }
+
+  const nowEpoch = Math.floor(Date.now() / 1000);
+  const nowIso = new Date().toISOString();
+
+  const fromFileKey = fileEntryKey(cleanFrom);
+  const fromFolderKey = folderEntryKey(cleanFrom);
+  const fromDirKey = directoryIndexKey(cleanFrom);
+  const fromFolderPrefix = fromFolderKey + '/';
+  const fromFilePrefix = fromFileKey + '/';
+  const fromDirPrefix = fromDirKey + '/';
+
+  const toFileKey = fileEntryKey(cleanTo);
+  const toFolderKey = folderEntryKey(cleanTo);
+  const toDirKey = directoryIndexKey(cleanTo);
+  const toFolderPrefix = toFolderKey + '/';
+  const toFilePrefix = toFileKey + '/';
+  const toDirPrefix = toDirKey + '/';
+
+  const fromParentDirKey = directoryIndexKey(fromParent);
+  const toParentDirKey = directoryIndexKey(toParent);
+
+  const readStmts = [
+    DB.prepare(`SELECT "key", "value" FROM ${D1_KV_TABLE} WHERE "key" IN (?, ?, ?) AND (expires_at IS NULL OR expires_at > ?)`)
+      .bind(fromFileKey, fromFolderKey, fromDirKey, nowEpoch),
+    DB.prepare(`SELECT "key", "value" FROM ${D1_KV_TABLE} WHERE "key" >= ? AND "key" < ? AND (expires_at IS NULL OR expires_at > ?)`)
+      .bind(fromFolderPrefix, prefixUpperBound(fromFolderPrefix), nowEpoch),
+    DB.prepare(`SELECT "key", "value" FROM ${D1_KV_TABLE} WHERE "key" >= ? AND "key" < ? AND (expires_at IS NULL OR expires_at > ?)`)
+      .bind(fromFilePrefix, prefixUpperBound(fromFilePrefix), nowEpoch),
+    DB.prepare(`SELECT "key" FROM ${D1_KV_TABLE} WHERE "key" >= ? AND "key" < ? AND (expires_at IS NULL OR expires_at > ?)`)
+      .bind(fromDirPrefix, prefixUpperBound(fromDirPrefix), nowEpoch),
+    DB.prepare(`SELECT "key", "value" FROM ${D1_KV_TABLE} WHERE "key" IN (?, ?, ?) AND (expires_at IS NULL OR expires_at > ?)`)
+      .bind(toFileKey, toFolderKey, toDirKey, nowEpoch),
+    DB.prepare(`SELECT "key", "value" FROM ${D1_KV_TABLE} WHERE "key" >= ? AND "key" < ? AND (expires_at IS NULL OR expires_at > ?)`)
+      .bind(toFolderPrefix, prefixUpperBound(toFolderPrefix), nowEpoch),
+    DB.prepare(`SELECT "key", "value" FROM ${D1_KV_TABLE} WHERE "key" >= ? AND "key" < ? AND (expires_at IS NULL OR expires_at > ?)`)
+      .bind(toFilePrefix, prefixUpperBound(toFilePrefix), nowEpoch),
+    DB.prepare(`SELECT "key", "value" FROM ${D1_KV_TABLE} WHERE "key" >= ? AND "key" < ? AND (expires_at IS NULL OR expires_at > ?)`)
+      .bind(toDirPrefix, prefixUpperBound(toDirPrefix), nowEpoch),
+    DB.prepare(`SELECT "key", "value" FROM ${D1_KV_TABLE} WHERE "key" IN (?, ?) AND (expires_at IS NULL OR expires_at > ?)`)
+      .bind(fromParentDirKey, toParentDirKey, nowEpoch),
+    DB.prepare(`SELECT "key", "value" FROM ${D1_KV_TABLE} WHERE "key" >= ? AND "key" < ? AND (expires_at IS NULL OR expires_at > ?)`)
+      .bind(SHARE_LINK_PREFIX, prefixUpperBound(SHARE_LINK_PREFIX), nowEpoch)
+  ];
+
+  const readResults = await DB.batch(readStmts);
+  const toRowMap = rows => new Map((rows || []).map(r => [r.key, r.value]));
+
+  const fromExactMap = toRowMap(readResults[0]?.results);
+  const fromDescFolderRows = readResults[1]?.results || [];
+  const fromDescFileRows = readResults[2]?.results || [];
+  const fromDescDirRows = readResults[3]?.results || [];
+  const toExactMap = toRowMap(readResults[4]?.results);
+  const toDescFolderRows = readResults[5]?.results || [];
+  const toDescFileRows = readResults[6]?.results || [];
+  const toDescDirRows = readResults[7]?.results || [];
+  const parentDirMap = toRowMap(readResults[8]?.results);
+  const shareRows = readResults[9]?.results || [];
+
+  const fromParentRaw = parentDirMap.get(fromParentDirKey) || null;
+  const toParentRaw = parentDirMap.get(toParentDirKey) || null;
+  const fromParentParsed = parseKvJsonSafe(fromParentRaw);
+  const toParentParsed = parseKvJsonSafe(toParentRaw);
+  const fromParentDir = fromParentParsed?.version === 1 ? normalizeDirectoryIndex(fromParentParsed, fromParent) : null;
+  const toParentDir = toParentParsed?.version === 1 ? normalizeDirectoryIndex(toParentParsed, toParent) : null;
+
+  const upsertSql = `INSERT INTO ${D1_KV_TABLE} ("key", "value", expires_at) VALUES (?, ?, NULL) ON CONFLICT("key") DO UPDATE SET "value" = excluded."value", expires_at = excluded.expires_at`;
+  const deleteSql = `DELETE FROM ${D1_KV_TABLE} WHERE "key" = ?`;
+  const casSql = `UPDATE ${D1_KV_TABLE} SET "value" = ?, expires_at = NULL WHERE "key" = ? AND "value" = ?`;
+
+  const sourceFileRaw = fromExactMap.get(fromFileKey);
+  const sourceFileParsed = parseKvJsonSafe(sourceFileRaw);
+  const sourceFile = sourceFileParsed?.type === 'file' && sourceFileParsed.storageKey
+    ? { ...sourceFileParsed, path: cleanFrom, name: sourceFileParsed.name || fromName }
+    : null;
+
+  const targetFileParsed = parseKvJsonSafe(toExactMap.get(toFileKey));
+  const targetFile = targetFileParsed?.type === 'file' && targetFileParsed.storageKey
+    ? { ...targetFileParsed, path: cleanTo, name: targetFileParsed.name || toName }
+    : null;
+  const targetFolderParsed = parseKvJsonSafe(toExactMap.get(toFolderKey));
+  const targetFolder = targetFolderParsed?.type === 'folder' ? targetFolderParsed : null;
+  const targetDirParsed = parseKvJsonSafe(toExactMap.get(toDirKey));
+  const targetDir = targetDirParsed?.version === 1 ? normalizeDirectoryIndex(targetDirParsed, cleanTo) : null;
+
+  if (sourceFile) {
+    const destIsFolder = !!targetFolder
+      || toDescFolderRows.length > 0
+      || toDescFileRows.length > 0
+      || !!(toParentDir && toParentDir.folders.includes(toName));
+    if (destIsFolder) throw new Error('destination is a folder');
+    const targetFileExists = !!targetFile || !!(toParentDir && toParentDir.files.some(f => f.name === toName));
+    if (failIfExists && targetFileExists) {
+      throw Object.assign(new Error(t(lang, 'backend.renameTargetExists')), { statusCode: 409 });
+    }
+
+    const movedFile = {
+      ...sourceFile,
+      type: 'file',
+      path: cleanTo,
+      name: toName,
+      movedAt: nowIso,
+      updatedAt: nowIso
+    };
+    const movedPublicFile = publicFileEntry(movedFile);
+
+    const writeStmts = [
+      DB.prepare(upsertSql).bind(toFileKey, JSON.stringify(movedFile)),
+      DB.prepare(deleteSql).bind(fromFileKey)
+    ];
+
+    for (const row of shareRows) {
+      const share = normalizeShareRecord(parseKvJsonSafe(row.value));
+      if (!share || share.path !== cleanFrom) continue;
+      writeStmts.push(DB.prepare(upsertSql).bind(row.key, JSON.stringify({ ...share, path: cleanTo })));
+    }
+
+    let sameParentCasIdx = -1;
+    let fromParentCasIdx = -1;
+    let toParentCasIdx = -1;
+
+    if (fromParent === toParent) {
+      if (fromParentRaw && fromParentDir) {
+        const nextFiles = fromParentDir.files.filter(f => f.name !== fromName && f.name !== toName);
+        nextFiles.push(movedPublicFile);
+        const nextJson = JSON.stringify(normalizeDirectoryIndex({
+          ...fromParentDir,
+          files: nextFiles,
+          updatedAt: nowIso
+        }, fromParent));
+        sameParentCasIdx = writeStmts.length;
+        writeStmts.push(DB.prepare(casSql).bind(nextJson, fromParentDirKey, fromParentRaw));
+      }
+    } else {
+      if (fromParentRaw && fromParentDir) {
+        const nextFromJson = JSON.stringify(normalizeDirectoryIndex({
+          ...fromParentDir,
+          files: fromParentDir.files.filter(f => f.name !== fromName),
+          updatedAt: nowIso
+        }, fromParent));
+        fromParentCasIdx = writeStmts.length;
+        writeStmts.push(DB.prepare(casSql).bind(nextFromJson, fromParentDirKey, fromParentRaw));
+      }
+      if (toParentRaw && toParentDir) {
+        const nextToFiles = toParentDir.files.filter(f => f.name !== toName);
+        nextToFiles.push(movedPublicFile);
+        const nextToJson = JSON.stringify(normalizeDirectoryIndex({
+          ...toParentDir,
+          files: nextToFiles,
+          updatedAt: nowIso
+        }, toParent));
+        toParentCasIdx = writeStmts.length;
+        writeStmts.push(DB.prepare(casSql).bind(nextToJson, toParentDirKey, toParentRaw));
+      }
+    }
+
+    const writeResults = await DB.batch(writeStmts);
+    if (fromParent === toParent) {
+      if (sameParentCasIdx < 0 || !(writeResults[sameParentCasIdx]?.meta?.changes > 0)) {
+        await mutateDirectoryIndex(env, fromParent, index => {
+          index.files = index.files.filter(f => f.name !== fromName && f.name !== toName);
+          index.files.push(movedPublicFile);
+        });
+      }
+    } else {
+      if (fromParentCasIdx < 0 || !(writeResults[fromParentCasIdx]?.meta?.changes > 0)) {
+        await removeFileFromDirectoryIndex(env, cleanFrom);
+      }
+      if (toParentCasIdx < 0 || !(writeResults[toParentCasIdx]?.meta?.changes > 0)) {
+        await addFileToDirectoryIndex(env, movedFile);
+      }
+    }
+
+    if (!failIfExists && targetFile && targetFile.storageKey !== sourceFile.storageKey) {
+      await cleanupUnreferencedStorage(env, R2, targetFile);
+    }
+    return { type: 'file', moved: 1 };
+  }
+
+  // Source is a folder
+  const sourceFolderParsed = parseKvJsonSafe(fromExactMap.get(fromFolderKey));
+  const sourceFolderObj = sourceFolderParsed?.type === 'folder' ? sourceFolderParsed : null;
+  const sourceDirParsed = parseKvJsonSafe(fromExactMap.get(fromDirKey));
+  const sourceDirObj = sourceDirParsed?.version === 1 ? normalizeDirectoryIndex(sourceDirParsed, cleanFrom) : null;
+  const inFromParentIndex = !!(fromParentDir && fromParentDir.folders.includes(fromName));
+
+  if (!sourceFolderObj && !sourceDirObj && !fromDescFolderRows.length && !fromDescFileRows.length && !inFromParentIndex) {
+    throw new Error('not found');
+  }
+
+  const destIsFile = !!targetFile || !!(toParentDir && toParentDir.files.some(f => f.name === toName));
+  if (destIsFile) throw new Error('destination is a file');
+
+  const targetFolderExists = !!targetFolder
+    || !!targetDir
+    || toDescFolderRows.length > 0
+    || toDescFileRows.length > 0
+    || !!(toParentDir && toParentDir.folders.includes(toName));
+  if (failIfExists && targetFolderExists) {
+    throw Object.assign(new Error(t(lang, 'backend.renameTargetExists')), { statusCode: 409 });
+  }
+
+  const sourceFolderMetaMap = new Map();
+  if (sourceFolderObj) sourceFolderMetaMap.set(cleanFrom, sourceFolderObj);
+  for (const row of fromDescFolderRows) {
+    const parsed = parseKvJsonSafe(row.value);
+    if (parsed?.type !== 'folder') continue;
+    const fPath = row.key.slice(FS_FOLDER_PREFIX.length);
+    if (fPath) sourceFolderMetaMap.set(fPath, parsed);
+  }
+
+  const sourceFiles = [];
+  for (const row of fromDescFileRows) {
+    const parsed = parseKvJsonSafe(row.value);
+    if (parsed?.type !== 'file' || !parsed.storageKey) continue;
+    const fPath = normalizeVirtualPath(row.key.slice(FS_FILE_PREFIX.length));
+    if (!fPath) continue;
+    sourceFiles.push({ ...parsed, path: fPath, name: parsed.name || virtualPathName(fPath) });
+  }
+
+  // Collect all source folder paths (including root cleanFrom and any implicit ancestor folders)
+  const sourceFolderPaths = new Set([cleanFrom, ...sourceFolderMetaMap.keys()]);
+  for (const f of sourceFiles) {
+    let p = virtualParentPath(f.path);
+    while (p && (p === cleanFrom || isVirtualChildPath(p, cleanFrom))) {
+      sourceFolderPaths.add(p);
+      if (p === cleanFrom) break;
+      p = virtualParentPath(p);
+    }
+  }
+
+  // Collect existing target entries for merge mode (!failIfExists)
+  const targetFileMap = new Map();
+  if (targetFile) targetFileMap.set(cleanTo, targetFile);
+  for (const row of toDescFileRows) {
+    const parsed = parseKvJsonSafe(row.value);
+    if (parsed?.type !== 'file' || !parsed.storageKey) continue;
+    const fPath = normalizeVirtualPath(row.key.slice(FS_FILE_PREFIX.length));
+    if (fPath) targetFileMap.set(fPath, { ...parsed, path: fPath, name: parsed.name || virtualPathName(fPath) });
+  }
+
+  const targetFolderSet = new Set();
+  if (targetFolder) targetFolderSet.add(cleanTo);
+  for (const row of toDescFolderRows) {
+    const parsed = parseKvJsonSafe(row.value);
+    if (parsed?.type !== 'folder') continue;
+    const fPath = normalizeVirtualPath(row.key.slice(FS_FOLDER_PREFIX.length));
+    if (fPath) targetFolderSet.add(fPath);
+  }
+
+  const targetDirMap = new Map();
+  if (targetDir) targetDirMap.set(cleanTo, targetDir);
+  for (const row of toDescDirRows) {
+    const parsed = parseKvJsonSafe(row.value);
+    if (parsed?.version !== 1) continue;
+    const dPath = normalizeVirtualPath(row.key.slice(FS_DIR_PREFIX.length));
+    if (dPath) targetDirMap.set(dPath, normalizeDirectoryIndex(parsed, dPath));
+  }
+
+  // Validate collisions before mutating anything
+  const rebasedFolderMeta = new Map();
+  for (const oldFolder of [...sourceFolderPaths].sort((a, b) => a.length - b.length)) {
+    const newFolder = rebaseVirtualPath(oldFolder, cleanFrom, cleanTo);
+    if (targetFileMap.has(newFolder)) throw new Error('destination is a file');
+    const oldMeta = sourceFolderMetaMap.get(oldFolder);
+    rebasedFolderMeta.set(newFolder, {
+      type: 'folder',
+      path: newFolder,
+      name: virtualPathName(newFolder),
+      createdAt: oldMeta?.createdAt || nowIso,
+      updatedAt: nowIso
+    });
+  }
+
+  const overwritten = [];
+  const rebasedFiles = [];
+  for (const file of sourceFiles) {
+    const newFilePath = rebaseVirtualPath(file.path, cleanFrom, cleanTo);
+    if (targetFolderSet.has(newFilePath)) throw new Error('destination is a folder');
+    const existing = targetFileMap.get(newFilePath);
+    if (existing && existing.storageKey !== file.storageKey) overwritten.push(existing);
+    rebasedFiles.push({
+      ...file,
+      type: 'file',
+      path: newFilePath,
+      name: virtualPathName(newFilePath),
+      movedAt: nowIso,
+      updatedAt: nowIso
+    });
+  }
+
+  // Build deterministic directory indexes for cleanTo and all rebased subdirectories
+  const rebasedDirs = new Map();
+  const ensureDirState = dirPath => {
+    const cleanDir = normalizeVirtualPath(dirPath);
+    if (!rebasedDirs.has(cleanDir)) {
+      const existingIdx = targetDirMap.get(cleanDir);
+      const foldersSet = new Set(existingIdx?.folders || []);
+      const filesMap = new Map((existingIdx?.files || []).map(f => [f.name, f]));
+      rebasedDirs.set(cleanDir, { folders: foldersSet, files: filesMap });
+    }
+    return rebasedDirs.get(cleanDir);
+  };
+
+  for (const newFolder of [...rebasedFolderMeta.keys()].sort((a, b) => a.length - b.length)) {
+    ensureDirState(newFolder);
+    if (newFolder !== cleanTo) {
+      const parent = virtualParentPath(newFolder);
+      ensureDirState(parent).folders.add(virtualPathName(newFolder));
+    }
+  }
+  for (const movedFile of rebasedFiles) {
+    const parent = virtualParentPath(movedFile.path);
+    ensureDirState(parent).files.set(movedFile.name, publicFileEntry(movedFile));
+  }
+
+  const writeStmts = [];
+  const upsertKeys = new Set();
+  const pushUpsert = (key, valueObj) => {
+    upsertKeys.add(key);
+    writeStmts.push(DB.prepare(upsertSql).bind(key, JSON.stringify(valueObj)));
+  };
+
+  for (const [newFolder, folderObj] of rebasedFolderMeta) {
+    pushUpsert(folderEntryKey(newFolder), folderObj);
+  }
+  for (const movedFile of rebasedFiles) {
+    pushUpsert(fileEntryKey(movedFile.path), movedFile);
+  }
+  for (const [dirPath, state] of rebasedDirs) {
+    const normalized = normalizeDirectoryIndex({
+      folders: [...state.folders],
+      files: [...state.files.values()],
+      updatedAt: nowIso
+    }, dirPath);
+    pushUpsert(directoryIndexKey(dirPath), normalized);
+  }
+
+  for (const row of shareRows) {
+    const share = normalizeShareRecord(parseKvJsonSafe(row.value));
+    if (!share) continue;
+    if (share.path === cleanFrom || isVirtualChildPath(share.path, cleanFrom)) {
+      pushUpsert(row.key, { ...share, path: rebaseVirtualPath(share.path, cleanFrom, cleanTo) });
+    }
+  }
+
+  const oldKeysToDelete = new Set([
+    fromFolderKey,
+    fromDirKey,
+    ...fromDescFolderRows.map(r => r.key),
+    ...fromDescFileRows.map(r => r.key),
+    ...fromDescDirRows.map(r => r.key)
+  ]);
+  for (const oldKey of oldKeysToDelete) {
+    if (!upsertKeys.has(oldKey)) {
+      writeStmts.push(DB.prepare(deleteSql).bind(oldKey));
+    }
+  }
+
+  let sameParentCasIdx = -1;
+  let fromParentCasIdx = -1;
+  let toParentCasIdx = -1;
+
+  if (fromParent === toParent) {
+    if (fromParentRaw && fromParentDir) {
+      const nextFolders = fromParentDir.folders.filter(n => n !== fromName);
+      if (!nextFolders.includes(toName)) nextFolders.push(toName);
+      const nextJson = JSON.stringify(normalizeDirectoryIndex({
+        ...fromParentDir,
+        folders: nextFolders,
+        updatedAt: nowIso
+      }, fromParent));
+      sameParentCasIdx = writeStmts.length;
+      writeStmts.push(DB.prepare(casSql).bind(nextJson, fromParentDirKey, fromParentRaw));
+    }
+  } else {
+    if (fromParentRaw && fromParentDir) {
+      const nextFromJson = JSON.stringify(normalizeDirectoryIndex({
+        ...fromParentDir,
+        folders: fromParentDir.folders.filter(n => n !== fromName),
+        updatedAt: nowIso
+      }, fromParent));
+      fromParentCasIdx = writeStmts.length;
+      writeStmts.push(DB.prepare(casSql).bind(nextFromJson, fromParentDirKey, fromParentRaw));
+    }
+    if (toParentRaw && toParentDir) {
+      const nextToFolders = [...toParentDir.folders];
+      if (!nextToFolders.includes(toName)) nextToFolders.push(toName);
+      const nextToJson = JSON.stringify(normalizeDirectoryIndex({
+        ...toParentDir,
+        folders: nextToFolders,
+        updatedAt: nowIso
+      }, toParent));
+      toParentCasIdx = writeStmts.length;
+      writeStmts.push(DB.prepare(casSql).bind(nextToJson, toParentDirKey, toParentRaw));
+    }
+  }
+
+  const writeResults = await DB.batch(writeStmts);
+  if (fromParent === toParent) {
+    if (sameParentCasIdx < 0 || !(writeResults[sameParentCasIdx]?.meta?.changes > 0)) {
+      await mutateDirectoryIndex(env, fromParent, index => {
+        index.folders = index.folders.filter(n => n !== fromName);
+        if (!index.folders.includes(toName)) index.folders.push(toName);
+      });
+    }
+  } else {
+    if (fromParentCasIdx < 0 || !(writeResults[fromParentCasIdx]?.meta?.changes > 0)) {
+      await removeFolderFromDirectoryIndex(env, cleanFrom);
+    }
+    if (toParentCasIdx < 0 || !(writeResults[toParentCasIdx]?.meta?.changes > 0)) {
+      await mutateDirectoryIndex(env, toParent, index => {
+        if (!index.folders.includes(toName)) index.folders.push(toName);
+      });
+    }
+  }
+
+  if (!failIfExists && overwritten.length) {
+    for (const entry of overwritten) await cleanupUnreferencedStorage(env, R2, entry);
+  }
+  return { type: 'folder', moved: rebasedFiles.length };
+}
+
+async function moveVirtualPath(env, R2, from, to, options = {}) {
+  const cleanFrom = assertVirtualPath(from);
+  const cleanTo = assertVirtualPath(to);
+  const lang = options.lang || DEFAULT_LANG;
+  const failIfExists = options.failIfExists === true;
+
+  if (cleanTo === cleanFrom) throw new Error('source and destination are the same');
+  if (isVirtualChildPath(cleanTo, cleanFrom)) {
+    throw new Error(t(lang, 'backend.invalidMoveTarget'));
+  }
+
+  if (env.DB) {
+    return moveVirtualPathD1(env, R2, cleanFrom, cleanTo, { lang, failIfExists });
+  }
+
+  const source = await getVirtualPathSource(env, cleanFrom);
+  const target = assertVirtualOperationAllowed(source, cleanTo);
 
   if (source.type === 'file') {
     if (await getFolderEntry(env, target)) throw new Error('destination is a folder');
     const overwritten = await getFileEntry(env, target);
+    if (failIfExists && overwritten) {
+      throw Object.assign(new Error(t(lang, 'backend.renameTargetExists')), { statusCode: 409 });
+    }
     await putFileEntry(env, {
       ...source.file,
       path: target,
@@ -6639,6 +7218,9 @@ async function moveVirtualPath(env, R2, from, to) {
   }
 
   if (await getFileEntry(env, target)) throw new Error('destination is a file');
+  if (failIfExists && (await getFolderEntry(env, target) || await kvGetJson(env, directoryIndexKey(target)))) {
+    throw Object.assign(new Error(t(lang, 'backend.renameTargetExists')), { statusCode: 409 });
+  }
 
   const overwritten = [];
   await putFolderEntry(env, target);
@@ -8640,7 +9222,7 @@ export default {
 
         try {
           const result = action === 'cut'
-            ? await moveVirtualPath(env, R2, from, to)
+            ? await moveVirtualPath(env, R2, from, to, { lang, failIfExists: false })
             : await copyVirtualPath(env, R2, from, to);
           results.push({ name, from, to, ok: true, ...result });
         } catch (err) {
@@ -8707,16 +9289,17 @@ export default {
       return jsonResponse({ ok: false, error: 'unknown action: ' + (action || 'none') }, 400);
     }
 
-    // Rename (copy + delete)
+    // Rename (atomic D1 batch move)
     if (path === '/api/rename' && request.method === 'POST') {
       const { from, to } = await request.json().catch(() => ({}));
       if (!from || !to) return new Response('Missing fields', { status: 400 });
       try {
-        await moveVirtualPath(env, R2, from, to);
+        await moveVirtualPath(env, R2, from, to, { lang, failIfExists: true });
         return Response.json({ ok: true });
       } catch (err) {
         const message = err?.message || 'rename failed';
-        return jsonResponse({ ok: false, error: message }, message === 'not found' ? 404 : 400);
+        const status = Number(err?.statusCode) || (message === 'not found' ? 404 : 400);
+        return jsonResponse({ ok: false, error: message }, status);
       }
     }
 
