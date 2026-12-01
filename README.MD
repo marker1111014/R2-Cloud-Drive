@@ -19,6 +19,9 @@
    - 預設顯示繁體中文介面、台北時區日期格式與預設標題「R2 雲端硬碟」。
    - 支援於頁面右上角「**繁 / 简**」按鈕、主介面「**介面設定**」選單或 `?lang=zh-TW` / `?lang=zh-CN` 即時切換，並持久化至 Cookie（`r2drive_lang`）、`localStorage` 與 D1 `ui_settings`（保留原有主題與自訂桌布）。
    - 順帶修正分享紀錄清單在瀏覽器端缺少 `formatDate` 的問題。
+3. **修復重新命名資料夾時殘留舊資料夾、只新建出新資料夾的問題，並新增專屬重新命名視窗**（[`9f37618`](https://github.com/marker1111014/R2-Cloud-Drive/commit/9f37618900ad183829823903a2e24f859699866a)）
+   - 將資料夾／檔案搬移與重新命名改為 D1 `DB.batch()` 單一交易批處理，不論資料夾內含多少檔案皆維持約 3 次 D1 查詢（避免在免費版 50 次查詢上限下中途失敗留下雙資料夾），並同步更新受影響的分享路徑與阻止同名覆蓋。
+   - 新增專屬「重新命名」網頁彈窗（取代原生 `prompt()`、檢查 `/` 與非法字元並顯示後端錯誤），同時在底部懸浮選取列（`#selectionBar`）補上重新命名按鈕。
 
 - **檢視改動差異**：[與原專案逐行對比（Compare）](https://github.com/marker1111014/R2-Cloud-Drive/compare/HandsomeMJZ:R2-Cloud-Drive:main...marker1111014:R2-Cloud-Drive:main) ｜ [完整 Commit 紀錄](https://github.com/marker1111014/R2-Cloud-Drive/commits/main)
 - **更新提醒說明**：程式內的版本更新檢查連結與頁尾來源仍指向原專案 `HandsomeMJZ/R2-Cloud-Drive`；若日後畫面提示有新版本，請留意直接套用原版會覆蓋本 Fork 的修復與繁中介面。
