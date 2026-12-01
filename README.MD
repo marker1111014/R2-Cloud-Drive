@@ -22,11 +22,17 @@
 3. **修復重新命名資料夾時殘留舊資料夾、只新建出新資料夾的問題，並新增專屬重新命名視窗**（[`9f37618`](https://github.com/marker1111014/R2-Cloud-Drive/commit/9f37618900ad183829823903a2e24f859699866a)）
    - 將資料夾／檔案搬移與重新命名改為 D1 `DB.batch()` 單一交易批處理，不論資料夾內含多少檔案皆維持約 3 次 D1 查詢（避免在免費版 50 次查詢上限下中途失敗留下雙資料夾），並同步更新受影響的分享路徑與阻止同名覆蓋。
    - 新增專屬「重新命名」網頁彈窗（取代原生 `prompt()`、檢查 `/` 與非法字元並顯示後端錯誤），同時在底部懸浮選取列（`#selectionBar`）補上重新命名按鈕。
-4. **修復資料夾複製 D1 查詢超限、認證防護強化與並發計數競爭問題**
+4. **修復資料夾複製 D1 查詢超限、認證防護強化與並發計數競爭問題**（[`a818ec6`](https://github.com/marker1111014/R2-Cloud-Drive/commit/a818ec6cc1e47e5fda9174f705194af755ded431)）
    - 將資料夾／檔案複製（`copyVirtualPath`）改為 D1 `DB.batch()` 單一交易批處理與條件式父目錄更新（含大量檔案的巢狀資料夾複製維持約 3 次 D1 查詢），失敗自動回滾並於提交後清理被覆蓋且無引用的 R2 物件。
    - `/api/login` 與 `/api/share-access` 改用 SHA-256 常數時間密碼比對與依賴 D1/KV TTL 的暴力破解限流（同一 IP 連續失敗 5 次鎖定 300 秒並回傳 HTTP `429` 與 `Retry-After`）；未設定 `ACCESS_PASSWORD` 時於主介面顯示公開存取風險警告橫幅。
    - 外部儲存節點 API（`/api/node/*`）改為常數時間比對並嚴格要求設定 `STORAGE_NODE_TOKEN`（不再回退使用 `ACCESS_PASSWORD`）。
    - `consumeShareAccess`（分享存取次數限制）與 `adjustStoredNodeUsages`（分散式節點用量）改用 CAS（`compareAndSwap` / `putIfAbsent`）原子重試迴圈，並於 `/s/` 與 `/api/share-access` 妥善回傳 `410` / `404`。
+5. **中優先級安全性、分享邏輯、D1 批量效能與編輯器高亮修復**
+   - **XSS 與內容安全**：`PUT /api/ui-background` 限制僅允許驗證魔術數字後的點陣圖片（JPEG/PNG/WebP/GIF/AVIF，阻擋 SVG XSS），`GET /api/ui-background` 與 `GET /api/text-file` 強制加上 `nosniff` 與 `sandbox` CSP（並支援讀取分散式文字檔與對舊版非點陣背景強制附件下載），移除重複路由並清理過期註解。
+   - **SSRF 與節點註冊防護**：`/api/storage-nodes*` 與所有節點出站請求強制驗證公開 HTTPS 網址（阻擋內網／本機／Self-Origin）、拒絕保留名稱 `main`、新增節點由伺服器指派 UUID 並為所有外部請求加上逾時保護；滿額節點不再搶佔仍有剩餘空間的節點配額。
+   - **認證、Cookie 與分享穩定性**：`getCookie` 捕捉畸形 `%` 編碼防止全站 `URIError` 500；`POST /api/login` 阻擋跨站請求誤觸 IP 鎖定、依 HTTPS 動態附加 `Secure`、`POST /api/logout` 於伺服器端撤銷當前 Session Nonce；新增 `authVersion` 與 PBKDF2-SHA256 分享密碼雜湊（相容舊版 HMAC 分享），修復多人同時解鎖互踢及免密碼 `maxAccesses=1` 分享預覽／下載提前觸頂問題。
+   - **D1 批量與孤兒掃描安全**：多選刪除 `deleteMultipleVirtualPaths` 與 `listShares`、`listAllFileEntries`、`findReferencedStorageKeysD1` 全面批量化（多資料夾刪除降至個位數 D1 查詢，大批量寫入自動分塊）；`findAllReferencedStorageKeys` 移除 10 萬筆截斷並跳過非分散式檔案的 `R2.head` 呼叫，同時保護上傳中的分散式／分段分片不被誤判為孤兒刪除；修正 `/api/distributed/complete` 與 `/api/multipart/abort` 失敗殘留與誤刪競爭。
+   - **前端編輯器修正**：重寫 `highlightCode` 為單次掃描詞法著色，解決單引號 `&#39;` 與 `class` 關鍵字導致 HTML 標籤損壞及游標錯位的問題。
 
 - **檢視改動差異**：[與原專案逐行對比（Compare）](https://github.com/marker1111014/R2-Cloud-Drive/compare/HandsomeMJZ:R2-Cloud-Drive:main...marker1111014:R2-Cloud-Drive:main) ｜ [完整 Commit 紀錄](https://github.com/marker1111014/R2-Cloud-Drive/commits/main)
 - **更新提醒說明**：程式內的版本更新檢查連結與頁尾來源仍指向原專案 `HandsomeMJZ/R2-Cloud-Drive`；若日後畫面提示有新版本，請留意直接套用原版會覆蓋本 Fork 的修復與繁中介面。

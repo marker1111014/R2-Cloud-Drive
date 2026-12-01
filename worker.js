@@ -456,7 +456,10 @@ const I18N_MESSAGES = {
     'backend.missingDb': '未設定 D1 資料庫。檔案路徑對應需要綁定 DB。',
     'backend.textConflict': '檔案已被其他操作修改，請重新整理後再儲存',
     'backend.renameTargetExists': '目標名稱已存在，請更換其他名稱',
-    'backend.invalidMoveTarget': '無法將資料夾移動或重新命名到自身或其子目錄'
+    'backend.invalidMoveTarget': '無法將資料夾移動或重新命名到自身或其子目錄',
+    'backend.invalidBgImage': '僅支援 JPG、PNG、WebP、GIF 或 AVIF 圖片格式',
+    'backend.invalidNodeUrl': '儲存節點必須使用公開有效的 HTTPS 網址（不可使用內網、本機位址或目前網域）',
+    'backend.nodeIdReserved': '節點 ID 不可為保留名稱 main'
   },
   'zh-CN': {
     'common.siteTitle': 'R2 云盘',
@@ -807,7 +810,10 @@ const I18N_MESSAGES = {
     'backend.missingDb': '未配置 D1 数据库。文件路径映射需要绑定 DB。',
     'backend.textConflict': '文件已被其他操作修改，请刷新后再保存',
     'backend.renameTargetExists': '目标名称已存在，请更换其他名称',
-    'backend.invalidMoveTarget': '无法将文件夹移动或重命名到自身或其子目录'
+    'backend.invalidMoveTarget': '无法将文件夹移动或重命名到自身或其子目录',
+    'backend.invalidBgImage': '仅支持 JPG、PNG、WebP、GIF 或 AVIF 图片格式',
+    'backend.invalidNodeUrl': '存储节点必须使用公开有效的 HTTPS 网址（不可使用内网、本机地址或当前域名）',
+    'backend.nodeIdReserved': '节点 ID 不可为保留名称 main'
   }
 };
 
@@ -2387,13 +2393,31 @@ function codeLanguage(name) {
   return 'text';
 }
 function highlightCode(text, lang) {
-  let html = escapeHtml(text);
-  html = html.replace(/(&quot;.*?&quot;|&#39;.*?&#39;)/g, '<span class="tok-string">$1</span>');
-  html = html.replace(/\\b(0x[a-fA-F0-9]+|\\d+(?:\\.\\d+)?)\\b/g, '<span class="tok-number">$1</span>');
-  if (lang === 'config') html = html.replace(/^([\\w.-]+)(\\s*:|\\s*=)/gm, '<span class="tok-key">$1</span>$2');
-  html = html.replace(/\\b(const|let|var|function|return|if|else|for|while|class|import|export|from|async|await|try|catch|def|None|True|False|int|float|char|void|struct|public|private|static|new|package|interface|type)\\b/g, '<span class="tok-keyword">$1</span>');
-  html = html.replace(/(^|\\s)(#.*$|\\/\\/.*$)/gm, '$1<span class="tok-comment">$2</span>');
-  return html;
+  const source = String(text || '');
+  const tokenRe = lang === 'config'
+    ? /("(?:\\\\.|[^"\\\\\\n])*"|'(?:\\\\.|[^'\\\\\\n])*')|(\\/\\/[^\\n]*|#[^\\n]*)|^([\\w.-]+)(?=\\s*[:=])|\\b(0x[a-fA-F0-9]+|\\d+(?:\\.\\d+)?)\\b|\\b(const|let|var|function|return|if|else|for|while|class|import|export|from|async|await|try|catch|def|None|True|False|int|float|char|void|struct|public|private|static|new|package|interface|type)\\b/gm
+    : /("(?:\\\\.|[^"\\\\\\n])*"|'(?:\\\\.|[^'\\\\\\n])*')|(\\/\\/[^\\n]*|#[^\\n]*)|\\b(0x[a-fA-F0-9]+|\\d+(?:\\.\\d+)?)\\b|\\b(const|let|var|function|return|if|else|for|while|class|import|export|from|async|await|try|catch|def|None|True|False|int|float|char|void|struct|public|private|static|new|package|interface|type)\\b/gm;
+  let out = '';
+  let lastIdx = 0;
+  let m;
+  while ((m = tokenRe.exec(source)) !== null) {
+    if (m.index > lastIdx) out += escapeHtml(source.slice(lastIdx, m.index));
+    lastIdx = m.index + m[0].length;
+    let cls = '';
+    if (m[1] !== undefined) cls = 'tok-string';
+    else if (m[2] !== undefined) cls = 'tok-comment';
+    else if (lang === 'config') {
+      if (m[3] !== undefined) cls = 'tok-key';
+      else if (m[4] !== undefined) cls = 'tok-number';
+      else if (m[5] !== undefined) cls = 'tok-keyword';
+    } else {
+      if (m[3] !== undefined) cls = 'tok-number';
+      else if (m[4] !== undefined) cls = 'tok-keyword';
+    }
+    out += cls ? ('<span class="' + cls + '">' + escapeHtml(m[0]) + '</span>') : escapeHtml(m[0]);
+  }
+  if (lastIdx < source.length) out += escapeHtml(source.slice(lastIdx));
+  return out;
 }
 function renderCodeEditor(text, name, readonly) {
   const body = document.getElementById('previewBody');
@@ -3897,17 +3921,24 @@ async function saveStorageNode() {
   const url = document.getElementById('nodeUrlInput')?.value?.trim();
   const token = document.getElementById('nodeTokenInput')?.value?.trim();
   if (!name || !url || !token) { showSnackbar(tr('nodes.missingFields')); return; }
-  const res = await fetch('/api/storage-nodes', {
-    method: 'POST',
-    headers: jsonHeaders(),
-    body: JSON.stringify({ name, url, token })
-  });
-  if (!res.ok) { showSnackbar(tr('nodes.saveFailed')); return; }
-  document.getElementById('nodeNameInput').value = '';
-  document.getElementById('nodeUrlInput').value = '';
-  document.getElementById('nodeTokenInput').value = '';
-  showSnackbar(tr('nodes.saved'));
-  loadStorageNodes();
+  try {
+    const res = await fetch('/api/storage-nodes', {
+      method: 'POST',
+      headers: jsonHeaders(),
+      body: JSON.stringify({ name, url, token })
+    });
+    if (!res.ok) {
+      showSnackbar(await fetchErrorMessage(res, tr('nodes.saveFailed')));
+      return;
+    }
+    document.getElementById('nodeNameInput').value = '';
+    document.getElementById('nodeUrlInput').value = '';
+    document.getElementById('nodeTokenInput').value = '';
+    showSnackbar(tr('nodes.saved'));
+    loadStorageNodes();
+  } catch (err) {
+    showSnackbar(err?.message || tr('nodes.saveFailed'));
+  }
 }
 async function deleteStorageNode(id) {
   if (!confirm(tr('nodes.confirmDelete'))) return;
@@ -4153,7 +4184,11 @@ async function handleBgFileInput(e) {
   const file = e.target.files && e.target.files[0];
   e.target.value = '';
   if (!file) return;
-  if (!String(file.type || '').startsWith('image/')) { showSnackbar(tr('settings.chooseImgFile')); return; }
+  const bgMime = String(file.type || '').toLowerCase();
+  if ((bgMime && !['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/gif', 'image/avif'].includes(bgMime)) || /\\.svg$/i.test(file.name || '')) {
+    showSnackbar(tr('settings.chooseImgFile'));
+    return;
+  }
   if (file.size > 8 * 1024 * 1024) { showSnackbar(tr('settings.imgTooLarge')); return; }
   showSnackbar(tr('settings.uploadingBg'));
   try {
@@ -4318,7 +4353,7 @@ function login() {
   const pwd = document.getElementById('pwd').value;
   const errEl = document.getElementById('loginError');
   errEl.textContent = '';
-  fetch('/api/login', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({password: pwd}) })
+  fetch('/api/login', { method: 'POST', headers: {'Content-Type':'application/json','X-R2Drive-CSRF':'same-origin'}, body: JSON.stringify({password: pwd}) })
     .then(r => r.json().catch(() => ({})))
     .then(d => {
       if (d && d.ok) location.href = '/';
@@ -5325,7 +5360,7 @@ function renderDrivePage(folders, files, currentPath, siteTitle = '', cloudIconU
       <div class="share-hint" style="margin-bottom:16px">${escapeHtml(t(lang, 'settings.themeHint'))}</div>
       <label class="field-label">${escapeHtml(t(lang, 'settings.bgLabel'))}</label>
       <div class="bg-preview empty" id="bgPreview">${escapeHtml(t(lang, 'settings.noBg'))}</div>
-      <input type="file" id="bgFileInput" accept="image/*" style="display:none" onchange="handleBgFileInput(event)">
+      <input type="file" id="bgFileInput" accept="image/jpeg,image/png,image/webp,image/gif,image/avif" style="display:none" onchange="handleBgFileInput(event)">
       <div class="settings-actions">
         <button class="btn-outlined" onclick="document.getElementById('bgFileInput').click()"><span class="material-icons-round">image</span> ${escapeHtml(t(lang, 'settings.chooseImg'))}</button>
         <button class="btn-outlined" onclick="clearDriveBackground()"><span class="material-icons-round">hide_image</span> ${escapeHtml(t(lang, 'settings.clearBg'))}</button>
@@ -5428,22 +5463,41 @@ async function hmacHex(secret, data) {
   return bytesToHex(sig);
 }
 
+const REVOKED_SESSION_PREFIX = 'revoked_session:';
+
+async function deriveDomainSecret(rawSecret, domain) {
+  return sha256Hex(`${domain}\n${String(rawSecret || '')}`);
+}
+
 async function sha256Hex(data) {
   const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(data || '')));
   return bytesToHex(digest);
 }
 
+function parseTokenPayload(token = '') {
+  try {
+    if (!token) return null;
+    const parsed = JSON.parse(atob(token));
+    return parsed && typeof parsed === 'object' ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
 async function generateToken(password, secret) {
   const t = Date.now();
   const n = crypto.randomUUID().replace(/-/g, '');
-  const s = await hmacHex(secret, `session:v2:${t}:${n}`);
+  const signingKey = await deriveDomainSecret(secret, 'r2drive:admin-session:v2');
+  const s = await hmacHex(signingKey, `session:v2:${t}:${n}`);
   return btoa(JSON.stringify({ v: 2, t, n, s }));
 }
 
 async function verifyToken(token, secret) {
   try {
     if (!token || !secret) return false;
-    const { v, t, n, s } = JSON.parse(atob(token));
+    const parsed = parseTokenPayload(token);
+    if (!parsed) return false;
+    const { v, t, n, s } = parsed;
     const issuedAt = Number(t);
     const now = Date.now();
     if (v !== 2) return false;
@@ -5452,15 +5506,33 @@ async function verifyToken(token, secret) {
     if (now - issuedAt > SESSION_DURATION) return false;
     if (!/^[a-f0-9]{64}$/i.test(String(s || ''))) return false;
     if (!/^[a-f0-9]{32,64}$/i.test(String(n || ''))) return false;
-    const expected = await hmacHex(secret, `session:v2:${issuedAt}:${n}`);
+    const signingKey = await deriveDomainSecret(secret, 'r2drive:admin-session:v2');
+    const expected = await hmacHex(signingKey, `session:v2:${issuedAt}:${n}`);
     return constantTimeEqual(String(s).toLowerCase(), expected);
   } catch { return false; }
 }
 
+async function revokeSessionToken(env, token, secret) {
+  if (!token || !secret || !hasMetadataStore(env)) return;
+  if (!await verifyToken(token, secret)) return;
+  const parsed = parseTokenPayload(token);
+  if (!parsed?.n) return;
+  const issuedAt = Number(parsed.t || 0);
+  const expiresAtMs = issuedAt + SESSION_DURATION;
+  const remainingSec = Math.max(60, Math.ceil((expiresAtMs - Date.now()) / 1000));
+  await kvPutRaw(env, REVOKED_SESSION_PREFIX + parsed.n, '1', { expirationTtl: remainingSec });
+}
+
 function getCookie(request, name) {
   const cookie = request.headers.get('Cookie') || '';
-  const match = cookie.match(new RegExp(`(?:^|;\\s*)${name}=([^;]*)`));
-  return match ? decodeURIComponent(match[1]) : null;
+  const escaped = String(name || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const match = cookie.match(new RegExp(`(?:^|;\\s*)${escaped}=([^;]*)`));
+  if (!match) return null;
+  try {
+    return decodeURIComponent(match[1]);
+  } catch {
+    return null;
+  }
 }
 
 function isUnsafeMethod(method = '') {
@@ -5530,6 +5602,131 @@ function getDownloadRangeSize(env) {
   const configuredMb = Number(env.DOWNLOAD_RANGE_SIZE_MB || 0);
   const configured = configuredMb > 0 ? configuredMb * 1024 * 1024 : DOWNLOAD_RANGE_SIZE_BYTES;
   return Math.min(32 * 1024 * 1024, Math.max(1024 * 1024, Math.floor(configured)));
+}
+
+const SAFE_RASTER_BG_TYPES = new Set([
+  'image/jpeg',
+  'image/png',
+  'image/gif',
+  'image/webp',
+  'image/avif'
+]);
+
+function detectRasterImageMime(buffer) {
+  const bytes = buffer instanceof Uint8Array ? buffer : new Uint8Array(buffer || 0);
+  if (bytes.byteLength < 12) return '';
+  if (bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4E && bytes[3] === 0x47
+      && bytes[4] === 0x0D && bytes[5] === 0x0A && bytes[6] === 0x1A && bytes[7] === 0x0A) {
+    return 'image/png';
+  }
+  if (bytes[0] === 0xFF && bytes[1] === 0xD8 && bytes[2] === 0xFF) {
+    return 'image/jpeg';
+  }
+  if (bytes[0] === 0x47 && bytes[1] === 0x49 && bytes[2] === 0x46 && bytes[3] === 0x38
+      && (bytes[4] === 0x37 || bytes[4] === 0x39) && bytes[5] === 0x61) {
+    return 'image/gif';
+  }
+  if (bytes[0] === 0x52 && bytes[1] === 0x49 && bytes[2] === 0x46 && bytes[3] === 0x46
+      && bytes[8] === 0x57 && bytes[9] === 0x45 && bytes[10] === 0x42 && bytes[11] === 0x50) {
+    return 'image/webp';
+  }
+  if (bytes[4] === 0x66 && bytes[5] === 0x74 && bytes[6] === 0x79 && bytes[7] === 0x70
+      && bytes[8] === 0x61 && bytes[9] === 0x76 && bytes[10] === 0x69
+      && (bytes[11] === 0x66 || bytes[11] === 0x73)) {
+    return 'image/avif';
+  }
+  return '';
+}
+
+async function executeD1StatementsChunked(DB, stmts, chunkSize = 500) {
+  if (!stmts.length) return [];
+  if (stmts.length <= chunkSize) return DB.batch(stmts);
+  const allResults = [];
+  for (let i = 0; i < stmts.length; i += chunkSize) {
+    const chunk = stmts.slice(i, i + chunkSize);
+    const res = await DB.batch(chunk);
+    allResults.push(...res);
+  }
+  return allResults;
+}
+
+function isPrivateOrBlockedIpv4(host) {
+  const m = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(host);
+  if (!m) return false;
+  const parts = m.slice(1).map(n => Number(n));
+  if (parts.some(n => !Number.isInteger(n) || n < 0 || n > 255)) return true;
+  const [a, b] = parts;
+  if (a === 0 || a === 10 || a === 127) return true;
+  if (a === 100 && b >= 64 && b <= 127) return true;
+  if (a === 169 && b === 254) return true;
+  if (a === 172 && b >= 16 && b <= 31) return true;
+  if (a === 192 && b === 168) return true;
+  if (a >= 224) return true;
+  return false;
+}
+
+function isPrivateOrBlockedHost(hostname = '') {
+  const clean = String(hostname || '').trim().toLowerCase().replace(/^\[|\]$/g, '');
+  if (!clean) return true;
+  if (clean === 'localhost' || clean.endsWith('.localhost') || clean.endsWith('.local')
+      || clean.endsWith('.internal') || clean.endsWith('.home.arpa')) {
+    return true;
+  }
+  if (/^\d+$/.test(clean) || /^0x[0-9a-f]+$/i.test(clean)) return true;
+  if (isPrivateOrBlockedIpv4(clean)) return true;
+  if (clean.includes(':')) {
+    if (clean === '::' || clean === '::1') return true;
+    const mapped = /^::ffff:(\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})$/.exec(clean);
+    if (mapped && isPrivateOrBlockedIpv4(mapped[1])) return true;
+    if (/^(fc|fd|fe8|fe9|fea|feb)/i.test(clean)) return true;
+    return true;
+  }
+  if (!clean.includes('.')) return true;
+  return false;
+}
+
+function validateNodeUrl(rawUrl = '', requestUrl = '', lang = DEFAULT_LANG) {
+  const trimmed = String(rawUrl || '').trim();
+  let parsed;
+  try {
+    parsed = new URL(trimmed);
+  } catch {
+    throw new Error(t(lang, 'backend.invalidNodeUrl'));
+  }
+  if (parsed.protocol !== 'https:') {
+    throw new Error(t(lang, 'backend.invalidNodeUrl'));
+  }
+  if (parsed.username || parsed.password || parsed.search || parsed.hash) {
+    throw new Error(t(lang, 'backend.invalidNodeUrl'));
+  }
+  if (isPrivateOrBlockedHost(parsed.hostname)) {
+    throw new Error(t(lang, 'backend.invalidNodeUrl'));
+  }
+  if (requestUrl) {
+    try {
+      const reqOrigin = new URL(requestUrl).origin;
+      if (parsed.origin === reqOrigin) {
+        throw new Error(t(lang, 'backend.invalidNodeUrl'));
+      }
+    } catch (err) {
+      if (err?.message === t(lang, 'backend.invalidNodeUrl')) throw err;
+    }
+  }
+  return (parsed.origin + parsed.pathname).replace(/\/+$/, '');
+}
+
+async function fetchWithTimeout(resource, options = {}, timeoutMs = 15000) {
+  if (options?.signal) return fetch(resource, options);
+  if (typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function') {
+    return fetch(resource, { ...options, signal: AbortSignal.timeout(timeoutMs) });
+  }
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(resource, { ...options, signal: controller.signal });
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 function normalizeNodeUrl(url = '') {
@@ -6022,6 +6219,7 @@ function normalizeShareRecord(data) {
     maxAccesses: Math.max(0, Number(data.maxAccesses || 0) || 0),
     accessCount: Math.max(0, Number(data.accessCount || 0) || 0),
     passwordSalt: String(data.passwordSalt || id),
+    authVersion: String(data.authVersion || ''),
     createdAt: String(data.createdAt || ''),
     updatedAt: String(data.updatedAt || '')
   };
@@ -6069,10 +6267,36 @@ async function deleteShare(env, id) {
 }
 
 async function listShares(env, filterPath = '') {
-  const keys = await kvListKeys(env, SHARE_LINK_PREFIX);
-  const shares = (await Promise.all(keys.map(key => kvGetJson(env, key))))
-    .map(normalizeShareRecord)
-    .filter(Boolean);
+  let rawEntries = [];
+  if (env.DB) {
+    await ensureD1KvSchema(env.DB);
+    const now = Math.floor(Date.now() / 1000);
+    const bound = prefixUpperBound(SHARE_LINK_PREFIX);
+    const PAGE = 500;
+    let lastKey = '';
+    for (let page = 0; page < 1000; page++) {
+      const result = lastKey
+        ? await env.DB.prepare(
+            `SELECT "key", "value" FROM ${D1_KV_TABLE} WHERE "key" > ? AND "key" < ? AND (expires_at IS NULL OR expires_at > ?) ORDER BY "key" LIMIT ?`
+          ).bind(lastKey, bound, now, PAGE).all()
+        : await env.DB.prepare(
+            `SELECT "key", "value" FROM ${D1_KV_TABLE} WHERE "key" >= ? AND "key" < ? AND (expires_at IS NULL OR expires_at > ?) ORDER BY "key" LIMIT ?`
+          ).bind(SHARE_LINK_PREFIX, bound, now, PAGE).all();
+      const rows = result.results || [];
+      if (!rows.length) break;
+      for (const row of rows) {
+        const parsed = parseKvJsonSafe(row.value);
+        if (parsed) rawEntries.push(parsed);
+      }
+      lastKey = rows[rows.length - 1].key;
+      if (rows.length < PAGE) break;
+    }
+  } else {
+    const keys = await kvListKeys(env, SHARE_LINK_PREFIX);
+    const map = await batchGetKvJson(env, keys);
+    rawEntries = [...map.values()];
+  }
+  const shares = rawEntries.map(normalizeShareRecord).filter(Boolean);
   const cleanFilter = normalizeVirtualPath(filterPath || '');
   return shares
     .filter(share => !cleanFilter || share.path === cleanFilter)
@@ -6086,16 +6310,46 @@ async function getShareTargetType(env, path) {
   throw new Error('not found');
 }
 
-async function hashSharePassword(password, id, env) {
+async function hashSharePasswordPbkdf2(password, saltId, env) {
+  const rawSecret = env.ACCESS_PASSWORD || env.STORAGE_NODE_TOKEN || '';
+  const pepper = await deriveDomainSecret(rawSecret, 'r2drive:share-password-pepper:v2');
+  const encoder = new TextEncoder();
+  const keyMaterial = await crypto.subtle.importKey(
+    'raw',
+    encoder.encode(String(password || '')),
+    'PBKDF2',
+    false,
+    ['deriveBits']
+  );
+  const salt = encoder.encode(`r2drive:spw:v2:${saltId}:${pepper}`);
+  const bits = await crypto.subtle.deriveBits(
+    { name: 'PBKDF2', salt, iterations: 10000, hash: 'SHA-256' },
+    keyMaterial,
+    256
+  );
+  return 'pbkdf2$' + bytesToHex(bits);
+}
+
+async function hashSharePasswordLegacy(password, id, env) {
   const secret = env.ACCESS_PASSWORD || env.STORAGE_NODE_TOKEN || '';
   const payload = `share-password:v1:${id}:${String(password || '')}`;
   return secret ? hmacHex(secret, payload) : sha256Hex(payload);
 }
 
+async function hashSharePassword(password, id, env) {
+  return hashSharePasswordPbkdf2(password, id, env);
+}
+
 async function verifySharePassword(share, password, env) {
   if (!shareNeedsPassword(share)) return true;
-  const expected = await hashSharePassword(password, share.passwordSalt || share.id, env);
-  return constantTimeEqual(expected, share.passwordHash);
+  const storedHash = String(share.passwordHash || '');
+  const saltId = share.passwordSalt || share.id;
+  if (storedHash.startsWith('pbkdf2$')) {
+    const expected = await hashSharePasswordPbkdf2(password, saltId, env);
+    return constantTimeEqual(expected, storedHash);
+  }
+  const legacyExpected = await hashSharePasswordLegacy(password, saltId, env);
+  return constantTimeEqual(legacyExpected, storedHash);
 }
 
 async function createShare(env, body = {}, lang = DEFAULT_LANG) {
@@ -6113,6 +6367,7 @@ async function createShare(env, body = {}, lang = DEFAULT_LANG) {
     targetType,
     passwordHash: password ? await hashSharePassword(password, id, env) : '',
     passwordSalt: id,
+    authVersion: crypto.randomUUID().replace(/-/g, '').slice(0, 16),
     expiresAt,
     maxAccesses: parseShareMaxAccesses(body.maxAccesses),
     accessCount: 0,
@@ -6127,8 +6382,10 @@ async function updateShare(env, id, body = {}, lang = DEFAULT_LANG) {
   const share = await getShare(env, id);
   if (!share) throw new Error('not found');
   const updated = { ...share };
+  let rotateAuthVersion = false;
   if (Object.prototype.hasOwnProperty.call(body, 'suffix')) {
     updated.id = requestedShareId(body.suffix, lang);
+    if (updated.id !== share.id) rotateAuthVersion = true;
   }
 
   if (Object.prototype.hasOwnProperty.call(body, 'expiresAt') || Object.prototype.hasOwnProperty.call(body, 'ttlSeconds')) {
@@ -6143,20 +6400,25 @@ async function updateShare(env, id, body = {}, lang = DEFAULT_LANG) {
 
   if (body.passwordMode === 'clear') {
     updated.passwordHash = '';
+    rotateAuthVersion = true;
   } else if (body.passwordMode === 'set' || String(body.password || '')) {
     const password = String(body.password || '');
     if (!password) throw new Error('missing password');
     updated.passwordSalt = updated.passwordSalt || updated.id;
     updated.passwordHash = await hashSharePassword(password, updated.passwordSalt, env);
+    rotateAuthVersion = true;
   }
 
+  if (rotateAuthVersion) {
+    updated.authVersion = crypto.randomUUID().replace(/-/g, '').slice(0, 16);
+  }
   if (body.resetAccessCount === true) updated.accessCount = 0;
   if (updated.id !== share.id) await insertShare(env, updated, share.id, lang);
   else await saveShare(env, updated);
   return getShare(env, updated.id);
 }
 
-async function refreshShareLink(env, id) {
+async function refreshShareLink(env, id, lang = DEFAULT_LANG) {
   const share = await getShare(env, id);
   if (!share) throw new Error('not found');
   const now = new Date().toISOString();
@@ -6164,11 +6426,12 @@ async function refreshShareLink(env, id) {
     ...share,
     id: crypto.randomUUID().replace(/-/g, ''),
     passwordSalt: share.passwordSalt || share.id,
+    authVersion: crypto.randomUUID().replace(/-/g, '').slice(0, 16),
     accessCount: 0,
     createdAt: now,
     updatedAt: now
   };
-  await insertShare(env, refreshed, share.id);
+  await insertShare(env, refreshed, share.id, lang);
   return getShare(env, refreshed.id);
 }
 
@@ -6222,22 +6485,23 @@ async function consumeShareAccess(env, share) {
   return normalizeShareRecord(updated);
 }
 
-function shareTokenSecret(env, share) {
-  return env.ACCESS_PASSWORD || env.STORAGE_NODE_TOKEN || share.passwordHash || share.id;
+async function shareTokenSecret(env, share) {
+  const material = `${env.ACCESS_PASSWORD || env.STORAGE_NODE_TOKEN || ''}|${share.passwordHash || share.id}`;
+  return deriveDomainSecret(material, 'r2drive:share-auth-token:v1');
 }
 
 async function generateShareAccessToken(share, env) {
   const t = Date.now();
   const n = crypto.randomUUID().replace(/-/g, '');
-  const version = share.updatedAt || share.createdAt || '';
+  const version = share.authVersion || share.createdAt || '';
   const payload = `share-auth:v1:${share.id}:${version}:${t}:${n}`;
-  const s = await hmacHex(shareTokenSecret(env, share), payload);
+  const s = await hmacHex(await shareTokenSecret(env, share), payload);
   return btoa(JSON.stringify({ v: 1, id: share.id, t, n, s }));
 }
 
 async function verifyShareAccessToken(token, share, env) {
   try {
-    if (!token || !shareNeedsPassword(share)) return false;
+    if (!token || (!shareNeedsPassword(share) && !(share?.maxAccesses > 0))) return false;
     const { v, id, t, n, s } = JSON.parse(atob(token));
     const issuedAt = Number(t);
     const now = Date.now();
@@ -6246,9 +6510,9 @@ async function verifyShareAccessToken(token, share, env) {
     if (now - issuedAt > SESSION_DURATION) return false;
     if (!/^[a-f0-9]{64}$/i.test(String(s || ''))) return false;
     if (!/^[a-f0-9]{32,64}$/i.test(String(n || ''))) return false;
-    const version = share.updatedAt || share.createdAt || '';
+    const version = share.authVersion || share.createdAt || '';
     const payload = `share-auth:v1:${share.id}:${version}:${issuedAt}:${n}`;
-    const expected = await hmacHex(shareTokenSecret(env, share), payload);
+    const expected = await hmacHex(await shareTokenSecret(env, share), payload);
     return constantTimeEqual(String(s).toLowerCase(), expected);
   } catch {
     return false;
@@ -6256,7 +6520,8 @@ async function verifyShareAccessToken(token, share, env) {
 }
 
 async function hasShareAccess(request, env, share) {
-  if (!shareNeedsPassword(share)) return true;
+  if (!share) return false;
+  if (!shareNeedsPassword(share) && !(share.maxAccesses > 0)) return true;
   return verifyShareAccessToken(getCookie(request, shareAuthCookieName(share.id)), share, env);
 }
 
@@ -6624,11 +6889,13 @@ async function hasStorageReference(env, storageKey, excludingPaths = new Set()) 
 
 async function findReferencedStorageKeysD1(env, storageKeys) {
   if (!storageKeys.length) return new Set();
+  const uniqueKeys = [...new Set(storageKeys.filter(Boolean))];
+  if (!uniqueKeys.length) return new Set();
   const DB = env.DB;
   if (!DB) {
     const allEntries = await listAllFileEntries(env, '');
     const referenced = new Set();
-    const keySet = new Set(storageKeys);
+    const keySet = new Set(uniqueKeys);
     for (const entry of allEntries) {
       if (entry?.storageKey && keySet.has(entry.storageKey)) referenced.add(entry.storageKey);
     }
@@ -6639,17 +6906,15 @@ async function findReferencedStorageKeysD1(env, storageKeys) {
   const bound = prefixUpperBound(FS_FILE_PREFIX);
   const referenced = new Set();
   const BATCH_SIZE = 50;
-  for (let i = 0; i < storageKeys.length; i += BATCH_SIZE) {
-    const chunk = storageKeys.slice(i, i + BATCH_SIZE);
-    const statements = chunk.map(sk =>
-      DB.prepare(
-        `SELECT 1 FROM ${D1_KV_TABLE} WHERE "key" >= ? AND "key" < ? AND json_extract("value", '$.storageKey') = ? AND (expires_at IS NULL OR expires_at > ?) LIMIT 1`
-      ).bind(FS_FILE_PREFIX, bound, sk, now)
-    );
-    const results = await DB.batch(statements);
-    results.forEach((result, idx) => {
-      if (result.results && result.results.length > 0) referenced.add(chunk[idx]);
-    });
+  for (let i = 0; i < uniqueKeys.length; i += BATCH_SIZE) {
+    const chunk = uniqueKeys.slice(i, i + BATCH_SIZE);
+    const placeholders = chunk.map(() => '?').join(', ');
+    const result = await DB.prepare(
+      `SELECT DISTINCT json_extract("value", '$.storageKey') AS sk FROM ${D1_KV_TABLE} WHERE "key" >= ? AND "key" < ? AND (expires_at IS NULL OR expires_at > ?) AND json_extract("value", '$.storageKey') IN (${placeholders})`
+    ).bind(FS_FILE_PREFIX, bound, now, ...chunk).all();
+    for (const row of (result.results || [])) {
+      if (row.sk) referenced.add(row.sk);
+    }
   }
   return referenced;
 }
@@ -6701,11 +6966,13 @@ async function listDirectory(env, path = '') {
 async function listAllFileEntries(env, folderPath = '') {
   const clean = assertVirtualPath(folderPath, { allowRoot: true });
   const index = await getDirectoryIndex(env, clean);
-  const directFiles = await Promise.all(index.files.map(file => getFileEntry(env, joinVirtualPath(clean, file.name))));
+  const fileKeys = index.files.map(file => fileEntryKey(joinVirtualPath(clean, file.name)));
+  const directMap = fileKeys.length ? await batchGetKvJson(env, fileKeys) : new Map();
+  const directFiles = [...directMap.values()].filter(entry => entry?.type === 'file' && entry.storageKey);
   const nestedGroups = await mapWithConcurrency(index.folders, 8, folder => listAllFileEntries(env, joinVirtualPath(clean, folder)));
   const nestedFiles = nestedGroups.flat();
   return [
-    ...directFiles.filter(Boolean),
+    ...directFiles,
     ...nestedFiles
   ].map(entry => ({ ...entry, path: normalizeVirtualPath(entry.path), name: entry.name || virtualPathName(entry.path) }));
 }
@@ -6802,6 +7069,7 @@ async function copyVirtualPathD1(env, R2, cleanFrom, cleanTo, options = {}) {
     DB.prepare(selectExactSql).bind(directoryIndexKey(cleanTo), nowSec),
     DB.prepare(selectPrefixSql).bind(destDirSubPrefix, prefixUpperBound(destDirSubPrefix), nowSec),
     DB.prepare(selectExactSql).bind(directoryIndexKey(toParent), nowSec),
+    DB.prepare(selectExactSql).bind(directoryIndexKey(''), nowSec),
     ...toAncestors.flatMap(anc => [
       DB.prepare(selectExactSql).bind(fileEntryKey(anc), nowSec),
       DB.prepare(selectExactSql).bind(folderEntryKey(anc), nowSec),
@@ -6826,9 +7094,11 @@ async function copyVirtualPathD1(env, R2, cleanFrom, cleanTo, options = {}) {
 
   const toParentRow = readResults[12]?.results?.[0] || null;
   const toParentRaw = toParentRow ? String(toParentRow.value) : null;
+  const rootDirRow = readResults[13]?.results?.[0] || null;
+  const rootDirRaw = rootDirRow ? String(rootDirRow.value) : null;
 
   const ancData = new Map();
-  let cursor = 13;
+  let cursor = 14;
   for (const anc of toAncestors) {
     const fileRow = parseKvJsonSafe(readResults[cursor++]?.results?.[0]?.value);
     const folderRow = parseKvJsonSafe(readResults[cursor++]?.results?.[0]?.value);
@@ -7111,7 +7381,7 @@ async function copyVirtualPathD1(env, R2, cleanFrom, cleanTo, options = {}) {
   } else if (topAttachParent) {
     attachParentRaw = ancData.get(topAttachParent)?.dirRaw ?? null;
   } else {
-    attachParentRaw = undefined;
+    attachParentRaw = rootDirRaw;
   }
 
   let casStmtIdx = -1;
@@ -7148,7 +7418,7 @@ async function copyVirtualPathD1(env, R2, cleanFrom, cleanTo, options = {}) {
     }
   }
 
-  const writeResults = await DB.batch(writeStmts);
+  const writeResults = await executeD1StatementsChunked(DB, writeStmts);
   const casUpdated = casStmtIdx !== -1 && (writeResults[casStmtIdx]?.meta?.changes || 0) > 0;
   if (!casUpdated) {
     await mutateDirectoryIndex(env, topAttachParent, applyAttachToIndex);
@@ -7632,7 +7902,7 @@ async function moveVirtualPathD1(env, R2, cleanFrom, cleanTo, options = {}) {
     }
   }
 
-  const writeResults = await DB.batch(writeStmts);
+  const writeResults = await executeD1StatementsChunked(DB, writeStmts);
   if (fromParent === toParent) {
     if (sameParentCasIdx < 0 || !(writeResults[sameParentCasIdx]?.meta?.changes > 0)) {
       await mutateDirectoryIndex(env, fromParent, index => {
@@ -7652,7 +7922,20 @@ async function moveVirtualPathD1(env, R2, cleanFrom, cleanTo, options = {}) {
   }
 
   if (!failIfExists && overwritten.length) {
-    for (const entry of overwritten) await cleanupUnreferencedStorage(env, R2, entry);
+    const uniqueOverwritten = new Map();
+    for (const oldEntry of overwritten) {
+      if (oldEntry?.storageKey && !uniqueOverwritten.has(oldEntry.storageKey)) {
+        uniqueOverwritten.set(oldEntry.storageKey, oldEntry);
+      }
+    }
+    if (uniqueOverwritten.size) {
+      const referenced = await findReferencedStorageKeysD1(env, [...uniqueOverwritten.keys()]);
+      for (const [sk, oldEntry] of uniqueOverwritten.entries()) {
+        if (!referenced.has(sk)) {
+          await cleanupStorageEntry(env, R2, oldEntry);
+        }
+      }
+    }
   }
   return { type: 'folder', moved: rebasedFiles.length };
 }
@@ -7772,15 +8055,20 @@ async function collectVirtualPathPaths(env, folderPath) {
 // if ctx is not available (but cleanup may be unreliable in that case).
 function scheduleStorageCleanup(env, R2, entries, ctx) {
   if (!entries || !entries.length) return;
-  // Clone the data we need so the caller can move on
-  const tasks = entries.filter(e => e?.storageKey).map(e => ({ storageKey: e.storageKey, path: e.path }));
+  const uniqueMap = new Map();
+  for (const e of entries) {
+    if (e?.storageKey && !uniqueMap.has(e.storageKey)) {
+      uniqueMap.set(e.storageKey, { storageKey: e.storageKey, path: e.path });
+    }
+  }
+  const tasks = [...uniqueMap.values()];
   if (!tasks.length) return;
   if (!ctx) {
     console.warn('[scheduleStorageCleanup] called without ctx — cleanup may be killed before completion');
   }
   const cleanupPromise = (async () => {
     try {
-      const storageKeys = [...new Set(tasks.map(t => t.storageKey))];
+      const storageKeys = tasks.map(t => t.storageKey);
       const referenced = await findReferencedStorageKeysD1(env, storageKeys);
       const toClean = tasks.filter(t => !referenced.has(t.storageKey));
       for (const entry of toClean) {
@@ -7827,11 +8115,172 @@ async function batchGetKvJson(env, keys) {
   return result;
 }
 
+async function deleteVirtualPathsD1(env, R2, paths, ctx) {
+  const DB = env.DB;
+  await ensureD1KvSchema(DB);
+  const normalized = [...new Set(paths.map(p => normalizeVirtualPath(p)).filter(Boolean))]
+    .sort((a, b) => a.length - b.length);
+  if (!normalized.length) return { deleted: 0, cleanupFailed: 0 };
+
+  // Prune descendants if ancestor folder is also in selection
+  const prunedTargets = [];
+  for (const p of normalized) {
+    if (!prunedTargets.some(anc => isVirtualChildPath(p, anc))) {
+      prunedTargets.push(p);
+    }
+  }
+
+  const nowEpoch = Math.floor(Date.now() / 1000);
+  const nowIso = new Date().toISOString();
+  const topParents = [...new Set(prunedTargets.map(p => virtualParentPath(p)))];
+  const selectExactSql = `SELECT "key", "value" FROM ${D1_KV_TABLE} WHERE "key" = ? AND (expires_at IS NULL OR expires_at > ?)`;
+  const selectPrefixSql = `SELECT "key", "value" FROM ${D1_KV_TABLE} WHERE "key" >= ? AND "key" < ? AND (expires_at IS NULL OR expires_at > ?)`;
+
+  const readStmts = [];
+  const targetOffsets = [];
+  for (const p of prunedTargets) {
+    const startIdx = readStmts.length;
+    const fPrefix = FS_FOLDER_PREFIX + p + '/';
+    const filePrefix = FS_FILE_PREFIX + p + '/';
+    const dirPrefix = FS_DIR_PREFIX + p + '/';
+    readStmts.push(
+      DB.prepare(selectExactSql).bind(fileEntryKey(p), nowEpoch),
+      DB.prepare(selectExactSql).bind(folderEntryKey(p), nowEpoch),
+      DB.prepare(selectExactSql).bind(directoryIndexKey(p), nowEpoch),
+      DB.prepare(selectPrefixSql).bind(fPrefix, prefixUpperBound(fPrefix), nowEpoch),
+      DB.prepare(selectPrefixSql).bind(filePrefix, prefixUpperBound(filePrefix), nowEpoch),
+      DB.prepare(selectPrefixSql).bind(dirPrefix, prefixUpperBound(dirPrefix), nowEpoch)
+    );
+    targetOffsets.push({ p, startIdx });
+  }
+  const parentReadStart = readStmts.length;
+  for (const parent of topParents) {
+    readStmts.push(DB.prepare(selectExactSql).bind(directoryIndexKey(parent), nowEpoch));
+  }
+
+  const readResults = await DB.batch(readStmts);
+  const parentRawMap = new Map();
+  topParents.forEach((parent, idx) => {
+    const row = readResults[parentReadStart + idx]?.results?.[0] || null;
+    parentRawMap.set(parent, row ? String(row.value) : null);
+  });
+
+  const deletedFilePaths = new Set();
+  const deletedFolderPaths = new Set();
+  const deleteKeys = new Set();
+  const storageEntryMap = new Map();
+  const parentChanges = new Map();
+  const getParentChange = parent => {
+    const cleanP = assertVirtualPath(parent, { allowRoot: true });
+    if (!parentChanges.has(cleanP)) parentChanges.set(cleanP, { files: new Set(), folders: new Set() });
+    return parentChanges.get(cleanP);
+  };
+
+  for (const { p, startIdx } of targetOffsets) {
+    const fileEntry = parseKvJsonSafe(readResults[startIdx]?.results?.[0]?.value);
+    const folderEntry = parseKvJsonSafe(readResults[startIdx + 1]?.results?.[0]?.value);
+    const dirRow = readResults[startIdx + 2]?.results?.[0] || null;
+    const subFolderRows = readResults[startIdx + 3]?.results || [];
+    const subFileRows = readResults[startIdx + 4]?.results || [];
+    const subDirRows = readResults[startIdx + 5]?.results || [];
+
+    if (fileEntry?.type === 'file') {
+      deletedFilePaths.add(p);
+      deleteKeys.add(fileEntryKey(p));
+      getParentChange(virtualParentPath(p)).files.add(virtualPathName(p));
+      if (fileEntry.storageKey && !storageEntryMap.has(fileEntry.storageKey)) {
+        storageEntryMap.set(fileEntry.storageKey, { storageKey: fileEntry.storageKey, path: p, ...fileEntry });
+      }
+    }
+
+    const isFolder = !!(folderEntry?.type === 'folder' || dirRow || subFolderRows.length || subFileRows.length || subDirRows.length);
+    if (isFolder) {
+      deletedFolderPaths.add(p);
+      deleteKeys.add(folderEntryKey(p));
+      deleteKeys.add(directoryIndexKey(p));
+      getParentChange(virtualParentPath(p)).folders.add(virtualPathName(p));
+
+      for (const row of subFolderRows) {
+        const subF = normalizeVirtualPath(row.key.slice(FS_FOLDER_PREFIX.length));
+        if (subF) {
+          deletedFolderPaths.add(subF);
+          deleteKeys.add(row.key);
+          deleteKeys.add(directoryIndexKey(subF));
+        }
+      }
+      for (const row of subFileRows) {
+        const subFile = normalizeVirtualPath(row.key.slice(FS_FILE_PREFIX.length));
+        const parsed = parseKvJsonSafe(row.value);
+        if (subFile) {
+          deletedFilePaths.add(subFile);
+          deleteKeys.add(row.key);
+          if (parsed?.storageKey && !storageEntryMap.has(parsed.storageKey)) {
+            storageEntryMap.set(parsed.storageKey, { storageKey: parsed.storageKey, path: subFile, ...parsed });
+          }
+        }
+      }
+      for (const row of subDirRows) {
+        deleteKeys.add(row.key);
+      }
+    }
+  }
+
+  if (!deletedFilePaths.size && !deletedFolderPaths.size) {
+    return { deleted: 0, cleanupFailed: 0 };
+  }
+
+  const writeStmts = [];
+  const deleteSql = `DELETE FROM ${D1_KV_TABLE} WHERE "key" = ?`;
+  for (const key of deleteKeys) {
+    writeStmts.push(DB.prepare(deleteSql).bind(key));
+  }
+
+  const casChecks = [];
+  const casSql = `UPDATE ${D1_KV_TABLE} SET "value" = ?, expires_at = NULL WHERE "key" = ? AND "value" = ?`;
+  for (const [parent, change] of parentChanges.entries()) {
+    const raw = parentRawMap.get(parent);
+    const parsed = parseKvJsonSafe(raw);
+    if (raw && parsed?.version === 1) {
+      const idx = normalizeDirectoryIndex(parsed, parent);
+      if (change.files.size) idx.files = idx.files.filter(f => !change.files.has(f.name));
+      if (change.folders.size) idx.folders = idx.folders.filter(n => !change.folders.has(n));
+      idx.updatedAt = nowIso;
+      const nextJson = JSON.stringify(normalizeDirectoryIndex(idx, parent));
+      const stmtIdx = writeStmts.length;
+      writeStmts.push(DB.prepare(casSql).bind(nextJson, directoryIndexKey(parent), raw));
+      casChecks.push({ parent, stmtIdx, change });
+    } else {
+      casChecks.push({ parent, stmtIdx: -1, change });
+    }
+  }
+
+  const writeResults = await executeD1StatementsChunked(DB, writeStmts);
+  for (const item of casChecks) {
+    const updated = item.stmtIdx >= 0 && (writeResults[item.stmtIdx]?.meta?.changes || 0) > 0;
+    if (!updated) {
+      await mutateDirectoryIndex(env, item.parent, index => {
+        if (item.change.files.size) index.files = index.files.filter(f => !item.change.files.has(f.name));
+        if (item.change.folders.size) index.folders = index.folders.filter(n => !item.change.folders.has(n));
+      });
+    }
+  }
+
+  scheduleStorageCleanup(env, R2, [...storageEntryMap.values()], ctx);
+
+  return {
+    deleted: deletedFilePaths.size + deletedFolderPaths.size,
+    cleanupFailed: 0
+  };
+}
+
 async function deleteVirtualPath(env, R2, path, ctx) {
   const clean = assertVirtualPath(path);
   if (!clean) return { deleted: 0 };
+  if (env.DB) {
+    const res = await deleteVirtualPathsD1(env, R2, [clean], ctx);
+    return { deleted: res.deleted };
+  }
 
-  // Fast path: check if it's a single file
   const fileEntry = await getFileEntry(env, clean);
   if (fileEntry) {
     await requireFsKv(env).delete(fileEntryKey(clean));
@@ -7840,48 +8289,40 @@ async function deleteVirtualPath(env, R2, path, ctx) {
     return { deleted: 1 };
   }
 
-  // Check if it's a folder
   const folderEntry = await getFolderEntry(env, clean);
   if (!folderEntry && clean) {
-    // Doesn't exist
     return { deleted: 0 };
   }
 
-  // Folder: use lightweight path collection to avoid N+1 KV reads
   const { filePaths, folderPaths } = await collectVirtualPathPaths(env, clean);
 
   if (!filePaths.length && folderPaths.length <= 1) {
-    // Empty folder: just delete the folder entry and directory index
     await batchDeleteKvKeys(env, [folderEntryKey(clean), directoryIndexKey(clean)]);
     await removeFolderFromDirectoryIndex(env, clean);
     return { deleted: 1 };
   }
 
-  // 1. Batch-read all file entries to collect storage keys (before deletion)
   const fileEntryKeys = filePaths.map(p => fileEntryKey(p));
   const fileEntryMap = await batchGetKvJson(env, fileEntryKeys);
 
-  const storageEntries = [];
+  const storageEntryMap = new Map();
   for (const [key, entry] of fileEntryMap) {
-    if (entry?.storageKey) {
+    if (entry?.storageKey && !storageEntryMap.has(entry.storageKey)) {
       const filePath = key.startsWith(FS_FILE_PREFIX) ? key.slice(FS_FILE_PREFIX.length) : '';
-      storageEntries.push({ storageKey: entry.storageKey, path: filePath, ...entry });
+      storageEntryMap.set(entry.storageKey, { storageKey: entry.storageKey, path: filePath, ...entry });
     }
   }
 
-  // 2. Update parent directory indexes
   const sortedFolders = folderPaths.sort((a, b) => b.length - a.length);
   await removeDeletedItemsFromParentIndexes(env, filePaths, sortedFolders);
 
-  // 3. Batch-delete all metadata (file entries + folder entries + directory indexes)
   const allKeys = [
     ...fileEntryKeys,
     ...sortedFolders.flatMap(f => [folderEntryKey(f), directoryIndexKey(f)])
   ];
   await batchDeleteKvKeys(env, allKeys);
 
-  // 4. Storage cleanup: deferred via ctx.waitUntil()
-  scheduleStorageCleanup(env, R2, storageEntries, ctx);
+  scheduleStorageCleanup(env, R2, [...storageEntryMap.values()], ctx);
 
   return { deleted: filePaths.length + sortedFolders.length };
 }
@@ -7889,26 +8330,27 @@ async function deleteVirtualPath(env, R2, path, ctx) {
 async function deleteMultipleVirtualPaths(env, R2, paths, ctx) {
   const cleanPaths = [...new Set(paths.map(p => normalizeVirtualPath(p)).filter(Boolean))];
   if (!cleanPaths.length) return { deleted: 0, cleanupFailed: 0 };
+  if (env.DB) {
+    return deleteVirtualPathsD1(env, R2, cleanPaths, ctx);
+  }
 
-  // Separate files and folders, collecting paths using lightweight index traversal
   const allFilePaths = [];
   const allFolderPaths = [];
-  const allStorageEntries = [];
+  const storageEntryMap = new Map();
 
   for (const p of cleanPaths) {
-    // Fast check: is it a file?
     const fileEntry = await getFileEntry(env, p);
     if (fileEntry) {
       allFilePaths.push(p);
-      if (fileEntry.storageKey) allStorageEntries.push({ storageKey: fileEntry.storageKey, path: p, ...fileEntry });
+      if (fileEntry.storageKey && !storageEntryMap.has(fileEntry.storageKey)) {
+        storageEntryMap.set(fileEntry.storageKey, { storageKey: fileEntry.storageKey, path: p, ...fileEntry });
+      }
       continue;
     }
 
-    // Is it a folder?
     const folderEntry = await getFolderEntry(env, p);
-    if (!folderEntry) continue; // Doesn't exist, skip
+    if (!folderEntry) continue;
 
-    // Collect paths from folder (lightweight, index-only)
     const { filePaths, folderPaths } = await collectVirtualPathPaths(env, p);
     allFilePaths.push(...filePaths);
     allFolderPaths.push(...folderPaths);
@@ -7919,35 +8361,28 @@ async function deleteMultipleVirtualPaths(env, R2, paths, ctx) {
   const uniqueFiles = [...new Set(allFilePaths)];
   const uniqueFolders = [...new Set(allFolderPaths)].sort((a, b) => b.length - a.length);
 
-  // 1. Batch-read all file entries to collect storage keys (before deletion)
   if (uniqueFiles.length) {
     const fileEntryKeys = uniqueFiles.map(p => fileEntryKey(p));
     const fileEntryMap = await batchGetKvJson(env, fileEntryKeys);
     for (const [key, entry] of fileEntryMap) {
-      if (entry?.storageKey) {
+      if (entry?.storageKey && !storageEntryMap.has(entry.storageKey)) {
         const filePath = key.startsWith(FS_FILE_PREFIX) ? key.slice(FS_FILE_PREFIX.length) : '';
-        // Avoid duplicates
-        if (!allStorageEntries.some(e => e.storageKey === entry.storageKey)) {
-          allStorageEntries.push({ storageKey: entry.storageKey, path: filePath, ...entry });
-        }
+        storageEntryMap.set(entry.storageKey, { storageKey: entry.storageKey, path: filePath, ...entry });
       }
     }
   }
 
-  // 2. Update parent directory indexes
   if (uniqueFiles.length || uniqueFolders.length) {
     await removeDeletedItemsFromParentIndexes(env, uniqueFiles, uniqueFolders);
   }
 
-  // 3. Batch-delete all metadata
   const allKeys = [
     ...uniqueFiles.map(p => fileEntryKey(p)),
     ...uniqueFolders.flatMap(f => [folderEntryKey(f), directoryIndexKey(f)])
   ];
   await batchDeleteKvKeys(env, allKeys);
 
-  // 4. Storage cleanup: deferred via ctx.waitUntil()
-  scheduleStorageCleanup(env, R2, allStorageEntries, ctx);
+  scheduleStorageCleanup(env, R2, [...storageEntryMap.values()], ctx);
 
   return {
     deleted: uniqueFiles.length + uniqueFolders.length,
@@ -7960,22 +8395,25 @@ async function deleteMultipleVirtualPaths(env, R2, paths, ctx) {
 
 async function findAllReferencedStorageKeys(env) {
   const DB = env.DB;
-  const referenced = new Set();
+  const allKeys = new Set();
+  const manifestKeys = new Set();
+  const activeUploadKeys = new Set();
 
   if (DB) {
-    // D1 path: query all file entries efficiently
     await ensureD1KvSchema(DB);
     const now = Math.floor(Date.now() / 1000);
     const prefix = FS_FILE_PREFIX;
     const bound = prefixUpperBound(prefix);
-
-    let offset = 0;
-    const PAGE = 200;
-    let safety = 0;
-    while (safety < 500) {
-      const result = await DB.prepare(
-        `SELECT "value" FROM ${D1_KV_TABLE} WHERE "key" >= ? AND "key" < ? AND (expires_at IS NULL OR expires_at > ?) ORDER BY "key" LIMIT ? OFFSET ?`
-      ).bind(prefix, bound, now, PAGE, offset).all();
+    const PAGE = 500;
+    let lastKey = '';
+    for (let page = 0; page < 100000; page++) {
+      const result = lastKey
+        ? await DB.prepare(
+            `SELECT "key", "value" FROM ${D1_KV_TABLE} WHERE "key" > ? AND "key" < ? AND (expires_at IS NULL OR expires_at > ?) ORDER BY "key" LIMIT ?`
+          ).bind(lastKey, bound, now, PAGE).all()
+        : await DB.prepare(
+            `SELECT "key", "value" FROM ${D1_KV_TABLE} WHERE "key" >= ? AND "key" < ? AND (expires_at IS NULL OR expires_at > ?) ORDER BY "key" LIMIT ?`
+          ).bind(prefix, bound, now, PAGE).all();
       const rows = result.results || [];
       if (!rows.length) break;
 
@@ -7983,37 +8421,74 @@ async function findAllReferencedStorageKeys(env) {
         try {
           const entry = JSON.parse(row.value);
           if (entry?.storageKey) {
-            referenced.add(entry.storageKey);
-            // For distributed files, also collect manifest part keys
-            if (entry.storageType === 'distributed') {
-              // We'll collect part keys in a separate pass via R2
+            allKeys.add(entry.storageKey);
+            if (entry.storageType === 'distributed' || !entry.storageType) {
+              manifestKeys.add(entry.storageKey);
             }
           }
         } catch { /* skip malformed JSON */ }
       }
 
+      lastKey = rows[rows.length - 1].key;
       if (rows.length < PAGE) break;
-      offset += PAGE;
-      safety++;
+    }
+
+    for (const sessPrefix of [MULTIPART_SESSION_PREFIX, R2_MULTIPART_SESSION_PREFIX]) {
+      const sessBound = prefixUpperBound(sessPrefix);
+      let sessCursor = '';
+      for (let page = 0; page < 10000; page++) {
+        const res = sessCursor
+          ? await DB.prepare(
+              `SELECT "key", "value" FROM ${D1_KV_TABLE} WHERE "key" > ? AND "key" < ? AND (expires_at IS NULL OR expires_at > ?) ORDER BY "key" LIMIT ?`
+            ).bind(sessCursor, sessBound, now, PAGE).all()
+          : await DB.prepare(
+              `SELECT "key", "value" FROM ${D1_KV_TABLE} WHERE "key" >= ? AND "key" < ? AND (expires_at IS NULL OR expires_at > ?) ORDER BY "key" LIMIT ?`
+            ).bind(sessPrefix, sessBound, now, PAGE).all();
+        const rows = res.results || [];
+        if (!rows.length) break;
+        for (const row of rows) {
+          try {
+            const session = JSON.parse(row.value);
+            if (session?.storageKey) activeUploadKeys.add(session.storageKey);
+            for (const part of (session?.parts || [])) {
+              if (part?.key) activeUploadKeys.add(part.key);
+            }
+          } catch { /* skip malformed JSON */ }
+        }
+        sessCursor = rows[rows.length - 1].key;
+        if (rows.length < PAGE) break;
+      }
     }
   } else {
-    // Fallback: use listAllFileEntries
     const allEntries = await listAllFileEntries(env, '');
     for (const entry of allEntries) {
-      if (entry?.storageKey) referenced.add(entry.storageKey);
+      if (entry?.storageKey) {
+        allKeys.add(entry.storageKey);
+        if (entry.storageType === 'distributed' || !entry.storageType) {
+          manifestKeys.add(entry.storageKey);
+        }
+      }
+    }
+    for (const sessPrefix of [MULTIPART_SESSION_PREFIX, R2_MULTIPART_SESSION_PREFIX]) {
+      const sessKeys = await kvListKeys(env, sessPrefix);
+      const sessMap = await batchGetKvJson(env, sessKeys);
+      for (const session of sessMap.values()) {
+        if (session?.storageKey) activeUploadKeys.add(session.storageKey);
+        for (const part of (session?.parts || [])) {
+          if (part?.key) activeUploadKeys.add(part.key);
+        }
+      }
     }
   }
 
-  return referenced;
+  return { allKeys, manifestKeys, activeUploadKeys };
 }
 
-async function collectManifestPartKeys(env, R2, storageKeys, ctx) {
+async function collectManifestPartKeys(env, R2, manifestKeys, ctx) {
   const partKeys = new Set();
-  if (!storageKeys.size) return partKeys;
+  if (!manifestKeys || !manifestKeys.size) return partKeys;
 
-  // For each storageKey, try to read it as a manifest
-  // Only process keys that might be manifests — we check R2 metadata
-  const keys = [...storageKeys];
+  const keys = [...manifestKeys];
   const BATCH = 10;
 
   for (let i = 0; i < keys.length; i += BATCH) {
@@ -8030,8 +8505,8 @@ async function collectManifestPartKeys(env, R2, storageKeys, ctx) {
         return [];
       }
     }));
-    for (const keys of results) {
-      for (const k of keys) partKeys.add(k);
+    for (const partList of results) {
+      for (const k of partList) partKeys.add(k);
     }
   }
 
@@ -8050,23 +8525,21 @@ async function findOrphanStorageKeys(env, R2, ctx) {
     }
     cursor = listed.cursor;
     safety++;
-    if (safety > 200) break; // safety limit: max ~100k objects
+    if (safety > 10000) break;
   } while (cursor);
 
   if (!r2Objects.length) return { orphans: [], totalSize: 0, totalObjects: 0 };
 
-  // 2. Collect all referenced storage keys from D1 file entries
-  const referenced = await findAllReferencedStorageKeys(env);
+  // 2. Collect all referenced storage keys & manifest candidates from D1/KV
+  const { allKeys: referenced, manifestKeys, activeUploadKeys } = await findAllReferencedStorageKeys(env);
+  for (const key of activeUploadKeys) referenced.add(key);
 
-  // 3. Collect manifest part keys (keys referenced inside distributed file manifests)
-  const partKeys = await collectManifestPartKeys(env, R2, referenced, ctx);
+  // 3. Collect manifest part keys ONLY for distributed/legacy entries
+  const partKeys = await collectManifestPartKeys(env, R2, manifestKeys, ctx);
   for (const key of partKeys) referenced.add(key);
   referenced.add(UI_DRIVE_BG_R2_KEY);
 
-  // 4. Also reference multipart/r2multipart session keys?
-  // Skip temporary session data for now; session keys have TTL and auto-expire
-
-  // 5. Find orphans: R2 objects not in the referenced set
+  // 4. Find orphans: R2 objects not in the referenced set
   const orphans = r2Objects.filter(obj => !referenced.has(obj.key));
   const totalSize = orphans.reduce((sum, o) => sum + o.size, 0);
 
@@ -8200,16 +8673,17 @@ async function getStorageNodeUsages(env, nodes, lang = DEFAULT_LANG) {
       let nodeTotal = STORAGE_TOTAL_BYTES;
       let reachable = false;
       try {
+        const safeBase = validateNodeUrl(node.url);
         // 先 ping 测试连通性和认证
-        const pingRes = await fetch(node.url + '/api/node/ping?key=ping', {
+        const pingRes = await fetchWithTimeout(safeBase + '/api/node/ping?key=ping', {
           headers: getNodeAuthHeaders(node)
-        });
+        }, 8000);
         if (pingRes.ok) {
           // ping 通过后再获取存储用量
           try {
-            const storageRes = await fetch(node.url + '/api/node/storage?key=storage', {
+            const storageRes = await fetchWithTimeout(safeBase + '/api/node/storage?key=storage', {
               headers: getNodeAuthHeaders(node)
-            });
+            }, 8000);
             if (storageRes.ok) {
               const data = await storageRes.json();
               nodeUsed = Math.max(0, Number(data.used || 0));
@@ -8221,7 +8695,7 @@ async function getStorageNodeUsages(env, nodes, lang = DEFAULT_LANG) {
           reachable = true;
         }
       } catch {
-        // 节点完全不可达
+        // 节点不可达或 URL 無效
       }
 
       // 用 KV 中记录的估算用量与实时查询取最大值
@@ -8290,27 +8764,25 @@ async function allocateDistributedParts(env, nodes, partSizes, lang = DEFAULT_LA
     return a.index - b.index;
   });
 
-  // 计算每个节点的剩余容量，用于加权轮询分配
-  // 使用平方加权：剩余容量的平方作为权重，使空余容量大的节点（如新增节点）获得指数级优先分配
-  const capacities = sorted.map(u => Math.max(1, u.total - u.used - u.assigned));
-  const totalCapacity = capacities.reduce((s, c) => s + c, 0);
-
   const result = [];
   for (let i = 0; i < partSizes.length; i++) {
-    let bestIdx = 0;
+    const withFree = sorted.filter(u => (u.total - u.used - u.assigned) > 0);
+    const pool = withFree.length ? withFree : sorted;
+    const poolTotalCap = Math.max(1, pool.reduce((s, u) => s + Math.max(1, u.total - u.used - u.assigned), 0));
+    let picked = pool[0];
     let bestScore = -Infinity;
-    for (let j = 0; j < sorted.length; j++) {
-      const remaining = Math.max(1, sorted[j].total - sorted[j].used - sorted[j].assigned);
-      const assignedCount = result.filter(r => r === sorted[j].node).length;
-      // 平方加权：remaining² / totalCapacity，使剩余空间2倍的节点获得4倍权重
-      const score = (remaining * remaining / totalCapacity) / (assignedCount + 1);
+    for (let j = 0; j < pool.length; j++) {
+      const candidate = pool[j];
+      const remaining = Math.max(1, candidate.total - candidate.used - candidate.assigned);
+      const assignedCount = result.filter(r => r === candidate.node).length;
+      const score = (remaining * remaining / poolTotalCap) / (assignedCount + 1);
       if (score > bestScore) {
         bestScore = score;
-        bestIdx = j;
+        picked = candidate;
       }
     }
-    sorted[bestIdx].assigned += partSizes[i];
-    result.push(sorted[bestIdx].node);
+    picked.assigned += partSizes[i];
+    result.push(picked.node);
   }
 
   return result;
@@ -8610,24 +9082,42 @@ async function textFileResponse(request, env, R2, path, lang = DEFAULT_LANG) {
   if (!entry) return jsonResponse({ ok: false, error: 'file not found' }, 404);
   const meta = await R2.head(entry.storageKey);
   if (!meta) return jsonResponse({ ok: false, error: 'storage object not found' }, 404);
+  const maxTextBytes = 2 * 1024 * 1024;
   if (request.method === 'GET') {
+    const actualSize = manifestSizeFromMetadata(meta) ?? Number(entry.size || meta.size || 0);
+    if (actualSize > maxTextBytes) {
+      return jsonResponse({ ok: false, error: 'text file too large (max 2MB)' }, 413);
+    }
     const obj = await R2.get(entry.storageKey);
     if (!obj) return jsonResponse({ ok: false, error: 'storage object not found' }, 404);
-    return new Response(obj.body, {
-      headers: {
-        'Content-Type': (entry.contentType && entry.contentType.startsWith('text/')) ? entry.contentType : 'text/plain;charset=UTF-8',
-        'Cache-Control': 'no-store',
-        'ETag': meta.etag || ''
+    const headers = {
+      'Content-Type': 'text/plain;charset=UTF-8',
+      'X-Content-Type-Options': 'nosniff',
+      'Content-Security-Policy': "default-src 'none'; sandbox",
+      'Cache-Control': 'no-store',
+      'ETag': meta.etag || ''
+    };
+    if (hasManifestMetadata(meta) || entry.storageType === 'distributed') {
+      const manifest = await readManifestObject(obj);
+      if (isManifestFile(manifest)) {
+        const stream = await streamManifestFile(manifest, env, R2);
+        return new Response(stream, { headers });
       }
-    });
+    }
+    return new Response(obj.body, { headers });
   }
   const expected = request.headers.get('If-Match') || '';
   if (expected && meta.etag && expected !== meta.etag) {
     return jsonResponse({ ok: false, error: t(lang, 'backend.textConflict') }, 409);
   }
+  const declaredLen = Number(request.headers.get('Content-Length') || 0);
+  if (declaredLen > maxTextBytes) return jsonResponse({ ok: false, error: 'text file too large (max 2MB)' }, 413);
   const text = await request.text();
   const bytes = new TextEncoder().encode(text);
-  if (bytes.byteLength > 2 * 1024 * 1024) return jsonResponse({ ok: false, error: 'text file too large (max 2MB)' }, 413);
+  if (bytes.byteLength > maxTextBytes) return jsonResponse({ ok: false, error: 'text file too large (max 2MB)' }, 413);
+  const oldManifest = (hasManifestMetadata(meta) || entry.storageType === 'distributed')
+    ? await readManifestObject(await R2.get(entry.storageKey))
+    : null;
   const mime = getMimeType(clean);
   const contentType = mime === 'application/octet-stream' ? 'text/plain;charset=UTF-8' : mime;
   const object = await R2.put(entry.storageKey, bytes, { httpMetadata: { contentType } });
@@ -8639,6 +9129,9 @@ async function textFileResponse(request, env, R2, path, lang = DEFAULT_LANG) {
     storageType: 'r2',
     uploaded: new Date().toISOString()
   });
+  if (isManifestFile(oldManifest)) {
+    await deleteManifestParts(oldManifest, env);
+  }
   return jsonResponse({ ok: true, size: bytes.byteLength, etag: object?.etag || '' });
 }
 
@@ -8677,15 +9170,16 @@ async function fetchR2PartBytes(R2, part, range) {
 
 async function fetchNodePartBytes(part, range) {
   if (!part.nodeUrl || !part.token) throw new Error('missing node credentials');
+  const safeBase = validateNodeUrl(part.nodeUrl);
   let lastError;
   for (let attempt = 0; attempt < DOWNLOAD_NODE_FETCH_RETRIES; attempt++) {
     try {
-      const res = await fetch(part.nodeUrl.replace(/\/+$/, '') + '/api/node/part?key=' + encodeURIComponent(part.key), {
+      const res = await fetchWithTimeout(safeBase + '/api/node/part?key=' + encodeURIComponent(part.key), {
         headers: {
           'Authorization': 'Bearer ' + part.token,
           'Range': `bytes=${range.start}-${range.end}`
         }
-      });
+      }, 30000);
       if (!res.ok || !res.body) throw new Error(`failed to fetch node part: ${res.status}`);
       if (res.status !== 206) throw new Error('storage node does not support ranged downloads');
 
@@ -8804,9 +9298,16 @@ async function deleteManifestParts(manifest, env, preservedPartIds = new Set(), 
   await mapWithConcurrency(parts.filter(part => (
     part.storageType !== 'r2' && part.nodeId !== MAIN_STORAGE_NODE_ID && part.nodeUrl && part.token && !preservedPartIds.has(manifestPartId(part))
   )), 8, async part => {
-    const res = await fetch(
-      part.nodeUrl.replace(/\/+$/, '') + '/api/node/part?key=' + encodeURIComponent(part.key),
-      { method: 'DELETE', headers: { 'Authorization': 'Bearer ' + part.token } }
+    let safeBase = '';
+    try {
+      safeBase = validateNodeUrl(part.nodeUrl);
+    } catch {
+      return;
+    }
+    const res = await fetchWithTimeout(
+      safeBase + '/api/node/part?key=' + encodeURIComponent(part.key),
+      { method: 'DELETE', headers: { 'Authorization': 'Bearer ' + part.token } },
+      15000
     ).catch(err => ({ ok: false, status: 502, text: async () => err?.message || 'node delete failed' }));
     if (!res.ok) {
       const detail = await res.text().catch(() => '');
@@ -8919,7 +9420,12 @@ async function isAuthenticated(request, env) {
   if (!env.ACCESS_PASSWORD) return true; // no password set = public
   const token = getCookie(request, SESSION_COOKIE);
   if (!token) return false;
-  return verifyToken(token, env.ACCESS_PASSWORD);
+  if (!await verifyToken(token, env.ACCESS_PASSWORD)) return false;
+  if (hasMetadataStore(env)) {
+    const parsed = parseTokenPayload(token);
+    if (parsed?.n && await kvGetRaw(env, REVOKED_SESSION_PREFIX + parsed.n)) return false;
+  }
+  return true;
 }
 
 function workerErrorResponse(request, err) {
@@ -8979,6 +9485,14 @@ export default {
     }
 
     if (path === '/api/login' && request.method === 'POST') {
+      const origin = request.headers.get('Origin') || '';
+      const referer = request.headers.get('Referer') || '';
+      const contentType = String(request.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase();
+      if (origin || referer) {
+        if (!isSameOriginRequest(request)) return csrfErrorResponse();
+      } else if (!isSameOriginRequest(request) && contentType !== 'application/json') {
+        return csrfErrorResponse();
+      }
       if (!env.ACCESS_PASSWORD) return Response.json({ ok: true });
       const rateLimit = await checkAuthRateLimit(env, 'login', request);
       if (rateLimit.limited) {
@@ -9000,21 +9514,27 @@ export default {
       }
       await clearAuthFailures(env, 'login', request);
       const token = await generateToken(expected, env.ACCESS_PASSWORD);
+      const secureFlag = url.protocol === 'https:' ? '; Secure' : '';
       return new Response(JSON.stringify({ ok: true }), {
         headers: {
           'Content-Type': 'application/json',
           'Cache-Control': 'no-store',
-          'Set-Cookie': `${SESSION_COOKIE}=${encodeURIComponent(token)}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${SESSION_DURATION / 1000}`
+          'Set-Cookie': `${SESSION_COOKIE}=${encodeURIComponent(token)}; Path=/; HttpOnly${secureFlag}; SameSite=Strict; Max-Age=${SESSION_DURATION / 1000}`
         }
       });
     }
 
     if (path === '/api/logout' && request.method === 'POST') {
       if (!isSameOriginRequest(request)) return csrfErrorResponse();
+      if (env.ACCESS_PASSWORD) {
+        await revokeSessionToken(env, getCookie(request, SESSION_COOKIE), env.ACCESS_PASSWORD).catch(() => {});
+      }
+      const secureFlag = url.protocol === 'https:' ? '; Secure' : '';
       return new Response('{}', {
         headers: {
           'Content-Type': 'application/json',
-          'Set-Cookie': `${SESSION_COOKIE}=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0`
+          'Cache-Control': 'no-store',
+          'Set-Cookie': `${SESSION_COOKIE}=; Path=/; HttpOnly${secureFlag}; SameSite=Strict; Max-Age=0`
         }
       });
     }
@@ -9036,7 +9556,7 @@ export default {
       return Response.json({ folders, files });
     }
 
-        // ── Clipboard API (metadata-backed, no auth required for clipboard operations) ──
+    // ── Conditional Share Page ──
     if (path.startsWith('/s/') && request.method === 'GET') {
       const shareId = normalizeShareId(path.slice(3).split('/')[0] || '');
       const share = await getShare(env, shareId);
@@ -9047,9 +9567,12 @@ export default {
         });
       }
 
+      const subPath = share.targetType === 'folder'
+        ? assertVirtualPath(url.searchParams.get('path') || '', { allowRoot: true })
+        : '';
       const hasAccess = await hasShareAccess(request, env, share);
       const reason = shareInactiveReason(share);
-      if (reason === 'expired' || (reason && !(shareNeedsPassword(share) && hasAccess))) {
+      if (reason === 'expired' || (reason && !hasAccess)) {
         const message = reason === 'access_limit' ? t(lang, 'share.accessLimitMsg') : t(lang, 'share.expiredMsg');
         return new Response(renderShareMessagePage(t(lang, 'share.unavailableTitle'), message, siteTitle, cloudIconUrl, lang), {
           status: 410,
@@ -9064,9 +9587,15 @@ export default {
       }
 
       let activeShare = share;
-      if (!shareNeedsPassword(share)) {
+      let visitCookieHeader = '';
+      if (!shareNeedsPassword(share) && !(reason === 'access_limit' && hasAccess) && !(subPath && hasAccess)) {
         try {
           activeShare = await consumeShareAccess(env, share);
+          if (activeShare.maxAccesses > 0) {
+            const visitToken = await generateShareAccessToken(activeShare, env);
+            const visitMaxAge = Math.min(600, Math.max(60, shareCookieMaxAge(activeShare)));
+            visitCookieHeader = `${shareAuthCookieName(activeShare.id)}=${encodeURIComponent(visitToken)}; Path=/; HttpOnly${url.protocol === 'https:' ? '; Secure' : ''}; SameSite=Strict; Max-Age=${visitMaxAge}`;
+          }
         } catch (err) {
           const code = err?.message;
           if (code === 'access_limit' || code === 'expired') {
@@ -9085,6 +9614,8 @@ export default {
           throw err;
         }
       }
+      const responseHeaders = { 'Content-Type': 'text/html;charset=UTF-8' };
+      if (visitCookieHeader) responseHeaders['Set-Cookie'] = visitCookieHeader;
       if (activeShare.targetType === 'file') {
         const file = await getFileEntry(env, activeShare.path);
         if (!file) {
@@ -9094,14 +9625,13 @@ export default {
           });
         }
         const html = renderConditionalSharePage(activeShare, { file }, siteTitle, cloudIconUrl, lang);
-        return new Response(html, { headers: { 'Content-Type': 'text/html;charset=UTF-8' } });
+        return new Response(html, { headers: responseHeaders });
       }
 
-      const subPath = assertVirtualPath(url.searchParams.get('path') || '', { allowRoot: true });
       const folderPath = shareTargetPath(activeShare, subPath);
       const { folders, files } = await listDirectory(env, folderPath);
       const html = renderConditionalSharePage(activeShare, { folders, files, currentPath: subPath }, siteTitle, cloudIconUrl, lang);
-      return new Response(html, { headers: { 'Content-Type': 'text/html;charset=UTF-8' } });
+      return new Response(html, { headers: responseHeaders });
     }
 
     if (path === '/api/share-access' && request.method === 'POST') {
@@ -9156,7 +9686,7 @@ export default {
       if (!share) return new Response('Share not found', { status: 404 });
       const hasAccess = await hasShareAccess(request, env, share);
       const reason = shareInactiveReason(share);
-      if (reason === 'expired' || (reason && !(shareNeedsPassword(share) && hasAccess))) {
+      if (reason === 'expired' || (reason && !hasAccess)) {
         return new Response(reason === 'access_limit' ? 'Share access limit reached' : 'Share expired', { status: 410 });
       }
       if (shareNeedsPassword(share) && !hasAccess) return new Response('Share password required', { status: 403 });
@@ -9217,12 +9747,16 @@ export default {
       if (!settings.driveBackground) return new Response('Not found', { status: 404 });
       const obj = await R2.get(UI_DRIVE_BG_R2_KEY);
       if (!obj) return new Response('Not found', { status: 404 });
-      return new Response(obj.body, {
-        headers: {
-          'Content-Type': obj.httpMetadata?.contentType || 'image/jpeg',
-          'Cache-Control': 'private, max-age=31536000, immutable'
-        }
-      });
+      const storedType = String(obj.httpMetadata?.contentType || '').split(';')[0].trim().toLowerCase();
+      const safeType = SAFE_RASTER_BG_TYPES.has(storedType) ? storedType : '';
+      const headers = {
+        'Content-Type': safeType || 'application/octet-stream',
+        'X-Content-Type-Options': 'nosniff',
+        'Content-Security-Policy': "default-src 'none'; sandbox",
+        'Cache-Control': 'private, max-age=31536000, immutable'
+      };
+      if (!safeType) headers['Content-Disposition'] = 'attachment; filename="background"';
+      return new Response(obj.body, { headers });
     }
 
     // ── Auth check ──
@@ -9250,16 +9784,6 @@ export default {
       return csrfErrorResponse();
     }
 
-    if (path === '/api/ui-settings' && request.method === 'GET') {
-      const settings = await kvGetJson(env, UI_SETTINGS_KV_KEY) || {};
-      return jsonResponse({
-        theme: settings.theme === 'hollow' ? 'hollow' : 'default',
-        lang: normalizeLang(settings.lang),
-        driveBackgroundUrl: settings.driveBackground ? '/api/ui-background' : '',
-        updatedAt: settings.updatedAt || ''
-      });
-    }
-
     if (path === '/api/ui-settings' && request.method === 'PUT') {
       const body = await request.json().catch(() => ({}));
       const current = await kvGetJson(env, UI_SETTINGS_KV_KEY) || {};
@@ -9283,26 +9807,24 @@ export default {
       return new Response(JSON.stringify({ ok: true, theme, lang: nextLang, updatedAt }), { headers });
     }
 
-    if (path === '/api/ui-background' && request.method === 'GET') {
-      const settings = await kvGetJson(env, UI_SETTINGS_KV_KEY) || {};
-      if (!settings.driveBackground) return new Response('Not found', { status: 404 });
-      const obj = await R2.get(UI_DRIVE_BG_R2_KEY);
-      if (!obj) return new Response('Not found', { status: 404 });
-      return new Response(obj.body, {
-        headers: {
-          'Content-Type': obj.httpMetadata?.contentType || 'image/jpeg',
-          'Cache-Control': 'private, max-age=31536000, immutable'
-        }
-      });
-    }
-
     if (path === '/api/ui-background' && request.method === 'PUT') {
-      const contentType = request.headers.get('Content-Type') || 'image/jpeg';
-      if (!String(contentType).startsWith('image/')) return jsonResponse({ ok: false, error: 'only image uploads allowed' }, 400);
+      const contentType = String(request.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase();
+      const declaredMime = contentType === 'image/jpg' ? 'image/jpeg' : contentType;
+      if (declaredMime && !SAFE_RASTER_BG_TYPES.has(declaredMime)) {
+        return jsonResponse({ ok: false, error: t(lang, 'backend.invalidBgImage') }, 400);
+      }
+      const declaredLen = Number(request.headers.get('Content-Length') || 0);
+      if (declaredLen > 8 * 1024 * 1024) {
+        return jsonResponse({ ok: false, error: 'image too large (max 8MB)' }, 413);
+      }
       const buf = await request.arrayBuffer();
       if (!buf.byteLength) return jsonResponse({ ok: false, error: 'empty body' }, 400);
       if (buf.byteLength > 8 * 1024 * 1024) return jsonResponse({ ok: false, error: 'image too large (max 8MB)' }, 413);
-      await R2.put(UI_DRIVE_BG_R2_KEY, buf, { httpMetadata: { contentType: contentType.split(';')[0].trim() || 'image/jpeg' } });
+      const detectedMime = detectRasterImageMime(buf);
+      if (!detectedMime) {
+        return jsonResponse({ ok: false, error: t(lang, 'backend.invalidBgImage') }, 400);
+      }
+      await R2.put(UI_DRIVE_BG_R2_KEY, buf, { httpMetadata: { contentType: detectedMime } });
       const current = await kvGetJson(env, UI_SETTINGS_KV_KEY) || {};
       const updatedAt = new Date().toISOString();
       await kvPutJson(env, UI_SETTINGS_KV_KEY, { ...current, driveBackground: true, updatedAt });
@@ -9329,7 +9851,7 @@ export default {
       try {
         const body = await request.json().catch(() => ({}));
         const id = body.id || url.searchParams.get('id') || '';
-        const share = await refreshShareLink(env, id);
+        const share = await refreshShareLink(env, id, lang);
         return jsonResponse({ ok: true, share: publicShare(share) });
       } catch (err) {
         const message = err?.message || 'refresh failed';
@@ -9381,12 +9903,22 @@ export default {
     if (path === '/api/storage-nodes' && request.method === 'POST') {
       try {
         const body = await request.json().catch(() => ({}));
+        const requestedId = String(body.id || '').trim();
+        if (requestedId.toLowerCase() === MAIN_STORAGE_NODE_ID) {
+          return jsonResponse({ ok: false, error: t(lang, 'backend.nodeIdReserved') }, 400);
+        }
         const nodes = await getStorageNodes(env, true);
-        const existing = body.id ? nodes.find(item => item.id === body.id) : null;
+        const existing = requestedId ? nodes.find(item => item.id === requestedId) : null;
+        let validatedUrl = '';
+        try {
+          validatedUrl = validateNodeUrl(body.url, request.url, lang);
+        } catch (urlErr) {
+          return jsonResponse({ ok: false, error: urlErr?.message || t(lang, 'backend.invalidNodeUrl') }, 400);
+        }
         const node = sanitizeNode({
-          id: body.id || crypto.randomUUID(),
+          id: existing ? existing.id : crypto.randomUUID(),
           name: body.name,
-          url: body.url,
+          url: validatedUrl,
           token: body.token,
           enabled: body.enabled !== false,
           weight: body.weight,
@@ -9422,13 +9954,19 @@ export default {
       const nodes = await getStorageNodes(env, true);
       const node = nodes.find(item => item.id === id);
       if (!node) return jsonResponse({ ok: false, error: 'not found' }, 404);
-      const ping = await fetch(node.url + '/api/node/ping?key=ping', {
+      let safeUrl = '';
+      try {
+        safeUrl = validateNodeUrl(node.url, request.url, lang);
+      } catch (err) {
+        return jsonResponse({ ok: false, error: err?.message || t(lang, 'backend.invalidNodeUrl') }, 400);
+      }
+      const ping = await fetchWithTimeout(safeUrl + '/api/node/ping?key=ping', {
         headers: getNodeAuthHeaders(node)
-      }).catch(() => null);
+      }, 10000).catch(() => null);
       if (!ping?.ok) return jsonResponse({ ok: false, error: 'ping failed' }, 502);
-      const storage = await fetch(node.url + '/api/node/storage?key=storage', {
+      const storage = await fetchWithTimeout(safeUrl + '/api/node/storage?key=storage', {
         headers: getNodeAuthHeaders(node)
-      }).catch(() => null);
+      }, 10000).catch(() => null);
       if (!storage?.ok) {
         return jsonResponse({ ok: false, ping: true, storage: false, error: 'storage unavailable' }, 502);
       }
@@ -9468,13 +10006,19 @@ export default {
         const nodes = await getStorageNodes(env, true);
         const node = nodes.find(item => item.id === id);
         if (!node) return jsonResponse({ ok: false, error: 'node not found' }, 404);
+        let safeUrl = '';
+        try {
+          safeUrl = validateNodeUrl(node.url, request.url, lang);
+        } catch (err) {
+          return jsonResponse({ ok: false, error: err?.message || t(lang, 'backend.invalidNodeUrl') }, 400);
+        }
 
         const params = new URLSearchParams();
         params.set('limit', String(limit));
         if (cursor) params.set('cursor', cursor);
-        const nodeRes = await fetch(node.url + '/api/node/r2-list?' + params.toString(), {
+        const nodeRes = await fetchWithTimeout(safeUrl + '/api/node/r2-list?' + params.toString(), {
           headers: getNodeAuthHeaders(node)
-        });
+        }, 15000);
         if (!nodeRes.ok) {
           return jsonResponse({ ok: false, error: 'node r2-list failed: ' + nodeRes.status }, 502);
         }
@@ -9506,10 +10050,23 @@ export default {
           }];
 
           const nodeUsages = await Promise.all(nodes.map(async node => {
+            let safeUrl = '';
             try {
-              const res = await fetch(node.url + '/api/node/storage?key=storage', {
+              safeUrl = validateNodeUrl(node.url, request.url, lang);
+            } catch {
+              return {
+                id: node.id,
+                name: node.name,
+                used: 0,
+                total: STORAGE_TOTAL_BYTES,
+                online: false,
+                storageAvailable: false
+              };
+            }
+            try {
+              const res = await fetchWithTimeout(safeUrl + '/api/node/storage?key=storage', {
                 headers: getNodeAuthHeaders(node)
-              });
+              }, 8000);
               if (!res.ok) throw new Error('storage unavailable');
               const data = await res.json();
               return {
@@ -9521,9 +10078,9 @@ export default {
                 storageAvailable: true
               };
             } catch {
-              const ping = await fetch(node.url + '/api/node/ping?key=ping', {
+              const ping = await fetchWithTimeout(safeUrl + '/api/node/ping?key=ping', {
                 headers: getNodeAuthHeaders(node)
-              }).catch(() => null);
+              }, 8000).catch(() => null);
               return {
                 id: node.id,
                 name: node.name,
@@ -9622,9 +10179,15 @@ export default {
       const raw = await kvGetRaw(env, R2_MULTIPART_SESSION_PREFIX + uploadId);
       if (raw) {
         const session = JSON.parse(raw);
-        const upload = R2.resumeMultipartUpload(session.storageKey, uploadId);
-        await upload.abort();
-        await kvDelete(env, R2_MULTIPART_SESSION_PREFIX + uploadId);
+        if (assertVirtualPath(filePath) !== session.path) {
+          return new Response('Multipart path mismatch', { status: 400 });
+        }
+        try {
+          const upload = R2.resumeMultipartUpload(session.storageKey, uploadId);
+          await upload.abort();
+        } finally {
+          await kvDelete(env, R2_MULTIPART_SESSION_PREFIX + uploadId);
+        }
       }
       return Response.json({ ok: true });
     }
@@ -9640,7 +10203,7 @@ export default {
       if (!raw) return jsonResponse({ ok: false, error: 'session expired' }, 404);
       const session = JSON.parse(raw);
       const part = (session.parts || []).find(item => item.partNumber === partNumber);
-      if (!part || part.storageType !== 'r2' || part.uploadToken !== token) {
+      if (!part || part.storageType !== 'r2' || !constantTimeEqual(part.uploadToken || '', token)) {
         return jsonResponse({ ok: false, error: 'invalid part token' }, 401);
       }
       const expectedSize = Math.max(0, Number(part.size || 0));
@@ -9670,7 +10233,7 @@ export default {
       if (!raw) return jsonResponse({ ok: false, error: 'session expired' }, 404);
       const session = JSON.parse(raw);
       const part = (session.parts || []).find(item => item.partNumber === partNumber);
-      if (!part || part.storageType !== 'node' || part.uploadToken !== token) {
+      if (!part || part.storageType !== 'node' || !constantTimeEqual(part.uploadToken || '', token)) {
         return jsonResponse({ ok: false, error: 'invalid part token' }, 401);
       }
       if (!part.nodeUrl || !part.token || !part.key) {
@@ -9683,13 +10246,14 @@ export default {
         return jsonResponse({ ok: false, error: 'part size mismatch' }, 400);
       }
 
-      const nodeUrl = part.nodeUrl.replace(/\/+$/, '') + '/api/node/part?key='
+      const safeNodeBase = validateNodeUrl(part.nodeUrl, request.url, lang);
+      const nodeUrl = safeNodeBase + '/api/node/part?key='
         + encodeURIComponent(part.key) + '&size=' + expectedSize;
-      const nodeRes = await fetch(nodeUrl, {
+      const nodeRes = await fetchWithTimeout(nodeUrl, {
         method: 'PUT',
         headers: getNodeAuthHeaders({ token: part.token }),
         body: request.body
-      }).catch(err => ({ ok: false, status: 502, text: async () => err?.message || 'node fetch failed' }));
+      }, 60000).catch(err => ({ ok: false, status: 502, text: async () => err?.message || 'node fetch failed' }));
 
       if (!nodeRes.ok) {
         const text = await nodeRes.text().catch(() => '');
@@ -9797,6 +10361,9 @@ export default {
       const raw = await kvGetRaw(env, MULTIPART_SESSION_PREFIX + sessionId);
       if (!raw) return jsonResponse({ ok: false, error: 'session expired' }, 404);
       const session = JSON.parse(raw);
+      if (!Array.isArray(session.parts) || session.parts.length === 0) {
+        return jsonResponse({ ok: false, error: 'invalid session parts' }, 400);
+      }
       const manifest = {
         type: 'distributed-file',
         version: MANIFEST_VERSION,
@@ -9829,8 +10396,8 @@ export default {
         uploaded: manifest.completedAt,
         createdAt: session.createdAt
       }));
-      await adjustStoredNodeUsages(env, manifestNodeUsageDeltas(session.parts, 1));
       await kvDelete(env, MULTIPART_SESSION_PREFIX + sessionId);
+      await adjustStoredNodeUsages(env, manifestNodeUsageDeltas(session.parts, 1));
       return jsonResponse({ ok: true });
     }
 
@@ -9838,11 +10405,10 @@ export default {
       const { sessionId } = await request.json().catch(() => ({}));
       if (!sessionId) return jsonResponse({ ok: false, error: 'missing sessionId' }, 400);
       const raw = await kvGetRaw(env, MULTIPART_SESSION_PREFIX + sessionId);
-      if (raw) {
-        const session = JSON.parse(raw);
-        await deleteManifestParts({ type: 'distributed-file', parts: session.parts }, env, new Set(), { adjustUsage: false });
-        await kvDelete(env, MULTIPART_SESSION_PREFIX + sessionId);
-      }
+      if (!raw) return jsonResponse({ ok: true, alreadyCompleted: true });
+      const session = JSON.parse(raw);
+      await deleteManifestParts({ type: 'distributed-file', parts: session.parts }, env, new Set(), { adjustUsage: false });
+      await kvDelete(env, MULTIPART_SESSION_PREFIX + sessionId);
       return jsonResponse({ ok: true });
     }
 
