@@ -133,6 +133,7 @@ const I18N_MESSAGES = {
     'login.submit': '登入',
     'login.visitShared': '前往共享資料夾',
     'login.invalidPwd': '密碼錯誤，請重試',
+    'auth.rateLimited': '嘗試次數過多，請於 {seconds} 秒後再試',
 
     'shared.titleSuffix': '共享',
     'shared.folder': '共享資料夾',
@@ -270,6 +271,7 @@ const I18N_MESSAGES = {
     'drive.clearSelection': '取消選取',
     'drive.selectedBarCount': '已選取 {n} 個',
     'drive.actionSelectedCount': '已選 {n} 項',
+    'drive.noPasswordWarning': '尚未設定存取密碼（ACCESS_PASSWORD），目前所有人皆可管理與刪除檔案，建議儘速於 Worker 環境變數設定 ACCESS_PASSWORD。',
 
     'ctx.shareSettings': '分享設定',
     'ctx.copyLink': '複製連結',
@@ -482,6 +484,7 @@ const I18N_MESSAGES = {
     'login.submit': '登录',
     'login.visitShared': '访问共享文件夹',
     'login.invalidPwd': '密码错误，请重试',
+    'auth.rateLimited': '尝试次数过多，请于 {seconds} 秒后再试',
 
     'shared.titleSuffix': '共享',
     'shared.folder': '共享文件夹',
@@ -619,6 +622,7 @@ const I18N_MESSAGES = {
     'drive.clearSelection': '取消选择',
     'drive.selectedBarCount': '{n} 个已选中',
     'drive.actionSelectedCount': '已选 {n} 项',
+    'drive.noPasswordWarning': '尚未设置访问密码（ACCESS_PASSWORD），目前所有人均可管理与删除文件，建议尽快在 Worker 环境变量中设置 ACCESS_PASSWORD。',
 
     'ctx.shareSettings': '分享设置',
     'ctx.copyLink': '复制链接',
@@ -1508,6 +1512,19 @@ function renderHTML(content, title = '', lang = DEFAULT_LANG) {
   }
   .login-btn:hover { background: var(--primary-dark); }
   .login-error { color: var(--error); font-size: 13px; margin-top: 8px; min-height: 20px; }
+  .no-auth-banner {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 14px; margin-bottom: 14px;
+    border-radius: var(--radius-m);
+    background: #FEF7E0; color: #8A5A00;
+    border: 1px solid #FAD165; font-size: 13px; line-height: 1.5;
+  }
+  .no-auth-banner .material-icons-round { font-size: 18px; flex-shrink: 0; color: #B06000; }
+  [data-theme="dark"] .no-auth-banner {
+    background: rgba(251, 188, 4, 0.14); color: #FDD663;
+    border-color: rgba(251, 188, 4, 0.4);
+  }
+  [data-theme="dark"] .no-auth-banner .material-icons-round { color: #FDD663; }
 
   /* ── View Toggle ── */
   .view-toggle { display: flex; border: 1px solid var(--outline); border-radius: var(--radius-m); overflow: hidden; }
@@ -4299,9 +4316,16 @@ function renderLoginPage(error = '', siteTitle = '', cloudIconUrl = '', loginBac
 <script>
 function login() {
   const pwd = document.getElementById('pwd').value;
+  const errEl = document.getElementById('loginError');
+  errEl.textContent = '';
   fetch('/api/login', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({password: pwd}) })
-    .then(r => r.json()).then(d => {
-      if (d.ok) location.href = '/'; else document.getElementById('loginError').textContent = ${jsString(t(lang, 'login.invalidPwd'))};
+    .then(r => r.json().catch(() => ({})))
+    .then(d => {
+      if (d && d.ok) location.href = '/';
+      else errEl.textContent = (d && d.error) || ${jsString(t(lang, 'login.invalidPwd'))};
+    })
+    .catch(() => {
+      errEl.textContent = ${jsString(t(lang, 'login.invalidPwd'))};
     });
 }
 </script>
@@ -4772,9 +4796,13 @@ function renderConditionalSharePage(share, options = {}, siteTitle = '', cloudIc
 `, `${effectiveSiteTitle} - ${t(lang, 'share.folderTitleSuffix')}`, lang);
 }
 
-function renderDrivePage(folders, files, currentPath, siteTitle = '', cloudIconUrl = '', lang = DEFAULT_LANG) {
+function renderDrivePage(folders, files, currentPath, siteTitle = '', cloudIconUrl = '', lang = DEFAULT_LANG, options = {}) {
   const effectiveSiteTitle = siteTitle || t(lang, 'common.siteTitle');
   const pathParts = currentPath ? currentPath.split('/').filter(Boolean) : [];
+  const noAuthBanner = options.hasPassword ? '' : `<div class="no-auth-banner" role="alert">
+      <span class="material-icons-round">warning_amber</span>
+      <span>${escapeHtml(t(lang, 'drive.noPasswordWarning'))}</span>
+    </div>`;
 
   const breadcrumb = `<nav class="breadcrumb">
     <div class="breadcrumb-item">
@@ -4960,6 +4988,7 @@ function renderDrivePage(folders, files, currentPath, siteTitle = '', cloudIconU
 
   <main class="main">
     ${breadcrumb}
+    ${noAuthBanner}
 
     <div class="toolbar">
       <button class="fab" onclick="openUpload()">
@@ -5468,12 +5497,13 @@ function csrfErrorResponse() {
   return jsonResponse({ ok: false, error: 'CSRF check failed' }, 403);
 }
 
-function jsonResponse(data, status = 200) {
+function jsonResponse(data, status = 200, extraHeaders = {}) {
   return new Response(JSON.stringify(data), {
     status,
     headers: {
       'Content-Type': 'application/json;charset=UTF-8',
-      'Cache-Control': 'no-store'
+      'Cache-Control': 'no-store',
+      ...extraHeaders
     }
   });
 }
@@ -6153,6 +6183,34 @@ function shareInactiveReason(share) {
 }
 
 async function consumeShareAccess(env, share) {
+  const id = normalizeShareId(share?.id);
+  if (!id) throw new Error('not found');
+  const key = shareEntryKey(id);
+  const kv = requireFsKv(env);
+
+  if (typeof kv.compareAndSwap === 'function') {
+    const maxRetries = 32;
+    for (let attempt = 0; attempt < maxRetries; attempt++) {
+      const raw = await kv.get(key);
+      if (!raw) throw new Error('not found');
+      let current = null;
+      try { current = normalizeShareRecord(JSON.parse(raw)); } catch { current = null; }
+      if (!current) throw new Error('not found');
+      const reason = shareInactiveReason(current);
+      if (reason) throw new Error(reason);
+      const updated = {
+        ...current,
+        accessCount: Math.max(0, Number(current.accessCount || 0)) + 1,
+        updatedAt: new Date().toISOString()
+      };
+      if (await kv.compareAndSwap(key, raw, JSON.stringify(updated))) {
+        return normalizeShareRecord(updated);
+      }
+      await delay(10 + Math.floor(Math.random() * 30));
+    }
+    throw new Error('concurrent share access conflict');
+  }
+
   const reason = shareInactiveReason(share);
   if (reason) throw new Error(reason);
   const updated = {
@@ -6700,9 +6758,429 @@ function rebaseVirtualPath(path, fromRoot, toRoot) {
   return joinVirtualPath(cleanTo, relative);
 }
 
-async function copyVirtualPath(env, R2, from, to) {
-  const source = await getVirtualPathSource(env, from);
-  const target = assertVirtualOperationAllowed(source, to);
+async function copyVirtualPathD1(env, R2, cleanFrom, cleanTo, options = {}) {
+  const DB = env.DB;
+  const lang = normalizeLang(options.lang || DEFAULT_LANG);
+  await ensureD1KvSchema(DB);
+  const nowSec = Math.floor(Date.now() / 1000);
+  const now = new Date().toISOString();
+
+  if (cleanFrom === cleanTo) throw new Error('source and destination are the same');
+
+  const toParent = virtualParentPath(cleanTo);
+  const toAncestors = [];
+  if (toParent) {
+    const parts = toParent.split('/').filter(Boolean);
+    let cur = '';
+    for (const part of parts) {
+      cur = cur ? cur + '/' + part : part;
+      toAncestors.push(cur);
+    }
+  }
+
+  const selectExactSql = `SELECT "key", "value" FROM ${D1_KV_TABLE} WHERE "key" = ? AND (expires_at IS NULL OR expires_at > ?)`;
+  const selectPrefixSql = `SELECT "key", "value" FROM ${D1_KV_TABLE} WHERE "key" >= ? AND "key" < ? AND (expires_at IS NULL OR expires_at > ?)`;
+
+  const srcFilePrefix = FS_FILE_PREFIX + cleanFrom + '/';
+  const srcFolderPrefix = FS_FOLDER_PREFIX + cleanFrom + '/';
+  const srcDirSubPrefix = FS_DIR_PREFIX + cleanFrom + '/';
+  const destFilePrefix = FS_FILE_PREFIX + cleanTo + '/';
+  const destFolderPrefix = FS_FOLDER_PREFIX + cleanTo + '/';
+  const destDirSubPrefix = FS_DIR_PREFIX + cleanTo + '/';
+
+  const readStmts = [
+    DB.prepare(selectExactSql).bind(fileEntryKey(cleanFrom), nowSec),
+    DB.prepare(selectExactSql).bind(folderEntryKey(cleanFrom), nowSec),
+    DB.prepare(selectPrefixSql).bind(srcFolderPrefix, prefixUpperBound(srcFolderPrefix), nowSec),
+    DB.prepare(selectPrefixSql).bind(srcFilePrefix, prefixUpperBound(srcFilePrefix), nowSec),
+    DB.prepare(selectExactSql).bind(directoryIndexKey(cleanFrom), nowSec),
+    DB.prepare(selectPrefixSql).bind(srcDirSubPrefix, prefixUpperBound(srcDirSubPrefix), nowSec),
+    DB.prepare(selectExactSql).bind(fileEntryKey(cleanTo), nowSec),
+    DB.prepare(selectExactSql).bind(folderEntryKey(cleanTo), nowSec),
+    DB.prepare(selectPrefixSql).bind(destFolderPrefix, prefixUpperBound(destFolderPrefix), nowSec),
+    DB.prepare(selectPrefixSql).bind(destFilePrefix, prefixUpperBound(destFilePrefix), nowSec),
+    DB.prepare(selectExactSql).bind(directoryIndexKey(cleanTo), nowSec),
+    DB.prepare(selectPrefixSql).bind(destDirSubPrefix, prefixUpperBound(destDirSubPrefix), nowSec),
+    DB.prepare(selectExactSql).bind(directoryIndexKey(toParent), nowSec),
+    ...toAncestors.flatMap(anc => [
+      DB.prepare(selectExactSql).bind(fileEntryKey(anc), nowSec),
+      DB.prepare(selectExactSql).bind(folderEntryKey(anc), nowSec),
+      DB.prepare(selectExactSql).bind(directoryIndexKey(anc), nowSec)
+    ])
+  ];
+
+  const readResults = await DB.batch(readStmts);
+  const srcFileEntry = parseKvJsonSafe(readResults[0]?.results?.[0]?.value);
+  const srcFolderEntry = parseKvJsonSafe(readResults[1]?.results?.[0]?.value);
+  const srcSubFolderRows = readResults[2]?.results || [];
+  const srcSubFileRows = readResults[3]?.results || [];
+  const srcDirExact = parseKvJsonSafe(readResults[4]?.results?.[0]?.value);
+  const srcSubDirRows = readResults[5]?.results || [];
+
+  const destFileEntry = parseKvJsonSafe(readResults[6]?.results?.[0]?.value);
+  const destFolderEntry = parseKvJsonSafe(readResults[7]?.results?.[0]?.value);
+  const destSubFolderRows = readResults[8]?.results || [];
+  const destSubFileRows = readResults[9]?.results || [];
+  const destDirExact = parseKvJsonSafe(readResults[10]?.results?.[0]?.value);
+  const destSubDirRows = readResults[11]?.results || [];
+
+  const toParentRow = readResults[12]?.results?.[0] || null;
+  const toParentRaw = toParentRow ? String(toParentRow.value) : null;
+
+  const ancData = new Map();
+  let cursor = 13;
+  for (const anc of toAncestors) {
+    const fileRow = parseKvJsonSafe(readResults[cursor++]?.results?.[0]?.value);
+    const folderRow = parseKvJsonSafe(readResults[cursor++]?.results?.[0]?.value);
+    const dirRow = readResults[cursor++]?.results?.[0] || null;
+    ancData.set(anc, {
+      fileEntry: fileRow?.type === 'file' ? fileRow : null,
+      folderEntry: folderRow?.type === 'folder' ? folderRow : null,
+      dirRaw: dirRow ? String(dirRow.value) : null,
+      dirIndex: parseKvJsonSafe(dirRow?.value)
+    });
+  }
+
+  for (const anc of toAncestors) {
+    if (ancData.get(anc)?.fileEntry) throw new Error('parent path is a file');
+  }
+
+  const isSrcFile = !!(srcFileEntry?.type === 'file' && srcFileEntry.storageKey);
+  const hasSrcFolder = !!(
+    (srcFolderEntry?.type === 'folder')
+    || srcSubFolderRows.length
+    || srcSubFileRows.length
+    || srcDirExact
+    || srcSubDirRows.length
+  );
+
+  if (!isSrcFile && !hasSrcFolder) throw new Error('not found');
+  if (!isSrcFile && isVirtualChildPath(cleanTo, cleanFrom)) {
+    throw new Error(t(lang, 'backend.invalidMoveTarget'));
+  }
+
+  const destFolderSet = new Set();
+  if (destFolderEntry?.type === 'folder' || destDirExact || destSubFolderRows.length || destSubFileRows.length) {
+    destFolderSet.add(cleanTo);
+  }
+  for (const row of destSubFolderRows) {
+    const p = normalizeVirtualPath(row.key.slice(FS_FOLDER_PREFIX.length));
+    if (p) destFolderSet.add(p);
+  }
+  const destFileMap = new Map();
+  if (destFileEntry?.type === 'file' && destFileEntry.storageKey) {
+    destFileMap.set(cleanTo, { ...destFileEntry, path: cleanTo, name: destFileEntry.name || virtualPathName(cleanTo) });
+  }
+  for (const row of destSubFileRows) {
+    const entry = parseKvJsonSafe(row.value);
+    const p = normalizeVirtualPath(row.key.slice(FS_FILE_PREFIX.length));
+    if (entry?.type === 'file' && entry.storageKey && p) {
+      destFileMap.set(p, { ...entry, path: p, name: entry.name || virtualPathName(p) });
+    }
+  }
+  for (const p of destFileMap.keys()) {
+    let cur = virtualParentPath(p);
+    while (cur && (cur === cleanTo || isVirtualChildPath(cur, cleanTo))) {
+      destFolderSet.add(cur);
+      cur = virtualParentPath(cur);
+    }
+  }
+
+  const destDirMap = new Map();
+  if (destDirExact?.version === 1) destDirMap.set(cleanTo, normalizeDirectoryIndex(destDirExact, cleanTo));
+  for (const row of destSubDirRows) {
+    const idx = parseKvJsonSafe(row.value);
+    const p = normalizeVirtualPath(row.key.slice(FS_DIR_PREFIX.length));
+    if (idx?.version === 1 && p) destDirMap.set(p, normalizeDirectoryIndex(idx, p));
+  }
+
+  if (options.failIfExists && (destFileMap.has(cleanTo) || destFolderSet.has(cleanTo))) {
+    throw new Error(t(lang, 'backend.renameTargetExists'));
+  }
+
+  const kvUpsertSql = `INSERT INTO ${D1_KV_TABLE} ("key", "value", expires_at) VALUES (?, ?, NULL) ON CONFLICT("key") DO UPDATE SET "value" = excluded."value", expires_at = NULL`;
+  const writeStmts = [];
+  const overwrittenEntries = [];
+
+  let topAttachParent = toParent;
+  let attachAsFolder = false;
+  let attachItemName = virtualPathName(cleanTo);
+  let attachFileEntry = null;
+
+  let firstMissingIdx = -1;
+  for (let i = 0; i < toAncestors.length; i++) {
+    if (!ancData.get(toAncestors[i])?.folderEntry) {
+      firstMissingIdx = i;
+      break;
+    }
+  }
+  if (firstMissingIdx !== -1) {
+    topAttachParent = firstMissingIdx === 0 ? '' : toAncestors[firstMissingIdx - 1];
+    attachAsFolder = true;
+    attachItemName = virtualPathName(toAncestors[firstMissingIdx]);
+    for (let i = firstMissingIdx; i < toAncestors.length; i++) {
+      const anc = toAncestors[i];
+      writeStmts.push(
+        DB.prepare(kvUpsertSql).bind(folderEntryKey(anc), JSON.stringify({
+          type: 'folder',
+          path: anc,
+          name: virtualPathName(anc),
+          createdAt: now,
+          updatedAt: now
+        }))
+      );
+      if (i < toAncestors.length - 1) {
+        const nextAncName = virtualPathName(toAncestors[i + 1]);
+        const baseIdx = ancData.get(anc)?.dirIndex?.version === 1
+          ? normalizeDirectoryIndex(ancData.get(anc).dirIndex, anc)
+          : normalizeDirectoryIndex({ version: 1, path: anc, folders: [], files: [], updatedAt: now }, anc);
+        if (!baseIdx.folders.includes(nextAncName)) baseIdx.folders.push(nextAncName);
+        writeStmts.push(
+          DB.prepare(kvUpsertSql).bind(directoryIndexKey(anc), JSON.stringify(normalizeDirectoryIndex({ ...baseIdx, updatedAt: now }, anc)))
+        );
+      }
+    }
+    const lastAnc = toAncestors[toAncestors.length - 1];
+    ancData.get(lastAnc)._pendingBaseIdx = ancData.get(lastAnc)?.dirIndex?.version === 1
+      ? normalizeDirectoryIndex(ancData.get(lastAnc).dirIndex, lastAnc)
+      : normalizeDirectoryIndex({ version: 1, path: lastAnc, folders: [], files: [], updatedAt: now }, lastAnc);
+  }
+
+  let resultPayload;
+
+  if (isSrcFile) {
+    if (destFolderSet.has(cleanTo)) throw new Error('destination is a folder');
+    const existingDest = destFileMap.get(cleanTo);
+    const copiedFile = {
+      ...srcFileEntry,
+      path: cleanTo,
+      name: virtualPathName(cleanTo),
+      copiedAt: now,
+      updatedAt: now
+    };
+    if (existingDest && existingDest.storageKey !== copiedFile.storageKey) {
+      overwrittenEntries.push(existingDest);
+    }
+    writeStmts.push(
+      DB.prepare(kvUpsertSql).bind(fileEntryKey(cleanTo), JSON.stringify(copiedFile))
+    );
+    attachFileEntry = copiedFile;
+
+    if (firstMissingIdx !== -1) {
+      const lastAnc = toAncestors[toAncestors.length - 1];
+      const idx = ancData.get(lastAnc)._pendingBaseIdx;
+      idx.files = [...idx.files.filter(f => f.name !== copiedFile.name), publicFileEntry(copiedFile)];
+      writeStmts.push(
+        DB.prepare(kvUpsertSql).bind(directoryIndexKey(lastAnc), JSON.stringify(normalizeDirectoryIndex({ ...idx, updatedAt: now }, lastAnc)))
+      );
+    }
+
+    resultPayload = { type: 'file', copied: 1 };
+  } else {
+    if (destFileMap.has(cleanTo)) throw new Error('destination is a file');
+    attachAsFolder = true;
+
+    const srcFolderMap = new Map();
+    if (srcFolderEntry?.type === 'folder') srcFolderMap.set(cleanFrom, srcFolderEntry);
+    for (const row of srcSubFolderRows) {
+      const p = normalizeVirtualPath(row.key.slice(FS_FOLDER_PREFIX.length));
+      const parsed = parseKvJsonSafe(row.value);
+      if (p) srcFolderMap.set(p, parsed?.type === 'folder' ? parsed : { type: 'folder', path: p, name: virtualPathName(p) });
+    }
+    const ensureSrcFolder = p => {
+      let cur = normalizeVirtualPath(p);
+      while (cur && (cur === cleanFrom || isVirtualChildPath(cur, cleanFrom))) {
+        if (!srcFolderMap.has(cur)) srcFolderMap.set(cur, { type: 'folder', path: cur, name: virtualPathName(cur) });
+        if (cur === cleanFrom) break;
+        cur = virtualParentPath(cur);
+      }
+    };
+    ensureSrcFolder(cleanFrom);
+    for (const row of srcSubDirRows) {
+      const p = normalizeVirtualPath(row.key.slice(FS_DIR_PREFIX.length));
+      if (p) ensureSrcFolder(p);
+      const parsed = parseKvJsonSafe(row.value);
+      if (parsed?.folders) {
+        for (const childName of parsed.folders) ensureSrcFolder(joinVirtualPath(p, childName));
+      }
+    }
+    const srcFiles = [];
+    for (const row of srcSubFileRows) {
+      const entry = parseKvJsonSafe(row.value);
+      const p = normalizeVirtualPath(row.key.slice(FS_FILE_PREFIX.length));
+      if (entry?.type === 'file' && entry.storageKey && p) {
+        srcFiles.push({ ...entry, path: p, name: entry.name || virtualPathName(p) });
+        ensureSrcFolder(virtualParentPath(p));
+      }
+    }
+
+    const rebasedFolders = [...srcFolderMap.keys()]
+      .map(p => rebaseVirtualPath(p, cleanFrom, cleanTo))
+      .sort((a, b) => a.length - b.length);
+    const copiedFiles = srcFiles.map(file => {
+      const targetPath = rebaseVirtualPath(file.path, cleanFrom, cleanTo);
+      return {
+        ...file,
+        path: targetPath,
+        name: virtualPathName(targetPath),
+        copiedAt: now,
+        updatedAt: now
+      };
+    });
+
+    for (const folderPath of rebasedFolders) {
+      if (destFileMap.has(folderPath)) throw new Error('destination is a file');
+    }
+    for (const copiedFile of copiedFiles) {
+      if (destFolderSet.has(copiedFile.path)) throw new Error('destination is a folder');
+    }
+
+    const targetDirs = new Map();
+    const getOrInitTargetDir = folderPath => {
+      if (!targetDirs.has(folderPath)) {
+        const existing = destDirMap.get(folderPath);
+        targetDirs.set(
+          folderPath,
+          existing
+            ? { ...existing, folders: [...existing.folders], files: [...existing.files] }
+            : { version: 1, path: folderPath, folders: [], files: [], updatedAt: now }
+        );
+      }
+      return targetDirs.get(folderPath);
+    };
+
+    for (const folderPath of rebasedFolders) {
+      const prevEntry = srcFolderMap.get(
+        folderPath === cleanTo ? cleanFrom : joinVirtualPath(cleanFrom, folderPath.slice(cleanTo.length + 1))
+      );
+      writeStmts.push(
+        DB.prepare(kvUpsertSql).bind(folderEntryKey(folderPath), JSON.stringify({
+          type: 'folder',
+          path: folderPath,
+          name: virtualPathName(folderPath),
+          createdAt: prevEntry?.createdAt || now,
+          updatedAt: now
+        }))
+      );
+      getOrInitTargetDir(folderPath);
+      if (folderPath !== cleanTo) {
+        const parentDirPath = virtualParentPath(folderPath);
+        const childName = virtualPathName(folderPath);
+        const pDir = getOrInitTargetDir(parentDirPath);
+        if (!pDir.folders.includes(childName)) pDir.folders.push(childName);
+      }
+    }
+
+    for (const copiedFile of copiedFiles) {
+      const existingDest = destFileMap.get(copiedFile.path);
+      if (existingDest && existingDest.storageKey !== copiedFile.storageKey) {
+        overwrittenEntries.push(existingDest);
+      }
+      writeStmts.push(
+        DB.prepare(kvUpsertSql).bind(fileEntryKey(copiedFile.path), JSON.stringify(copiedFile))
+      );
+      const pDir = getOrInitTargetDir(virtualParentPath(copiedFile.path));
+      pDir.files = [...pDir.files.filter(f => f.name !== copiedFile.name), publicFileEntry(copiedFile)];
+    }
+
+    for (const [dirPath, dirObj] of targetDirs.entries()) {
+      writeStmts.push(
+        DB.prepare(kvUpsertSql).bind(directoryIndexKey(dirPath), JSON.stringify(normalizeDirectoryIndex({
+          ...dirObj,
+          updatedAt: now
+        }, dirPath)))
+      );
+    }
+
+    if (firstMissingIdx !== -1) {
+      const lastAnc = toAncestors[toAncestors.length - 1];
+      const idx = ancData.get(lastAnc)._pendingBaseIdx;
+      const toBaseName = virtualPathName(cleanTo);
+      if (!idx.folders.includes(toBaseName)) idx.folders.push(toBaseName);
+      writeStmts.push(
+        DB.prepare(kvUpsertSql).bind(directoryIndexKey(lastAnc), JSON.stringify(normalizeDirectoryIndex({ ...idx, updatedAt: now }, lastAnc)))
+      );
+    }
+
+    resultPayload = { type: 'folder', copied: copiedFiles.length };
+  }
+
+  let attachParentRaw;
+  if (topAttachParent === toParent) {
+    attachParentRaw = toParentRaw;
+  } else if (topAttachParent) {
+    attachParentRaw = ancData.get(topAttachParent)?.dirRaw ?? null;
+  } else {
+    attachParentRaw = undefined;
+  }
+
+  let casStmtIdx = -1;
+  const applyAttachToIndex = index => {
+    if (attachAsFolder) {
+      if (!index.folders.includes(attachItemName)) index.folders.push(attachItemName);
+    } else if (attachFileEntry) {
+      index.files = [...index.files.filter(f => f.name !== attachFileEntry.name), publicFileEntry(attachFileEntry)];
+    }
+  };
+
+  if (attachParentRaw !== undefined) {
+    const parsedParent = parseKvJsonSafe(attachParentRaw);
+    if (attachParentRaw !== null && parsedParent?.version === 1) {
+      const nextParent = normalizeDirectoryIndex(parsedParent, topAttachParent);
+      applyAttachToIndex(nextParent);
+      nextParent.updatedAt = now;
+      const nextJson = JSON.stringify(normalizeDirectoryIndex(nextParent, topAttachParent));
+      casStmtIdx = writeStmts.length;
+      writeStmts.push(
+        DB.prepare(`UPDATE ${D1_KV_TABLE} SET "value" = ?, expires_at = NULL WHERE "key" = ? AND "value" = ?`)
+          .bind(nextJson, directoryIndexKey(topAttachParent), attachParentRaw)
+      );
+    } else if (attachParentRaw === null) {
+      const emptyParent = await buildDirectoryIndexSnapshotFromKv(env, topAttachParent);
+      applyAttachToIndex(emptyParent);
+      emptyParent.updatedAt = now;
+      const nextJson = JSON.stringify(normalizeDirectoryIndex(emptyParent, topAttachParent));
+      casStmtIdx = writeStmts.length;
+      writeStmts.push(
+        DB.prepare(`INSERT INTO ${D1_KV_TABLE} ("key", "value", expires_at) VALUES (?, ?, NULL) ON CONFLICT("key") DO NOTHING`)
+          .bind(directoryIndexKey(topAttachParent), nextJson)
+      );
+    }
+  }
+
+  const writeResults = await DB.batch(writeStmts);
+  const casUpdated = casStmtIdx !== -1 && (writeResults[casStmtIdx]?.meta?.changes || 0) > 0;
+  if (!casUpdated) {
+    await mutateDirectoryIndex(env, topAttachParent, applyAttachToIndex);
+  }
+
+  if (overwrittenEntries.length > 0) {
+    const uniqueOverwritten = new Map();
+    for (const oldEntry of overwrittenEntries) {
+      if (oldEntry?.storageKey && !uniqueOverwritten.has(oldEntry.storageKey)) {
+        uniqueOverwritten.set(oldEntry.storageKey, oldEntry);
+      }
+    }
+    const referenced = await findReferencedStorageKeysD1(env, [...uniqueOverwritten.keys()]);
+    for (const [sk, oldEntry] of uniqueOverwritten.entries()) {
+      if (!referenced.has(sk)) {
+        await cleanupStorageEntry(env, R2, oldEntry);
+      }
+    }
+  }
+
+  return resultPayload;
+}
+
+async function copyVirtualPath(env, R2, from, to, options = {}) {
+  const cleanFrom = assertVirtualPath(from);
+  const cleanTo = assertVirtualPath(to);
+  if (env.DB) {
+    return copyVirtualPathD1(env, R2, cleanFrom, cleanTo, options);
+  }
+
+  const source = await getVirtualPathSource(env, cleanFrom);
+  const target = assertVirtualOperationAllowed(source, cleanTo);
 
   if (source.type === 'file') {
     if (await getFolderEntry(env, target)) throw new Error('destination is a folder');
@@ -7648,10 +8126,35 @@ async function getStoredNodeUsage(env, nodeId) {
 }
 
 async function adjustStoredNodeUsages(env, deltas) {
+  const kv = requireFsKv(env);
   await Promise.all([...deltas.entries()].map(async ([nodeId, delta]) => {
     if (!nodeId || !Number.isFinite(delta) || delta === 0) return;
+    const key = storageNodeUsageKey(nodeId);
+
+    if (typeof kv.compareAndSwap === 'function' && typeof kv.putIfAbsent === 'function') {
+      const maxRetries = 32;
+      for (let attempt = 0; attempt < maxRetries; attempt++) {
+        const raw = await kv.get(key);
+        let current = 0;
+        if (raw) {
+          try { current = Math.max(0, Number(JSON.parse(raw)?.used || 0) || 0); } catch { current = 0; }
+        }
+        const nextUsed = Math.max(0, current + delta);
+        const payload = JSON.stringify({
+          used: nextUsed,
+          updatedAt: new Date().toISOString()
+        });
+        const ok = raw
+          ? await kv.compareAndSwap(key, raw, payload)
+          : await kv.putIfAbsent(key, payload);
+        if (ok) return;
+        await delay(10 + Math.floor(Math.random() * 30));
+      }
+      throw new Error('concurrent node usage update conflict');
+    }
+
     const current = await getStoredNodeUsage(env, nodeId);
-    await kvPutJson(env, storageNodeUsageKey(nodeId), {
+    await kvPutJson(env, key, {
       used: Math.max(0, current + delta),
       updatedAt: new Date().toISOString()
     });
@@ -7820,11 +8323,99 @@ function getNodeAuthHeaders(node, extra = {}) {
   };
 }
 
-function isNodeRequestAuthorized(request, env) {
-  const expected = env.STORAGE_NODE_TOKEN || env.ACCESS_PASSWORD;
+const AUTH_RATE_LIMIT_PREFIX = 'auth_rl:';
+const AUTH_RATE_LIMIT_MAX_ATTEMPTS = 5;
+const AUTH_RATE_LIMIT_WINDOW_SEC = 300;
+
+function getClientIp(request) {
+  const cfIp = request.headers.get('CF-Connecting-IP');
+  if (cfIp && cfIp.trim()) return cfIp.trim();
+  const forwarded = request.headers.get('X-Forwarded-For');
+  if (forwarded) {
+    const first = forwarded.split(',')[0].trim();
+    if (first) return first;
+  }
+  const realIp = request.headers.get('X-Real-IP');
+  if (realIp && realIp.trim()) return realIp.trim();
+  return 'unknown';
+}
+
+async function authRateLimitKey(scope, request) {
+  const hash = await sha256Hex(`${scope}\n${getClientIp(request)}`);
+  return `${AUTH_RATE_LIMIT_PREFIX}${hash.slice(0, 40)}`;
+}
+
+async function checkAuthRateLimit(env, scope, request) {
+  if (!hasMetadataStore(env)) return { limited: false, retryAfter: 0 };
+  const key = await authRateLimitKey(scope, request);
+  const state = await kvGetJson(env, key);
+  if (!state || typeof state !== 'object') return { limited: false, retryAfter: 0 };
+  const now = Date.now();
+  const resetAt = Number(state.resetAt || 0);
+  const count = Number(state.count || 0);
+  if (!resetAt || resetAt <= now) return { limited: false, retryAfter: 0 };
+  if (count >= AUTH_RATE_LIMIT_MAX_ATTEMPTS) {
+    return {
+      limited: true,
+      retryAfter: Math.max(1, Math.ceil((resetAt - now) / 1000))
+    };
+  }
+  return { limited: false, retryAfter: 0 };
+}
+
+async function recordAuthFailure(env, scope, request) {
+  if (!hasMetadataStore(env)) return;
+  const key = await authRateLimitKey(scope, request);
+  const kv = requireFsKv(env);
+  const ttlSecDefault = AUTH_RATE_LIMIT_WINDOW_SEC;
+
+  if (typeof kv.compareAndSwap === 'function' && typeof kv.putIfAbsent === 'function') {
+    for (let attempt = 0; attempt < 8; attempt++) {
+      const now = Date.now();
+      const raw = await kv.get(key);
+      let state = null;
+      if (raw) {
+        try { state = JSON.parse(raw); } catch { state = null; }
+      }
+      const existingReset = Number(state?.resetAt || 0);
+      const isActiveWindow = existingReset > now;
+      const resetAt = isActiveWindow ? existingReset : now + ttlSecDefault * 1000;
+      const count = isActiveWindow ? Math.max(0, Number(state?.count || 0)) + 1 : 1;
+      const ttlSec = Math.max(1, Math.ceil((resetAt - now) / 1000));
+      const payload = JSON.stringify({ count, resetAt });
+      const ok = raw
+        ? await kv.compareAndSwap(key, raw, payload, { expirationTtl: ttlSec })
+        : await kv.putIfAbsent(key, payload, { expirationTtl: ttlSec });
+      if (ok) return;
+      await delay(5 + Math.floor(Math.random() * 15));
+    }
+  }
+
+  const now = Date.now();
+  const existing = await kvGetJson(env, key);
+  const existingReset = Number(existing?.resetAt || 0);
+  const isActiveWindow = existingReset > now;
+  const resetAt = isActiveWindow ? existingReset : now + ttlSecDefault * 1000;
+  const count = isActiveWindow ? Math.max(0, Number(existing?.count || 0)) + 1 : 1;
+  const ttlSec = Math.max(1, Math.ceil((resetAt - now) / 1000));
+  await kvPutJson(env, key, { count, resetAt }, { expirationTtl: ttlSec });
+}
+
+async function clearAuthFailures(env, scope, request) {
+  if (!hasMetadataStore(env)) return;
+  const key = await authRateLimitKey(scope, request);
+  await kvDelete(env, key);
+}
+
+async function isNodeRequestAuthorized(request, env) {
+  const expected = String(env.STORAGE_NODE_TOKEN || '');
   if (!expected) return false;
   const header = request.headers.get('Authorization') || '';
-  return header === 'Bearer ' + expected;
+  const [providedHash, expectedHash] = await Promise.all([
+    sha256Hex(header),
+    sha256Hex('Bearer ' + expected)
+  ]);
+  return constantTimeEqual(providedHash, expectedHash);
 }
 
 function nodeCorsHeaders(extra = {}) {
@@ -8231,7 +8822,7 @@ async function handleStorageNodeApi(request, env) {
   if (request.method === 'OPTIONS') {
     return new Response(null, { status: 204, headers: nodeCorsHeaders({ 'Content-Length': '0' }) });
   }
-  if (!isNodeRequestAuthorized(request, env)) {
+  if (!await isNodeRequestAuthorized(request, env)) {
     return new Response('Unauthorized', { status: 401, headers: nodeCorsHeaders() });
   }
   const R2 = env.R2_BUCKET;
@@ -8389,12 +8980,30 @@ export default {
 
     if (path === '/api/login' && request.method === 'POST') {
       if (!env.ACCESS_PASSWORD) return Response.json({ ok: true });
-      const { password } = await request.json().catch(() => ({}));
-      if (password !== env.ACCESS_PASSWORD) return Response.json({ ok: false });
-      const token = await generateToken(password, env.ACCESS_PASSWORD);
+      const rateLimit = await checkAuthRateLimit(env, 'login', request);
+      if (rateLimit.limited) {
+        return jsonResponse({
+          ok: false,
+          error: t(lang, 'auth.rateLimited', { seconds: rateLimit.retryAfter })
+        }, 429, { 'Retry-After': String(rateLimit.retryAfter) });
+      }
+      const body = await request.json().catch(() => ({}));
+      const provided = typeof body?.password === 'string' ? body.password : '';
+      const expected = String(env.ACCESS_PASSWORD);
+      const [providedHash, expectedHash] = await Promise.all([
+        sha256Hex(provided),
+        sha256Hex(expected)
+      ]);
+      if (typeof body?.password !== 'string' || !constantTimeEqual(providedHash, expectedHash)) {
+        await recordAuthFailure(env, 'login', request);
+        return jsonResponse({ ok: false, error: t(lang, 'login.invalidPwd') }, 401);
+      }
+      await clearAuthFailures(env, 'login', request);
+      const token = await generateToken(expected, env.ACCESS_PASSWORD);
       return new Response(JSON.stringify({ ok: true }), {
         headers: {
           'Content-Type': 'application/json',
+          'Cache-Control': 'no-store',
           'Set-Cookie': `${SESSION_COOKIE}=${encodeURIComponent(token)}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${SESSION_DURATION / 1000}`
         }
       });
@@ -8454,7 +9063,28 @@ export default {
         });
       }
 
-      const activeShare = shareNeedsPassword(share) ? share : await consumeShareAccess(env, share);
+      let activeShare = share;
+      if (!shareNeedsPassword(share)) {
+        try {
+          activeShare = await consumeShareAccess(env, share);
+        } catch (err) {
+          const code = err?.message;
+          if (code === 'access_limit' || code === 'expired') {
+            const message = code === 'access_limit' ? t(lang, 'share.accessLimitMsg') : t(lang, 'share.expiredMsg');
+            return new Response(renderShareMessagePage(t(lang, 'share.unavailableTitle'), message, siteTitle, cloudIconUrl, lang), {
+              status: 410,
+              headers: { 'Content-Type': 'text/html;charset=UTF-8' }
+            });
+          }
+          if (code === 'not found') {
+            return new Response(renderShareMessagePage(t(lang, 'share.notFoundTitle'), t(lang, 'share.notFoundMsg'), siteTitle, cloudIconUrl, lang), {
+              status: 404,
+              headers: { 'Content-Type': 'text/html;charset=UTF-8' }
+            });
+          }
+          throw err;
+        }
+      }
       if (activeShare.targetType === 'file') {
         const file = await getFileEntry(env, activeShare.path);
         if (!file) {
@@ -8482,10 +9112,35 @@ export default {
       const reason = shareInactiveReason(share);
       if (reason) return jsonResponse({ ok: false, error: reason === 'access_limit' ? t(lang, 'share.errLimitReached') : t(lang, 'share.errExpired') }, 410);
       if (!shareNeedsPassword(share)) return jsonResponse({ ok: true, url: '/s/' + share.id });
+      const rlScope = 'share:' + share.id;
+      const rateLimit = await checkAuthRateLimit(env, rlScope, request);
+      if (rateLimit.limited) {
+        return jsonResponse({
+          ok: false,
+          error: t(lang, 'auth.rateLimited', { seconds: rateLimit.retryAfter })
+        }, 429, { 'Retry-After': String(rateLimit.retryAfter) });
+      }
       if (!await verifySharePassword(share, body.password || '', env)) {
+        await recordAuthFailure(env, rlScope, request);
         return jsonResponse({ ok: false, error: t(lang, 'share.errPasswordIncorrect') }, 403);
       }
-      const updatedShare = await consumeShareAccess(env, share);
+      await clearAuthFailures(env, rlScope, request);
+      let updatedShare;
+      try {
+        updatedShare = await consumeShareAccess(env, share);
+      } catch (err) {
+        const code = err?.message;
+        if (code === 'access_limit' || code === 'expired') {
+          return jsonResponse({
+            ok: false,
+            error: code === 'access_limit' ? t(lang, 'share.errLimitReached') : t(lang, 'share.errExpired')
+          }, 410);
+        }
+        if (code === 'not found') {
+          return jsonResponse({ ok: false, error: t(lang, 'share.errNotFound') }, 404);
+        }
+        throw err;
+      }
       const token = await generateShareAccessToken(updatedShare, env);
       return new Response(JSON.stringify({ ok: true, url: '/s/' + updatedShare.id }), {
         headers: {
@@ -9223,7 +9878,7 @@ export default {
         try {
           const result = action === 'cut'
             ? await moveVirtualPath(env, R2, from, to, { lang, failIfExists: false })
-            : await copyVirtualPath(env, R2, from, to);
+            : await copyVirtualPath(env, R2, from, to, { lang });
           results.push({ name, from, to, ok: true, ...result });
         } catch (err) {
           results.push({ name, from, to, ok: false, error: err?.message || 'operation failed' });
@@ -9367,7 +10022,9 @@ export default {
       const prefix = url.searchParams.get('path') || '';
       const cleanPrefix = assertVirtualPath(prefix, { allowRoot: true });
       const { folders, files } = await listDirectory(env, cleanPrefix);
-      const html = renderDrivePage(folders, files, cleanPrefix, siteTitle, cloudIconUrl, lang);
+      const html = renderDrivePage(folders, files, cleanPrefix, siteTitle, cloudIconUrl, lang, {
+        hasPassword: Boolean(env.ACCESS_PASSWORD)
+      });
       return new Response(html, { headers: { 'Content-Type': 'text/html;charset=UTF-8' } });
     }
 
