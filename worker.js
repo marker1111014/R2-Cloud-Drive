@@ -271,6 +271,7 @@ const I18N_MESSAGES = {
     'drive.clearSelection': '取消選取',
     'drive.selectedBarCount': '已選取 {n} 個',
     'drive.actionSelectedCount': '已選 {n} 項',
+    'drive.menu': '選單',
     'drive.noPasswordWarning': '尚未設定存取密碼（ACCESS_PASSWORD），目前所有人皆可管理與刪除檔案，建議儘速於 Worker 環境變數設定 ACCESS_PASSWORD。',
 
     'ctx.shareSettings': '分享設定',
@@ -327,6 +328,8 @@ const I18N_MESSAGES = {
     'clipboard.confirmDeleteBatch': '確定刪除選取的 {n} 個檔案？',
     'clipboard.deletedBatch': '已刪除 {n} 個檔案',
     'clipboard.downloadFailed': '下載失敗',
+    'clipboard.skipFoldersDownload': '已略過資料夾，僅下載一般檔案',
+    'clipboard.manualCopyPrompt': '請手動複製連結',
 
     'storage.usedTotal': '已用 {used} / 共 {total}',
     'storage.fetchFailed': '無法取得儲存資訊',
@@ -625,6 +628,7 @@ const I18N_MESSAGES = {
     'drive.clearSelection': '取消选择',
     'drive.selectedBarCount': '{n} 个已选中',
     'drive.actionSelectedCount': '已选 {n} 项',
+    'drive.menu': '菜单',
     'drive.noPasswordWarning': '尚未设置访问密码（ACCESS_PASSWORD），目前所有人均可管理与删除文件，建议尽快在 Worker 环境变量中设置 ACCESS_PASSWORD。',
 
     'ctx.shareSettings': '分享设置',
@@ -681,6 +685,8 @@ const I18N_MESSAGES = {
     'clipboard.confirmDeleteBatch': '确定删除选中的 {n} 个文件？',
     'clipboard.deletedBatch': '已删除 {n} 个文件',
     'clipboard.downloadFailed': '下载失败',
+    'clipboard.skipFoldersDownload': '已跳过文件夹，仅下载普通文件',
+    'clipboard.manualCopyPrompt': '请手动复制链接',
 
     'storage.usedTotal': '已用 {used} / 共 {total}',
     'storage.fetchFailed': '无法获取存储信息',
@@ -901,7 +907,13 @@ function escapeHtml(value = '') {
 }
 
 function jsString(value = '') {
-  return JSON.stringify(String(value ?? ''));
+  return JSON.stringify(String(value ?? ''))
+    .replace(/</g, '\\u003c')
+    .replace(/>/g, '\\u003e')
+    .replace(/&/g, '\\u0026')
+    .replace(/\//g, '\\u002f')
+    .replace(/\u2028/g, '\\u2028')
+    .replace(/\u2029/g, '\\u2029');
 }
 
 function jsAttr(source = '') {
@@ -1080,6 +1092,11 @@ function renderHTML(content, title = '', lang = DEFAULT_LANG) {
   .layout { display: flex; flex: 1; min-height: 0; }
 
   /* ── Sidebar ── */
+  .mobile-menu-btn { display: none; }
+  .sidebar-backdrop {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,.45); z-index: 250;
+  }
   .sidebar {
     width: 256px; flex-shrink: 0;
     background: var(--surface);
@@ -1235,7 +1252,8 @@ function renderHTML(content, title = '', lang = DEFAULT_LANG) {
   .file-row-name:hover { color: var(--primary); text-decoration: underline; }
   .file-row-meta { font-size: 13px; color: var(--on-surface-variant); white-space: nowrap; }
   .file-row-actions { opacity: 0; display: flex; gap: 4px; }
-  tr:hover .file-row-actions { opacity: 1; }
+  tr:hover .file-row-actions, tr:focus-within .file-row-actions { opacity: 1; }
+  @media (hover: none), (max-width: 768px) { .file-row-actions { opacity: 1; } }
 
   /* ── Empty State ── */
   .empty-state {
@@ -1545,7 +1563,20 @@ function renderHTML(content, title = '', lang = DEFAULT_LANG) {
 
   /* ── Responsive ── */
   @media (max-width: 768px) {
-    .sidebar { display: none; }
+    .mobile-menu-btn { display: inline-flex; }
+    .sidebar {
+      display: flex;
+      position: fixed;
+      top: 64px; left: 0; bottom: 0;
+      width: 260px; max-width: 82vw;
+      z-index: 260;
+      box-shadow: var(--shadow-3);
+      overflow-y: auto;
+      transform: translateX(-105%);
+      transition: transform .22s cubic-bezier(.4, 0, .2, 1);
+    }
+    .sidebar.mobile-open { transform: translateX(0); }
+    .sidebar-backdrop.open { display: block; }
     .main { padding: 16px; }
     .file-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
     .app-bar-title { font-size: 18px; }
@@ -1849,7 +1880,7 @@ function renderHTML(content, title = '', lang = DEFAULT_LANG) {
   @media (max-width:768px) {
     .app-bar { padding:0 10px; gap:8px; } .app-bar-title { max-width:34vw; font-size:16px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
     .app-bar-actions { gap:2px; } .app-bar-actions .icon-btn { width:34px; height:36px; } .app-bar-actions .lang-btn { width:auto; min-width:44px; padding:0 6px; } .desktop-only { display:none; }
-    .toolbar { flex-wrap:wrap; gap:8px; } .action-bar { flex-wrap:nowrap; overflow-x:auto; } .action-btn { flex-shrink:0; }
+    .toolbar { flex-wrap:wrap; gap:8px; } .action-bar { flex-wrap:wrap; overflow-x:visible; } .action-btn { flex-shrink:0; }
     .action-btn span:not(.material-icons-round) { display:none; } .file-card-actions { opacity:1; }
     .preview-overlay { padding:6px; } .preview-modal { width:100%; height:94dvh; } .preview-header { padding:10px; }
     .preview-header-actions { gap:0; } .selection-bar-count { font-size:12px; } .selection-bar .icon-btn { width:34px; }
@@ -1894,7 +1925,10 @@ function renderHTML(content, title = '', lang = DEFAULT_LANG) {
     transform: translateX(-50%) translateY(6px);
     background: var(--surface);
     border: 1px solid var(--outline); border-radius: var(--radius-m);
-    box-shadow: var(--shadow-3); padding: 14px 18px; min-width: 260px;
+    box-shadow: var(--shadow-3); padding: 14px 18px;
+    min-width: min(260px, calc(100vw - 24px));
+    max-width: calc(100vw - 24px);
+    width: max-content;
     z-index: 500; text-align: left; cursor: default;
     transition: opacity .2s ease, visibility .2s ease, transform .2s cubic-bezier(.4,0,.2,1);
     transition-delay: .3s; /* delay hiding — gives time to reach the link */
@@ -2082,14 +2116,15 @@ const RANGED_DOWNLOAD_RETRIES = 3;
 let activeDownloadId = 0;
 let downloadProgressTimer;
 
-function downloadUrl(path) {
+function downloadUrl(path, inline = false) {
   if (window.__shareId) {
     const params = new URLSearchParams();
     params.set('id', window.__shareId);
     if (window.__shareTargetType !== 'file' && path) params.set('path', path);
+    if (inline) params.set('inline', '1');
     return '/api/share-download?' + params.toString();
   }
-  return '/api/download?path=' + encodeURIComponent(path);
+  return '/api/download?path=' + encodeURIComponent(path) + (inline ? '&inline=1' : '');
 }
 
 const CSRF_HEADER = { 'X-R2Drive-CSRF': 'same-origin' };
@@ -2274,6 +2309,7 @@ function setView(mode) {
 let previewPath = '';
 let previewName = '';
 let previewOriginalEtag = '';
+let previewLoadSeq = 0;
 
 function getPreviewType(name) {
   const ext = name.split('.').pop()?.toLowerCase() || '';
@@ -2300,6 +2336,7 @@ function openPreview(path, name) {
 }
 
 function closePreview() {
+  previewLoadSeq++;
   const overlay = document.getElementById('previewOverlay');
   if (!overlay || !overlay.classList.contains('open')) return;
   overlay.classList.remove('open');
@@ -2322,8 +2359,9 @@ function doPreviewDownload() {
 function loadPreview(path, name) {
   var body = document.getElementById('previewBody');
   if (!body) return;
+  var reqSeq = ++previewLoadSeq;
   var type = getPreviewType(name);
-  var url = downloadUrl(path);
+  var url = downloadUrl(path, type === 'pdf');
   body.innerHTML = '';
 
   if (type === 'image') {
@@ -2364,15 +2402,17 @@ function loadPreview(path, name) {
       .then(function(r) {
         if (!r.ok) throw new Error('Failed to load');
         var len = Number(r.headers.get('Content-Length') || 0);
-        previewOriginalEtag = r.headers.get('ETag') || '';
+        if (reqSeq === previewLoadSeq) previewOriginalEtag = r.headers.get('ETag') || '';
         if (len > PREVIEW_TEXT_MAX) throw new Error('too large');
         return r.text();
       })
       .then(function(text) {
+        if (reqSeq !== previewLoadSeq) return;
         if (text.length > PREVIEW_TEXT_MAX) throw new Error('too large');
         renderCodeEditor(text, name, !!window.__shareId);
       })
       .catch(function(err) {
+        if (reqSeq !== previewLoadSeq) return;
         var el = document.getElementById('previewTextContent');
         if (el) el.textContent = err && err.message === 'too large' ? tr('preview.tooLarge') : tr('preview.loadFail');
       });
@@ -2813,6 +2853,12 @@ async function submitRenameModal() {
       showSnackbar(tr('clipboard.renameFailedPrefix', { msg }));
       return;
     }
+    await syncClipboardAfterMutation({
+      renameFromPath: oldPath,
+      renameToPath: newPath,
+      renameOldName: renameTargetName,
+      renameNewName: newName
+    });
     renameInFlight = false;
     closeRenameModal();
     showSnackbar(tr('clipboard.renamed'));
@@ -2827,24 +2873,93 @@ async function submitRenameModal() {
     if (btnText) btnText.textContent = tr('clipboard.renameSubmitBtn');
   }
 }
+async function syncClipboardAfterMutation(opts = {}) {
+  if (!clipboard || !Array.isArray(clipboard.items) || !clipboard.items.length) return;
+  const src = clipboard.sourcePath || '';
+  if (Array.isArray(opts.deletedPaths) && opts.deletedPaths.length) {
+    const dels = opts.deletedPaths.filter(Boolean);
+    if (dels.some(dp => src === dp || src.startsWith(dp + '/'))) {
+      await clearClipboard();
+      return;
+    }
+    const nextItems = clipboard.items.filter(name => {
+      const full = src ? src + '/' + name : name;
+      return !dels.some(dp => full === dp || full.startsWith(dp + '/'));
+    });
+    if (nextItems.length !== clipboard.items.length) {
+      if (!nextItems.length) {
+        await clearClipboard();
+      } else {
+        clipboard.items = nextItems;
+        await saveClipboard();
+        updateActionBar();
+      }
+      return;
+    }
+  }
+  if (opts.renameFromPath && opts.renameToPath) {
+    if (src === currentPath && opts.renameOldName && opts.renameNewName && clipboard.items.includes(opts.renameOldName)) {
+      clipboard.items = [...new Set(clipboard.items.map(item => item === opts.renameOldName ? opts.renameNewName : item))];
+      await saveClipboard();
+      updateActionBar();
+    } else if (src === opts.renameFromPath || src.startsWith(opts.renameFromPath + '/')) {
+      clipboard.sourcePath = opts.renameToPath + src.slice(opts.renameFromPath.length);
+      await saveClipboard();
+      updateActionBar();
+    }
+  }
+}
 function renameSelected() {
   if (selectedFiles.size !== 1) { showSnackbar(tr('clipboard.selectOneRename')); return; }
   openRenameModal([...selectedFiles][0]);
 }
 
+function isFolderItemName(name) {
+  for (const el of document.querySelectorAll('[data-name]')) {
+    if (el.dataset.name === name) return el.dataset.kind === 'folder';
+  }
+  return false;
+}
+function triggerBrowserDownload(path) {
+  const a = document.createElement('a');
+  a.href = downloadUrl(path);
+  a.download = path.split('/').pop() || 'download';
+  a.rel = 'noopener';
+  a.style.display = 'none';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+}
+
 // ── Download Selected ──
 function downloadSelected() {
   if (!selectedFiles.size) { showSnackbar(tr('clipboard.selectDownload')); return; }
-  const names = [...selectedFiles];
-  if (names.length === 1) {
-    const path = currentPath ? currentPath + '/' + names[0] : names[0];
-    startDownload(path, getFileSizeByName(names[0]));
-  } else {
-    names.forEach(name => {
-      const path = currentPath ? currentPath + '/' + name : name;
-      startDownload(path, getFileSizeByName(name));
-    });
+  const allNames = [...selectedFiles];
+  const fileNames = allNames.filter(name => !isFolderItemName(name));
+  const skippedFolders = allNames.length - fileNames.length;
+  if (!fileNames.length) {
+    showSnackbar(tr('clipboard.skipFoldersDownload'));
+    return;
   }
+  if (skippedFolders > 0) {
+    showSnackbar(tr('clipboard.skipFoldersDownload'));
+  }
+  if (fileNames.length === 1) {
+    const path = currentPath ? currentPath + '/' + fileNames[0] : fileNames[0];
+    startDownload(path, getFileSizeByName(fileNames[0]));
+    return;
+  }
+  fileNames.forEach((name, idx) => {
+    const path = currentPath ? currentPath + '/' + name : name;
+    const size = getFileSizeByName(name);
+    setTimeout(() => {
+      if (size >= RANGED_DOWNLOAD_THRESHOLD && 'showSaveFilePicker' in window) {
+        startDownload(path, size);
+      } else {
+        triggerBrowserDownload(path);
+      }
+    }, idx * 250);
+  });
 }
 
 // ── Storage Calculation ──
@@ -2900,18 +3015,34 @@ function renderStorageDetails(nodes) {
     '</div>';
   }).join('');
 }
-function deleteSelected() {
+let deleteSelectedPending = false;
+async function deleteSelected() {
   if (!selectedFiles.size) {
     openOrphanCleanup();
     return;
   }
+  if (deleteSelectedPending) return;
   if (!confirm(tr('clipboard.confirmDeleteBatch', { n: selectedFiles.size }))) return;
   const paths = [...selectedFiles].map(name => currentPath ? currentPath + '/' + name : name);
-  fetch('/api/delete-batch', {
-    method: 'POST',
-    headers: jsonHeaders(),
-    body: JSON.stringify({ paths })
-  }).then(r => r.ok ? (showSnackbar(tr('clipboard.deletedBatch', { n: selectedFiles.size })), location.reload()) : showSnackbar(tr('clipboard.deleteFailed')));
+  deleteSelectedPending = true;
+  try {
+    const res = await fetch('/api/delete-batch', {
+      method: 'POST',
+      headers: jsonHeaders(),
+      body: JSON.stringify({ paths })
+    });
+    if (!res.ok) {
+      showSnackbar(await fetchErrorMessage(res, tr('clipboard.deleteFailed')));
+      return;
+    }
+    await syncClipboardAfterMutation({ deletedPaths: paths });
+    showSnackbar(tr('clipboard.deletedBatch', { n: selectedFiles.size }));
+    location.reload();
+  } catch (err) {
+    showSnackbar(err?.message || tr('clipboard.deleteFailed'));
+  } finally {
+    deleteSelectedPending = false;
+  }
 }
 
 // ── Orphan File Cleanup ──
@@ -3018,13 +3149,6 @@ async function deleteSelectedOrphans() {
     const deletedKeys = new Set(keys);
     orphanScanResults = orphanScanResults.filter(o => !deletedKeys.has(o.key));
     if (list) {
-      const rows = list.querySelectorAll('.orphan-row');
-      rows.forEach(row => {
-        const idx = parseInt(row.dataset.index);
-        if (idx >= 0 && idx < orphanScanResults.length && deletedKeys.has(orphanScanResults[idx]?.key)) {
-          // Actually, after filtering, indices change. Let's just re-render.
-        }
-      });
       // Re-render remaining
       if (!orphanScanResults.length) {
         list.innerHTML = '<div style="padding:24px;color:var(--success);text-align:center"><span class="material-icons-round" style="font-size:48px;display:block;margin:0 auto 8px">check_circle</span>' + escapeHtml(tr('orphan.allCleared')) + '</div>';
@@ -3147,11 +3271,39 @@ function ctxRename() {
   if (!ctxTarget) return;
   openRenameModal(ctxTarget);
 }
+async function copyTextToClipboard(text, okMsg, promptMsg, options = {}) {
+  if (!text) return false;
+  try {
+    if (navigator.clipboard && window.isSecureContext !== false && typeof navigator.clipboard.writeText === 'function') {
+      await navigator.clipboard.writeText(text);
+      if (okMsg) showSnackbar(okMsg);
+      return true;
+    }
+  } catch {}
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.cssText = 'position:fixed;left:-9999px;top:-9999px;opacity:0';
+    document.body.appendChild(ta);
+    ta.select();
+    const copied = document.execCommand && document.execCommand('copy');
+    ta.remove();
+    if (copied) {
+      if (okMsg) showSnackbar(okMsg);
+      return true;
+    }
+  } catch {}
+  if (!options.silentFallback) {
+    window.prompt(promptMsg || tr('clipboard.manualCopyPrompt'), text);
+  }
+  return false;
+}
 function ctxCopyLink() {
   if (!ctxTarget) return;
   const path = currentPath ? currentPath + '/' + ctxTarget : ctxTarget;
   const url = location.origin + '/api/download?path=' + encodeURIComponent(path);
-  navigator.clipboard.writeText(url).then(() => showSnackbar(tr('clipboard.linkCopied')));
+  copyTextToClipboard(url, tr('clipboard.linkCopied'), tr('clipboard.manualCopyPrompt'));
 }
 let shareTargetPathValue = '';
 let createdShareLink = '';
@@ -3177,14 +3329,17 @@ function openShareModal(path) {
   const linkInput = document.getElementById('shareLinkInput');
   if (target) target.textContent = path || tr('share.allTargets');
   document.getElementById('shareModalTitle').textContent = shareManagerMode ? tr('share.modalManageTitle') : tr('share.modalSettingsTitle');
-  document.getElementById('shareSearchInput').value = '';
-  document.getElementById('shareSearchInput').style.display = shareManagerMode ? '' : 'none';
+  const searchInput = document.getElementById('shareSearchInput');
+  if (searchInput) {
+    searchInput.value = '';
+    searchInput.style.display = shareManagerMode ? '' : 'none';
+  }
   if (result) result.classList.remove('open');
   if (linkInput) linkInput.value = '';
   modal?.classList.add('open');
   resetShareForm();
   loadSharesForTarget(path);
-  setTimeout(() => password?.focus(), 100);
+  setTimeout(() => (shareManagerMode ? searchInput : password)?.focus(), 100);
 }
 function closeShareModal() {
   shareLoadSequence++;
@@ -3242,7 +3397,7 @@ async function submitShareForm() {
   const clearPassword = !!document.getElementById('shareClearPasswordInput')?.checked;
   const days = Number(String(daysRaw).trim() || 0);
   const maxAccesses = Number(String(maxRaw).trim() || 0);
-  if (!Number.isFinite(days) || days < 0) { showSnackbar(tr('share.invalidDays')); return; }
+  if (!Number.isFinite(days) || days < 0 || days > 36500) { showSnackbar(tr('share.invalidDays')); return; }
   if (!Number.isInteger(maxAccesses) || maxAccesses < 0) { showSnackbar(tr('share.invalidMaxAccess')); return; }
 
   const btn = document.getElementById('shareCreateBtn');
@@ -3283,7 +3438,7 @@ async function submitShareForm() {
       linkInput.select();
     }
     result?.classList.add('open');
-    await navigator.clipboard.writeText(createdShareLink).catch(() => {});
+    await copyTextToClipboard(createdShareLink, '', null, { silentFallback: true });
     showSnackbar(shareEditId ? tr('share.updated') : tr('share.createdAndCopied'));
     await loadSharesForTarget(shareTargetPathValue, data.share.id);
   } catch (err) {
@@ -3300,18 +3455,14 @@ async function submitShareForm() {
 function copyCreatedShareLink() {
   const link = createdShareLink || document.getElementById('shareLinkInput')?.value || '';
   if (!link) return;
-  navigator.clipboard.writeText(link).then(() => showSnackbar(tr('share.linkCopied')));
+  copyTextToClipboard(link, tr('share.linkCopied'), tr('clipboard.manualCopyPrompt'));
 }
 function shareAbsoluteUrl(share) {
   return location.origin + (share?.url || ('/s/' + share?.id));
 }
 async function copyDownloadLink(url) {
-  try {
-    await navigator.clipboard.writeText(new URL(url, location.origin).href);
-    showSnackbar(tr('share.directLinkCopied'));
-  } catch {
-    window.prompt(tr('share.manualCopyDirectLink'), new URL(url, location.origin).href);
-  }
+  const absUrl = new URL(url, location.origin).href;
+  await copyTextToClipboard(absUrl, tr('share.directLinkCopied'), tr('share.manualCopyDirectLink'));
 }
 function shareMetaText(share) {
   const expires = share.expiresAt ? tr('share.expiresAt', { date: formatDate(share.expiresAt) }) : tr('share.permanent');
@@ -3413,7 +3564,7 @@ async function loadSharesForTarget(path, highlightId = '') {
 function copyShareRecordLink(id) {
   const share = shareRecordsCache.find(item => item.id === id);
   if (!share) return;
-  navigator.clipboard.writeText(shareAbsoluteUrl(share)).then(() => showSnackbar(tr('share.linkCopied')));
+  copyTextToClipboard(shareAbsoluteUrl(share), tr('share.linkCopied'), tr('clipboard.manualCopyPrompt'));
 }
 function editShareRecord(id) {
   const share = shareRecordsCache.find(item => item.id === id);
@@ -3503,12 +3654,26 @@ function ctxShare() {
   if (!ctxTarget) return;
   createShareForPath(selectedPathFromName(ctxTarget));
 }
-function ctxDelete() {
-  if (!ctxTarget) return;
+let ctxDeletePending = false;
+async function ctxDelete() {
+  if (!ctxTarget || ctxDeletePending) return;
   if (!confirm(tr('clipboard.confirmDeleteOne', { name: ctxTarget }))) return;
   const path = currentPath ? currentPath + '/' + ctxTarget : ctxTarget;
-  fetch('/api/delete?path=' + encodeURIComponent(path), { method: 'DELETE', headers: CSRF_HEADER })
-    .then(r => r.ok ? (showSnackbar(tr('clipboard.deleted')), location.reload()) : showSnackbar(tr('clipboard.deleteFailed')));
+  ctxDeletePending = true;
+  try {
+    const res = await fetch('/api/delete?path=' + encodeURIComponent(path), { method: 'DELETE', headers: CSRF_HEADER });
+    if (!res.ok) {
+      showSnackbar(await fetchErrorMessage(res, tr('clipboard.deleteFailed')));
+      return;
+    }
+    await syncClipboardAfterMutation({ deletedPaths: [path] });
+    showSnackbar(tr('clipboard.deleted'));
+    location.reload();
+  } catch (err) {
+    showSnackbar(err?.message || tr('clipboard.deleteFailed'));
+  } finally {
+    ctxDeletePending = false;
+  }
 }
 
 // ── Upload ──
@@ -3590,6 +3755,9 @@ function uploadSingleFile(file, path, fill, pctSpan) {
   return uploadDistributed(file, path, fill, pctSpan)
     .catch(err => {
       console.warn('[distributed upload fallback]', err?.message || err);
+      fill.classList.remove('error', 'done');
+      fill.style.width = '0%';
+      pctSpan.textContent = '0%';
       showSnackbar(tr('upload.distributedFallback'), '', null);
       return uploadMultipart(file, path, fill, pctSpan);
     });
@@ -3912,6 +4080,18 @@ function renderStorageNodes(nodes) {
 
     list.appendChild(row);
   });
+  if (!nodes.some(node => node.id !== 'main')) {
+    const emptyRow = document.createElement('div');
+    emptyRow.className = 'node-row';
+    const main = document.createElement('div');
+    main.className = 'node-row-main';
+    const sub = document.createElement('div');
+    sub.className = 'node-row-sub';
+    sub.textContent = tr('nodes.emptyNodes');
+    main.append(sub);
+    emptyRow.append(main);
+    list.appendChild(emptyRow);
+  }
 }
 function escapeHtml(value = '') {
   return String(value).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
@@ -3942,18 +4122,30 @@ async function saveStorageNode() {
 }
 async function deleteStorageNode(id) {
   if (!confirm(tr('nodes.confirmDelete'))) return;
-  const res = await fetch('/api/storage-nodes?id=' + encodeURIComponent(id), { method: 'DELETE', headers: CSRF_HEADER });
-  showSnackbar(res.ok ? tr('nodes.deleted') : tr('nodes.deleteFailed'));
-  loadStorageNodes();
+  try {
+    const res = await fetch('/api/storage-nodes?id=' + encodeURIComponent(id), { method: 'DELETE', headers: CSRF_HEADER });
+    if (!res.ok) {
+      showSnackbar(await fetchErrorMessage(res, tr('nodes.deleteFailed')));
+      return;
+    }
+    showSnackbar(tr('nodes.deleted'));
+    loadStorageNodes();
+  } catch (err) {
+    showSnackbar(err?.message || tr('nodes.deleteFailed'));
+  }
 }
 async function testStorageNode(id) {
-  const res = await fetch('/api/storage-nodes/test?id=' + encodeURIComponent(id), { method: 'POST', headers: CSRF_HEADER });
-  const data = await res.json().catch(() => ({}));
-  if (res.ok) {
-    showSnackbar(tr('nodes.testOk', { used: formatSize(data.used || 0), total: formatSize(data.total || STORAGE_TOTAL) }));
-  } else if (data.ping && data.storage === false) {
-    showSnackbar(tr('nodes.testNoStorage'));
-  } else {
+  try {
+    const res = await fetch('/api/storage-nodes/test?id=' + encodeURIComponent(id), { method: 'POST', headers: CSRF_HEADER });
+    const data = await res.json().catch(() => ({}));
+    if (res.ok) {
+      showSnackbar(tr('nodes.testOk', { used: formatSize(data.used || 0), total: formatSize(data.total || STORAGE_TOTAL) }));
+    } else if (data.ping && data.storage === false) {
+      showSnackbar(tr('nodes.testNoStorage'));
+    } else {
+      showSnackbar(tr('nodes.testFail'));
+    }
+  } catch (err) {
     showSnackbar(tr('nodes.testFail'));
   }
 }
@@ -3964,8 +4156,10 @@ let r2fileViewNodeName = '';
 let r2fileCursor = null;
 let r2fileTruncated = false;
 let r2fileAllObjects = [];
+let r2fileReqSeq = 0;
 
 function viewNodeR2Files(nodeId, nodeName) {
+  r2fileReqSeq++;
   r2fileViewNodeId = nodeId;
   r2fileViewNodeName = nodeName;
   r2fileCursor = null;
@@ -3991,6 +4185,7 @@ function viewNodeR2Files(nodeId, nodeName) {
 }
 
 function backToNodeList() {
+  r2fileReqSeq++;
   const nodeList = document.getElementById('storageNodeList');
   const nodeForm = document.querySelector('.node-form-grid');
   const r2fileView = document.getElementById('r2fileView');
@@ -4012,7 +4207,11 @@ async function loadNodeR2Files() {
   const loadBtn = document.getElementById('r2fileLoadBtn');
   if (!list) return;
 
-  if (!r2fileCursor) {
+  const reqSeq = ++r2fileReqSeq;
+  const reqNodeId = r2fileViewNodeId;
+  const isLoadMore = Boolean(r2fileCursor);
+
+  if (!isLoadMore) {
     list.innerHTML = '<div style="padding:16px;color:var(--on-surface-variant);text-align:center"><span class="material-icons-round" style="animation:spin 1s linear infinite;display:block;margin:0 auto 8px">sync</span>' + escapeHtml(tr('common.loading')) + '</div>';
   } else {
     if (loadBtn) { loadBtn.disabled = true; loadBtn.textContent = tr('common.loading'); }
@@ -4020,11 +4219,12 @@ async function loadNodeR2Files() {
 
   try {
     const params = new URLSearchParams();
-    params.set('id', r2fileViewNodeId);
+    params.set('id', reqNodeId);
     params.set('limit', '100');
     if (r2fileCursor) params.set('cursor', r2fileCursor);
     const res = await fetch('/api/storage-nodes/r2-files?' + params.toString());
-    const data = await res.json();
+    const data = await res.json().catch(() => ({}));
+    if (reqSeq !== r2fileReqSeq || reqNodeId !== r2fileViewNodeId) return;
     if (!res.ok) throw new Error(data.error || 'HTTP ' + res.status);
 
     const objects = Array.isArray(data.objects) ? data.objects : [];
@@ -4049,9 +4249,18 @@ async function loadNodeR2Files() {
       loadMore.style.display = r2fileTruncated ? '' : 'none';
     }
   } catch (err) {
-    if (list) list.innerHTML = '<div style="padding:16px;color:var(--error);text-align:center">' + escapeHtml(tr('nodes.loadFailedPrefix', { msg: err.message || tr('common.unknownError') })) + '</div>';
+    if (reqSeq !== r2fileReqSeq || reqNodeId !== r2fileViewNodeId) return;
+    const errMsg = tr('nodes.loadFailedPrefix', { msg: err.message || tr('common.unknownError') });
+    if (isLoadMore && r2fileAllObjects.length > 0) {
+      showSnackbar(errMsg);
+    } else if (list) {
+      list.innerHTML = '<div style="padding:16px;color:var(--error);text-align:center">' + escapeHtml(errMsg) + '</div>';
+    }
   } finally {
-    if (loadBtn) { loadBtn.disabled = false; loadBtn.textContent = tr('nodes.loadMore'); }
+    if (reqSeq === r2fileReqSeq && loadBtn) {
+      loadBtn.disabled = false;
+      loadBtn.textContent = tr('nodes.loadMore');
+    }
   }
 }
 
@@ -4072,26 +4281,69 @@ function renderNodeR2Files(objects) {
   }).join('');
 }
 
-function createFolder() {
+function toggleSidebar(forceOpen) {
+  const sidebar = document.getElementById('driveSidebar');
+  const backdrop = document.getElementById('sidebarBackdrop');
+  const btn = document.getElementById('mobileMenuBtn');
+  if (!sidebar) return;
+  const next = typeof forceOpen === 'boolean' ? forceOpen : !sidebar.classList.contains('mobile-open');
+  sidebar.classList.toggle('mobile-open', next);
+  if (backdrop) backdrop.classList.toggle('open', next);
+  if (btn) btn.setAttribute('aria-expanded', next ? 'true' : 'false');
+}
+
+let createFolderPending = false;
+async function createFolder() {
+  if (createFolderPending) return;
   const name = document.getElementById('folderNameInput')?.value?.trim();
   if (!name) return;
+  if (name.includes('/') || name.includes('\\\\')) {
+    showSnackbar(tr('clipboard.renameInvalidSlash'));
+    return;
+  }
+  if (name === '.' || name === '..') {
+    showSnackbar(tr('clipboard.renameInvalidDot'));
+    return;
+  }
   const path = currentPath ? currentPath + '/' + name : name;
-  fetch('/api/mkdir', { method: 'POST', headers: jsonHeaders(), body: JSON.stringify({path}) })
-    .then(r => r.ok ? (showSnackbar(tr('folderModal.created')), location.reload()) : showSnackbar(tr('folderModal.createFailed')));
+  createFolderPending = true;
+  try {
+    const res = await fetch('/api/mkdir', { method: 'POST', headers: jsonHeaders(), body: JSON.stringify({ path }) });
+    if (!res.ok) throw new Error(await fetchErrorMessage(res, tr('folderModal.createFailed')));
+    showSnackbar(tr('folderModal.created'));
+    location.reload();
+  } catch (err) {
+    showSnackbar(err?.message || tr('folderModal.createFailed'));
+  } finally {
+    createFolderPending = false;
+  }
 }
 
 // ── Sort ──
 function sortTable(by) {
   if (sortBy === by) sortDir *= -1; else { sortBy = by; sortDir = 1; }
+  const locale = APP_LANG === 'zh-CN' ? 'zh-CN' : 'zh-TW';
+  const compareItems = (a, b) => {
+    const aFolder = a.dataset.kind === 'folder';
+    const bFolder = b.dataset.kind === 'folder';
+    if (aFolder !== bFolder) return aFolder ? -1 : 1;
+    const aVal = a.dataset[by] || '';
+    const bVal = b.dataset[by] || '';
+    if (by === 'size') return ((parseInt(aVal, 10) || 0) - (parseInt(bVal, 10) || 0)) * sortDir;
+    return aVal.localeCompare(bVal, locale) * sortDir;
+  };
   const tbody = document.querySelector('.file-list tbody');
-  if (!tbody) return;
-  const rows = [...tbody.querySelectorAll('tr')];
-  rows.sort((a, b) => {
-    const aVal = a.dataset[by] || ''; const bVal = b.dataset[by] || '';
-    if (by === 'size') return (parseInt(aVal) - parseInt(bVal)) * sortDir;
-    return aVal.localeCompare(bVal, APP_LANG === 'zh-CN' ? 'zh-CN' : 'zh-TW') * sortDir;
-  });
-  rows.forEach(r => tbody.append(r));
+  if (tbody) {
+    const rows = [...tbody.querySelectorAll('tr')];
+    rows.sort(compareItems);
+    rows.forEach(r => tbody.append(r));
+  }
+  const grid = document.getElementById('fileGrid');
+  if (grid) {
+    const cards = [...grid.querySelectorAll('.file-card')];
+    cards.sort(compareItems);
+    cards.forEach(c => grid.append(c));
+  }
 }
 
 // ── UI Settings / Custom Background ──
@@ -4112,7 +4364,8 @@ function closeSettings() { document.getElementById('settingsModal')?.classList.r
 async function saveUiTheme(theme) {
   applyUiTheme(theme);
   try {
-    await fetch('/api/ui-settings', { method: 'PUT', headers: jsonHeaders(), body: JSON.stringify({ theme: theme === 'hollow' ? 'hollow' : 'default' }) });
+    const res = await fetch('/api/ui-settings', { method: 'PUT', headers: jsonHeaders(), body: JSON.stringify({ theme: theme === 'hollow' ? 'hollow' : 'default' }) });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
     showSnackbar(tr('settings.themeChanged'));
   } catch (_) { showSnackbar(tr('settings.themeSavedLocalOnly')); }
 }
@@ -4123,7 +4376,7 @@ function applyDriveBackgroundUrl(url) {
     document.documentElement.style.removeProperty('--drive-bg-image');
     return;
   }
-  document.documentElement.style.setProperty('--drive-bg-image', 'url(' + JSON.stringify(url).slice(1, -1) + ')');
+  document.documentElement.style.setProperty('--drive-bg-image', 'url(' + JSON.stringify(url) + ')');
   document.body.classList.add('has-custom-bg');
 }
 async function clearCachedDriveBackground() {
@@ -4162,7 +4415,7 @@ function refreshBgPreview() {
   if (src.toLowerCase().startsWith('url(') && src.endsWith(')')) src = src.slice(4, -1).trim().replace(/^['"]|['"]$/g, '');
   else src = '';
   if (src && document.body.classList.contains('has-custom-bg')) {
-    preview.classList.remove('empty'); preview.style.backgroundImage = 'url(' + JSON.stringify(src).slice(1, -1) + ')'; preview.textContent = '';
+    preview.classList.remove('empty'); preview.style.backgroundImage = 'url(' + JSON.stringify(src) + ')'; preview.textContent = '';
   } else {
     preview.classList.add('empty'); preview.style.backgroundImage = ''; preview.textContent = tr('settings.noBg');
   }
@@ -4212,7 +4465,15 @@ async function clearDriveBackground() {
 }
 
 // ── Logout ──
-function logout() { fetch('/api/logout', { method: 'POST', headers: CSRF_HEADER }).then(() => location.href = '/login'); }
+async function logout() {
+  try {
+    const res = await fetch('/api/logout', { method: 'POST', headers: CSRF_HEADER });
+    if (!res.ok) throw new Error(await fetchErrorMessage(res, tr('common.requestFailed', { status: res.status })));
+    location.href = '/login';
+  } catch (err) {
+    showSnackbar(err?.message || tr('common.unknownError'));
+  }
+}
 
 // ── Version Check ──
 const CURRENT_VERSION = '1.2.1';
@@ -4260,7 +4521,9 @@ function applyVersionResult(data, checkedAt) {
   const latestCode = Number(data.versionCode || 0);
   const releaseDate = data.releaseDate || '';
   const releaseNotes = data.releaseNotes || tr('version.noReleaseNotes');
-  const downloadUrl = data.downloadUrl || 'https://github.com/HandsomeMJZ/R2-Cloud-Drive';
+  const rawDownloadUrl = typeof data.downloadUrl === 'string' ? data.downloadUrl.trim() : '';
+  const fallbackDownloadUrl = 'https://github.com/HandsomeMJZ/R2-Cloud-Drive';
+  const downloadUrl = /^https:\\/\\//i.test(rawDownloadUrl) ? rawDownloadUrl : fallbackDownloadUrl;
 
   const agoMin = checkedAt ? Math.max(0, Math.floor((Date.now() - checkedAt) / 60000)) : 0;
   const agoStr = agoMin < 1 ? tr('version.justNow') : tr('version.minutesAgo', { n: agoMin });
@@ -4289,6 +4552,7 @@ function applyVersionResult(data, checkedAt) {
         '<span style="display:block;margin-top:6px;font-size:11px;color:var(--on-surface-variant)">' + escapeHtml(tr('version.lastCheck', { ago: agoStr })) + '</span>';
     }
     if (tooltipLink) {
+      tooltipLink.href = downloadUrl;
       tooltipLink.textContent = tr('version.viewGithub');
     }
   }
@@ -4299,16 +4563,24 @@ document.addEventListener('DOMContentLoaded', () => {
   setView(viewMode);
   currentPath = new URLSearchParams(location.search).get('path') || '';
   initDarkMode();
-  checkClipboardFromStore();
-  updateStorageInfo();
-  updateActionBar();
   loadUiSettings();
-  checkVersionUpdate();
-  // Click version info to force re-check
-  document.getElementById('versionInfo')?.addEventListener('click', (e) => {
-    e.stopPropagation();
-    checkVersionUpdate(true);
+  document.getElementById('driveSidebar')?.addEventListener('click', (e) => {
+    if (e.target.closest('.sidebar-item') && window.innerWidth <= 768) toggleSidebar(false);
   });
+  if (window.__isDriveApp) {
+    checkClipboardFromStore();
+    updateStorageInfo();
+    updateActionBar();
+    checkVersionUpdate();
+    // Click version info to force re-check
+    document.getElementById('versionInfo')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      checkVersionUpdate(true);
+    });
+  }
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') toggleSidebar(false);
 });
 </script>
 </body>
@@ -4658,7 +4930,21 @@ function renderConditionalSharePage(share, options = {}, siteTitle = '', cloudIc
       </a>
     </div>
   </nav>
-  <div class="file-card" data-name="${escapeAttr(file?.name || displayName)}" data-size="${size}" style="max-width:420px;cursor:pointer" onclick="${jsAttr(`openPreview(${jsString(file?.name || displayName)}, ${jsString(file?.name || displayName)})`)}">
+  <div class="action-bar download-only" id="actionBar" style="max-width:420px">
+    <div class="download-progress" id="downloadProgress" aria-live="polite">
+      <span class="material-icons-round">downloading</span>
+      <div class="download-progress-main">
+        <div class="download-progress-top">
+          <span class="download-progress-name" id="downloadProgressName"></span>
+          <span class="download-progress-stats" id="downloadProgressStats"></span>
+        </div>
+        <div class="download-progress-bar">
+          <div class="download-progress-fill" id="downloadProgressFill"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="file-card" data-kind="file" data-name="${escapeAttr(file?.name || displayName)}" data-size="${size}" style="max-width:420px;cursor:pointer" onclick="${jsAttr(`openPreview(${jsString(file?.name || displayName)}, ${jsString(file?.name || displayName)})`)}">
     <div class="file-card-icon" style="background:${color}18">
       <span class="material-icons-round" style="color:${color};font-size:40px">${icon}</span>
     </div>
@@ -4704,6 +4990,9 @@ function renderConditionalSharePage(share, options = {}, siteTitle = '', cloudIc
   return renderHTML(`
 <script>window.__shareId=${jsString(share.id)};window.__shareTargetType=${jsString(share.targetType)};</script>
 <header class="app-bar">
+  <button class="icon-btn mobile-menu-btn" id="mobileMenuBtn" type="button" title="${escapeAttr(t(lang, 'drive.menu'))}" aria-controls="driveSidebar" aria-expanded="false" onclick="toggleSidebar()">
+    <span class="material-icons-round">menu</span>
+  </button>
   <a class="app-bar-logo" href="${escapeAttr(base)}">
     ${renderLogoIcon(cloudIconUrl, 'ios_share')}
     <span class="app-bar-title">${escapeHtml(effectiveSiteTitle)} - ${escapeHtml(t(lang, 'share.titleSuffix'))}</span>
@@ -4717,7 +5006,8 @@ function renderConditionalSharePage(share, options = {}, siteTitle = '', cloudIc
   </div>
 </header>
 <div class="layout">
-  <nav class="sidebar">
+  <div class="sidebar-backdrop" id="sidebarBackdrop" onclick="toggleSidebar(false)"></div>
+  <nav class="sidebar" id="driveSidebar">
     <div class="sidebar-section">
       <a class="sidebar-item active" href="${escapeAttr(base)}">
         <span class="material-icons-round">ios_share</span> ${escapeHtml(t(lang, 'share.folderSidebar'))}
@@ -4745,6 +5035,20 @@ function renderConditionalSharePage(share, options = {}, siteTitle = '', cloudIc
         </div>
       </div>
     </div>
+    <div class="action-bar download-only" id="actionBar">
+      <div class="download-progress" id="downloadProgress" aria-live="polite">
+        <span class="material-icons-round">downloading</span>
+        <div class="download-progress-main">
+          <div class="download-progress-top">
+            <span class="download-progress-name" id="downloadProgressName"></span>
+            <span class="download-progress-stats" id="downloadProgressStats"></span>
+          </div>
+          <div class="download-progress-bar">
+            <div class="download-progress-fill" id="downloadProgressFill"></div>
+          </div>
+        </div>
+      </div>
+    </div>
     ${isEmpty ? `
     <div class="empty-state">
       <span class="material-icons-round">folder_open</span>
@@ -4755,7 +5059,7 @@ function renderConditionalSharePage(share, options = {}, siteTitle = '', cloudIc
     <div id="fileGrid" class="file-grid">
       ${folders.map(name => {
         const href = base + '/?path=' + encodeURIComponent(currentPath ? currentPath + '/' + name : name);
-          return `<div class="file-card" onclick="${jsAttr(`location.href=${jsString(href)}`)}">
+          return `<div class="file-card" data-kind="folder" data-name="${escapeAttr(name)}" data-size="0" onclick="${jsAttr(`location.href=${jsString(href)}`)}">
           <div class="file-card-icon" style="background:#FFF8E1">
             <span class="material-icons-round" style="color:#F9AB00;font-size:32px">folder</span>
           </div>
@@ -4768,7 +5072,7 @@ function renderConditionalSharePage(share, options = {}, siteTitle = '', cloudIc
         const relative = currentPath ? currentPath + '/' + file.name : file.name;
         const href = shareDownloadHref(share, relative);
         const size = Number(file.size) || 0;
-        return `<div class="file-card" data-name="${escapeAttr(file.name)}" data-size="${size}" onclick="${jsAttr(`openPreview(${jsString(relative)}, ${jsString(file.name)})`)}">
+        return `<div class="file-card" data-kind="file" data-name="${escapeAttr(file.name)}" data-size="${size}" onclick="${jsAttr(`openPreview(${jsString(relative)}, ${jsString(file.name)})`)}">
           <div class="file-card-icon" style="background:${color}18">
             <span class="material-icons-round" style="color:${color};font-size:32px">${icon}</span>
           </div>
@@ -4776,6 +5080,11 @@ function renderConditionalSharePage(share, options = {}, siteTitle = '', cloudIc
           <div class="file-card-meta">
             <span>${formatSize(size)}</span>
             <span>${formatDate(file.uploaded, lang)}</span>
+          </div>
+          <div class="file-card-actions">
+            <button class="icon-btn" title="${escapeAttr(t(lang, 'drive.download'))}" onclick="${jsAttr(`event.stopPropagation();startDownload(${jsString(relative)}, ${size})`)}">
+              <span class="material-icons-round">download</span>
+            </button>
           </div>
         </div>`;
       }).join('')}
@@ -4857,7 +5166,7 @@ function renderDrivePage(folders, files, currentPath, siteTitle = '', cloudIconU
 
     const renderFolderCard = (name) => {
     const href = '/?path=' + encodeURIComponent(currentPath ? currentPath + '/' + name : name);
-    return `<div class="file-card" data-name="${escapeAttr(name)}" data-size="0" onclick="${jsAttr(`handleFolderClick(event, ${jsString(name)}, ${jsString(href)})`)}"
+    return `<div class="file-card" data-kind="folder" data-name="${escapeAttr(name)}" data-size="0" data-date="" onclick="${jsAttr(`handleFolderClick(event, ${jsString(name)}, ${jsString(href)})`)}"
         oncontextmenu="${jsAttr(`showCtxMenu(event, ${jsString(name)})`)}">
       <div class="file-card-top">
         <button class="row-check" type="button" title="${escapeAttr(t(lang, 'drive.select'))}" onclick="${jsAttr(`event.stopPropagation();toggleSelect(${jsString(name)})`)}"><span class="material-icons-round">check</span></button>
@@ -4879,7 +5188,7 @@ function renderDrivePage(folders, files, currentPath, siteTitle = '', cloudIconU
     const { icon, color } = getFileIcon(file.name);
     const path = currentPath ? currentPath + '/' + file.name : file.name;
     const size = Number(file.size) || 0;
-    return `<div class="file-card" data-name="${escapeAttr(file.name)}" data-size="${size}" onclick="${jsAttr(`handleFileClick(event, ${jsString(file.name)})`)}"
+    return `<div class="file-card" data-kind="file" data-name="${escapeAttr(file.name)}" data-size="${size}" data-date="${escapeAttr(file.uploaded || '')}" onclick="${jsAttr(`handleFileClick(event, ${jsString(file.name)})`)}"
         oncontextmenu="${jsAttr(`showCtxMenu(event, ${jsString(file.name)})`)}">
       <div class="file-card-top">
         <button class="row-check" type="button" title="${escapeAttr(t(lang, 'drive.select'))}" onclick="${jsAttr(`event.stopPropagation();toggleSelect(${jsString(file.name)})`)}"><span class="material-icons-round">check</span></button>
@@ -4905,7 +5214,7 @@ function renderDrivePage(folders, files, currentPath, siteTitle = '', cloudIconU
 
     const renderFolderRow = (name) => {
     const href = '/?path=' + encodeURIComponent(currentPath ? currentPath + '/' + name : name);
-    return `<tr data-name="${escapeAttr(name)}" data-size="0" data-date="" onclick="${jsAttr(`handleFolderClick(event, ${jsString(name)}, ${jsString(href)})`)}">
+    return `<tr data-kind="folder" data-name="${escapeAttr(name)}" data-size="0" data-date="" onclick="${jsAttr(`handleFolderClick(event, ${jsString(name)}, ${jsString(href)})`)}">
       <td class="file-row-checkcell"><button class="row-check" type="button" title="${escapeAttr(t(lang, 'drive.select'))}" onclick="${jsAttr(`event.stopPropagation();toggleSelect(${jsString(name)})`)}"><span class="material-icons-round">check</span></button></td>
       <td><div class="file-row-icon">
         <span class="material-icons-round" style="color:#F9AB00;font-size:22px">folder</span>
@@ -4925,7 +5234,7 @@ function renderDrivePage(folders, files, currentPath, siteTitle = '', cloudIconU
     const { icon, color } = getFileIcon(file.name);
     const path = currentPath ? currentPath + '/' + file.name : file.name;
     const size = Number(file.size) || 0;
-    return `<tr data-name="${escapeAttr(file.name)}" data-size="${size}" data-date="${escapeAttr(file.uploaded || '')}" onclick="${jsAttr(`handleFileClick(event, ${jsString(file.name)})`)}">
+    return `<tr data-kind="file" data-name="${escapeAttr(file.name)}" data-size="${size}" data-date="${escapeAttr(file.uploaded || '')}" onclick="${jsAttr(`handleFileClick(event, ${jsString(file.name)})`)}">
       <td class="file-row-checkcell"><button class="row-check" type="button" title="${escapeAttr(t(lang, 'drive.select'))}" onclick="${jsAttr(`event.stopPropagation();toggleSelect(${jsString(file.name)})`)}"><span class="material-icons-round">check</span></button></td>
       <td><div class="file-row-icon">
         <span class="material-icons-round" style="color:${color};font-size:22px">${icon}</span>
@@ -4949,6 +5258,9 @@ function renderDrivePage(folders, files, currentPath, siteTitle = '', cloudIconU
   return renderHTML(`
 <script>window.__isDriveApp=true;</script>
 <header class="app-bar">
+  <button class="icon-btn mobile-menu-btn" id="mobileMenuBtn" type="button" title="${escapeAttr(t(lang, 'drive.menu'))}" aria-controls="driveSidebar" aria-expanded="false" onclick="toggleSidebar()">
+    <span class="material-icons-round">menu</span>
+  </button>
   <a class="app-bar-logo" href="/">
     ${renderLogoIcon(cloudIconUrl)}
     <span class="app-bar-title">${escapeHtml(effectiveSiteTitle)}</span>
@@ -4978,7 +5290,8 @@ function renderDrivePage(folders, files, currentPath, siteTitle = '', cloudIconU
 </header>
 
 <div class="layout">
-  <nav class="sidebar">
+  <div class="sidebar-backdrop" id="sidebarBackdrop" onclick="toggleSidebar(false)"></div>
+  <nav class="sidebar" id="driveSidebar">
         <div class="sidebar-section">
       <a class="sidebar-item active" href="/">
         <span class="material-icons-round">cloud</span> ${escapeHtml(t(lang, 'drive.myDrive'))}
@@ -5960,6 +6273,58 @@ function requireFsKv(env) {
   return env.CLIPBOARD_KV;
 }
 
+const UNSAFE_SERVE_MIME_TYPES = new Set([
+  'text/html',
+  'application/xhtml+xml',
+  'image/svg+xml',
+  'text/javascript',
+  'application/javascript',
+  'application/x-javascript',
+  'text/ecmascript',
+  'application/ecmascript',
+  'application/xml',
+  'text/xml'
+]);
+
+function normalizeSafeContentType(rawType, fallback = 'application/octet-stream') {
+  const pickSafe = (candidate) => {
+    const str = String(candidate || '');
+    if (!str || /[\r\n\0]/.test(str)) return '';
+    const trimmed = str.trim();
+    const bare = trimmed.split(';')[0].trim().toLowerCase();
+    if (!/^[a-z0-9!#$&^_.+-]+\/[a-z0-9!#$&^_.+-]+$/.test(bare)) return '';
+    if (UNSAFE_SERVE_MIME_TYPES.has(bare)) return '';
+    return trimmed.length <= 160 ? trimmed : bare;
+  };
+  return pickSafe(rawType) || pickSafe(fallback) || 'application/octet-stream';
+}
+
+function normalizeClipboardId(id) {
+  const val = String(id || '').trim();
+  return /^[a-zA-Z0-9_-]{1,64}$/.test(val) ? val : '';
+}
+
+function normalizeBackupClientId(id) {
+  const val = String(id || '').trim();
+  return /^[a-zA-Z0-9._:-]{1,128}$/.test(val) ? val : '';
+}
+
+const MAX_BACKUP_DIRS = 200;
+
+function sanitizeBackupDirList(dirs) {
+  if (!Array.isArray(dirs)) return [];
+  const seen = new Set();
+  const out = [];
+  for (const item of dirs) {
+    const clean = String(item || '').trim();
+    if (!clean || clean.length > 1024 || seen.has(clean)) continue;
+    seen.add(clean);
+    out.push(clean);
+    if (out.length >= MAX_BACKUP_DIRS) break;
+  }
+  return out;
+}
+
 // ── Backup Directory Sync ──
 // 备份目录同步：用户独立客户端的备份目录保存，用于跨设备保留同步目录
 
@@ -5970,12 +6335,12 @@ function requireFsKv(env) {
  * @returns {Promise<string[]>} 备份目录路径数组
  */
 async function getBackupDirs(env, clientId) {
-  if (!clientId || !hasMetadataStore(env)) return [];
-  const raw = await requireFsKv(env).get(BACKUP_DIRS_PREFIX + clientId);
+  const cleanId = normalizeBackupClientId(clientId);
+  if (!cleanId || !hasMetadataStore(env)) return [];
+  const raw = await requireFsKv(env).get(BACKUP_DIRS_PREFIX + cleanId);
   if (!raw) return [];
   try {
-    const dirs = JSON.parse(raw);
-    return Array.isArray(dirs) ? dirs.filter(d => typeof d === 'string' && d.trim()) : [];
+    return sanitizeBackupDirList(JSON.parse(raw));
   } catch {
     return [];
   }
@@ -5988,11 +6353,38 @@ async function getBackupDirs(env, clientId) {
  * @param {string[]} dirs - 备份目录路径数组
  */
 async function saveBackupDirs(env, clientId, dirs) {
-  if (!clientId || !hasMetadataStore(env)) return;
-  const cleanDirs = Array.isArray(dirs)
-    ? [...new Set(dirs.map(d => String(d || '').trim()).filter(Boolean))]
-    : [];
-  await requireFsKv(env).put(BACKUP_DIRS_PREFIX + clientId, JSON.stringify(cleanDirs));
+  const cleanId = normalizeBackupClientId(clientId);
+  if (!cleanId || !hasMetadataStore(env)) return;
+  const cleanDirs = sanitizeBackupDirList(dirs);
+  await requireFsKv(env).put(BACKUP_DIRS_PREFIX + cleanId, JSON.stringify(cleanDirs));
+}
+
+async function mutateBackupDirsCas(env, clientId, mutator) {
+  const cleanId = normalizeBackupClientId(clientId);
+  if (!cleanId || !hasMetadataStore(env)) return [];
+  const kv = requireFsKv(env);
+  const key = BACKUP_DIRS_PREFIX + cleanId;
+  const supportsCas = typeof kv.compareAndSwap === 'function' && typeof kv.putIfAbsent === 'function';
+  for (let attempt = 0; attempt < 24; attempt++) {
+    const raw = await kv.get(key);
+    let parsed = [];
+    if (raw) {
+      try { parsed = sanitizeBackupDirList(JSON.parse(raw)); } catch { parsed = []; }
+    }
+    const { dirs: nextDirs, changed } = mutator(parsed);
+    const cleanNext = sanitizeBackupDirList(nextDirs);
+    if (!changed) return cleanNext;
+    const serialized = JSON.stringify(cleanNext);
+    if (!supportsCas) {
+      await kv.put(key, serialized);
+      return cleanNext;
+    }
+    const ok = (raw === null || raw === undefined)
+      ? await kv.putIfAbsent(key, serialized)
+      : await kv.compareAndSwap(key, raw, serialized);
+    if (ok) return cleanNext;
+  }
+  throw new Error('concurrent backup dirs update conflict');
 }
 
 /**
@@ -6004,13 +6396,12 @@ async function saveBackupDirs(env, clientId, dirs) {
  */
 async function addBackupDir(env, clientId, dirPath) {
   const cleanPath = String(dirPath || '').trim();
-  if (!cleanPath) throw new Error('invalid path');
-  const dirs = await getBackupDirs(env, clientId);
-  if (!dirs.includes(cleanPath)) {
-    dirs.push(cleanPath);
-    await saveBackupDirs(env, clientId, dirs);
-  }
-  return dirs;
+  if (!cleanPath || cleanPath.length > 1024) throw new Error('invalid path');
+  return mutateBackupDirsCas(env, clientId, (dirs) => {
+    if (dirs.includes(cleanPath)) return { dirs, changed: false };
+    if (dirs.length >= MAX_BACKUP_DIRS) throw new Error('backup dir limit reached');
+    return { dirs: [...dirs, cleanPath], changed: true };
+  });
 }
 
 /**
@@ -6022,12 +6413,10 @@ async function addBackupDir(env, clientId, dirPath) {
  */
 async function removeBackupDir(env, clientId, dirPath) {
   const cleanPath = String(dirPath || '').trim();
-  const dirs = await getBackupDirs(env, clientId);
-  const newDirs = dirs.filter(d => d !== cleanPath);
-  if (newDirs.length !== dirs.length) {
-    await saveBackupDirs(env, clientId, newDirs);
-  }
-  return newDirs;
+  return mutateBackupDirsCas(env, clientId, (dirs) => {
+    const nextDirs = dirs.filter(d => d !== cleanPath);
+    return { dirs: nextDirs, changed: nextDirs.length !== dirs.length };
+  });
 }
 
 /**
@@ -6036,8 +6425,9 @@ async function removeBackupDir(env, clientId, dirPath) {
  * @param {string} clientId
  */
 async function clearBackupDirs(env, clientId) {
-  if (!clientId || !hasMetadataStore(env)) return;
-  await requireFsKv(env).delete(BACKUP_DIRS_PREFIX + clientId);
+  const cleanId = normalizeBackupClientId(clientId);
+  if (!cleanId || !hasMetadataStore(env)) return;
+  await requireFsKv(env).delete(BACKUP_DIRS_PREFIX + cleanId);
 }
 
 function normalizeVirtualPath(path = '') {
@@ -6185,13 +6575,18 @@ function shareNeedsPassword(share) {
   return !!share?.passwordHash;
 }
 
+const MAX_SHARE_TTL_SECONDS = 100 * 365 * 86400;
+
 function parseShareExpiresAt(value, ttlSeconds) {
   if (value) {
     const ts = Date.parse(value);
-    if (!Number.isFinite(ts)) throw new Error('invalid expiresAt');
+    if (!Number.isFinite(ts) || ts - Date.now() > MAX_SHARE_TTL_SECONDS * 1000) {
+      throw new Error('invalid expiresAt');
+    }
     return new Date(ts).toISOString();
   }
   const ttl = Number(ttlSeconds || 0);
+  if (ttl < 0 || ttl > MAX_SHARE_TTL_SECONDS) throw new Error('invalid expiresAt');
   if (ttl > 0) return new Date(Date.now() + ttl * 1000).toISOString();
   return '';
 }
@@ -8974,15 +9369,38 @@ function rangeNotSatisfiableResponse(size, baseHeaders = {}) {
   return new Response('Range Not Satisfiable', { status: 416, headers });
 }
 
-function fileResponseHeaders({ baseHeaders = {}, contentType, filename, size, etag, range }) {
+const SAFE_INLINE_PREVIEW_TYPES = new Set([
+  'application/pdf',
+  'image/jpeg',
+  'image/png',
+  'image/gif',
+  'image/webp',
+  'image/avif',
+  'video/mp4',
+  'video/webm',
+  'video/ogg',
+  'audio/mpeg',
+  'audio/wav',
+  'audio/ogg',
+  'audio/flac',
+  'audio/aac'
+]);
+
+function fileResponseHeaders({ baseHeaders = {}, contentType, filename, size, etag, range, inline = false }) {
   const headers = new Headers(baseHeaders);
-  headers.set('Content-Type', contentType || 'application/octet-stream');
+  const effectiveType = normalizeSafeContentType(contentType, 'application/octet-stream');
+  const bareType = effectiveType.split(';')[0].trim().toLowerCase();
+  const canInline = !!inline && SAFE_INLINE_PREVIEW_TYPES.has(bareType);
+  headers.set('Content-Type', effectiveType);
+  headers.set('X-Content-Type-Options', 'nosniff');
   headers.set('Accept-Ranges', 'bytes');
   headers.set('Content-Length', String(range ? range.length : size));
   headers.set('Cache-Control', 'no-transform');
   headers.set('Content-Encoding', 'identity');
   if (range) headers.set('Content-Range', `bytes ${range.start}-${range.end}/${size}`);
-  if (filename) headers.set('Content-Disposition', `attachment; filename*=UTF-8''${encodeURIComponent(filename)}`);
+  if (filename) {
+    headers.set('Content-Disposition', `${canInline ? 'inline' : 'attachment'}; filename*=UTF-8''${encodeURIComponent(filename)}`);
+  }
   if (etag) headers.set('ETag', etag);
   return headers;
 }
@@ -9003,7 +9421,8 @@ async function r2ObjectResponse(request, R2, key, meta, options = {}) {
     filename: options.filename,
     size,
     etag: meta?.etag,
-    range
+    range,
+    inline: options.inline
   });
   return new Response(request.method === 'HEAD' ? null : obj.body, {
     status: range ? 206 : 200,
@@ -9027,7 +9446,8 @@ async function manifestResponse(request, manifest, env, options = {}) {
     contentType: manifest.contentType || options.contentType,
     filename: options.filename,
     size,
-    range
+    range,
+    inline: options.inline
   });
   const body = request.method === 'HEAD' ? null : await streamManifestFile(manifest, env, options.R2, range);
   return new Response(body, {
@@ -9672,11 +10092,12 @@ export default {
         throw err;
       }
       const token = await generateShareAccessToken(updatedShare, env);
+      const secureFlag = url.protocol === 'https:' ? '; Secure' : '';
       return new Response(JSON.stringify({ ok: true, url: '/s/' + updatedShare.id }), {
         headers: {
           'Content-Type': 'application/json;charset=UTF-8',
           'Cache-Control': 'no-store',
-          'Set-Cookie': `${shareAuthCookieName(updatedShare.id)}=${encodeURIComponent(token)}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${shareCookieMaxAge(updatedShare)}`
+          'Set-Cookie': `${shareAuthCookieName(updatedShare.id)}=${encodeURIComponent(token)}; Path=/; HttpOnly${secureFlag}; SameSite=Strict; Max-Age=${shareCookieMaxAge(updatedShare)}`
         }
       });
     }
@@ -9693,43 +10114,52 @@ export default {
       const filePath = shareTargetPath(share, url.searchParams.get('path') || '');
       return storedVirtualFileResponse(request, R2, filePath, env, {
         filename: virtualPathName(filePath),
-        contentType: getMimeType(filePath)
+        contentType: getMimeType(filePath),
+        inline: url.searchParams.get('inline') === '1'
       });
     }
 
     if (path === '/api/clipboard' && request.method === 'POST') {
       if (!await isAuthenticated(request, env)) return new Response('Unauthorized', { status: 401 });
       if (!isSameOriginRequest(request)) return csrfErrorResponse();
-      // Save clipboard to metadata store
-      const clipboardId = url.searchParams.get('id') || 'default';
+      const clipboardId = normalizeClipboardId(url.searchParams.get('id'));
+      if (!clipboardId) return jsonResponse({ ok: false, error: 'invalid clipboard id' }, 400);
       const body = await request.json().catch(() => ({}));
-      if (body.items && Array.isArray(body.items)) {
+      if (body.items && Array.isArray(body.items) && body.items.length <= 500) {
+        const cleanItems = body.items.map(i => String(i || '').trim()).filter(Boolean).slice(0, 500);
+        const action = body.action === 'cut' ? 'cut' : (body.action === 'copy' ? 'copy' : null);
+        const sourcePath = assertVirtualPath(body.sourcePath || '', { allowRoot: true });
         await kvPutRaw(env, 'clipboard_' + clipboardId, JSON.stringify({
-          items: body.items,
-          action: body.action || 'copy',
-          sourcePath: body.sourcePath || ''
-        }), { expirationTtl: 86400 }); // 24 hours expiry
-        return Response.json({ ok: true });
+          items: cleanItems,
+          action,
+          sourcePath
+        }), { expirationTtl: 86400 });
+        return jsonResponse({ ok: true });
       }
-      return Response.json({ ok: false, error: 'invalid data' }, { status: 400 });
+      return jsonResponse({ ok: false, error: 'invalid data' }, 400);
     }
     if (path === '/api/clipboard' && request.method === 'GET') {
       if (!await isAuthenticated(request, env)) return new Response('Unauthorized', { status: 401 });
-      // Get clipboard from metadata store
-      const clipboardId = url.searchParams.get('id') || 'default';
+      const clipboardId = normalizeClipboardId(url.searchParams.get('id'));
+      if (!clipboardId) return jsonResponse({ ok: false, error: 'invalid clipboard id' }, 400);
       const data = await kvGetRaw(env, 'clipboard_' + clipboardId);
       if (data) {
-        return new Response(data, { headers: { 'Content-Type': 'application/json' } });
+        return new Response(data, {
+          headers: {
+            'Content-Type': 'application/json;charset=UTF-8',
+            'Cache-Control': 'no-store'
+          }
+        });
       }
-      return Response.json({ items: [], action: null, sourcePath: '' });
+      return jsonResponse({ items: [], action: null, sourcePath: '' });
     }
     if (path === '/api/clipboard' && request.method === 'DELETE') {
       if (!await isAuthenticated(request, env)) return new Response('Unauthorized', { status: 401 });
       if (!isSameOriginRequest(request)) return csrfErrorResponse();
-      // Clear clipboard from metadata store
-      const clipboardId = url.searchParams.get('id') || 'default';
+      const clipboardId = normalizeClipboardId(url.searchParams.get('id'));
+      if (!clipboardId) return jsonResponse({ ok: false, error: 'invalid clipboard id' }, 400);
       await kvDelete(env, 'clipboard_' + clipboardId);
-      return Response.json({ ok: true });
+      return jsonResponse({ ok: true });
     }
 
     if (path === '/api/ui-settings' && request.method === 'GET') {
@@ -9769,7 +10199,8 @@ export default {
           if (filePath.startsWith(SHARED_PREFIX + '/')) {
             return storedVirtualFileResponse(request, R2, filePath, env, {
               filename: virtualPathName(filePath),
-              contentType: getMimeType(filePath)
+              contentType: getMimeType(filePath),
+              inline: url.searchParams.get('inline') === '1'
             });
           }
         }
@@ -10102,7 +10533,9 @@ export default {
     if (path === '/api/download') {
       const filePath = url.searchParams.get('path');
       if (!filePath) return new Response('Missing path', { status: 400 });
-      return storedVirtualFileResponse(request, R2, filePath, env);
+      return storedVirtualFileResponse(request, R2, filePath, env, {
+        inline: url.searchParams.get('inline') === '1'
+      });
     }
 
     // Upload file
@@ -10125,7 +10558,7 @@ export default {
       const { path: filePath, contentType } = await request.json().catch(() => ({}));
       if (!filePath) return new Response('Missing path', { status: 400 });
       const cleanPath = assertVirtualPath(filePath);
-      const mime = contentType || getMimeType(filePath);
+      const mime = normalizeSafeContentType(contentType, getMimeType(cleanPath));
       const storageKey = await createStorageKeyForPath(env, R2, cleanPath, 'multipart');
       const upload = await R2.createMultipartUpload(storageKey, { httpMetadata: { contentType: mime } });
       await kvPutRaw(env, R2_MULTIPART_SESSION_PREFIX + upload.uploadId, JSON.stringify({
@@ -10311,10 +10744,7 @@ export default {
           uploadToken,
           uploadUrl: isMain
             ? '/api/distributed/main-part?sessionId=' + encodeURIComponent(sessionId) + '&partNumber=' + partNumber + '&token=' + encodeURIComponent(uploadToken)
-            : '/api/distributed/node-part?sessionId=' + encodeURIComponent(sessionId) + '&partNumber=' + partNumber + '&token=' + encodeURIComponent(uploadToken),
-          directUploadUrl: isMain
-            ? ''
-            : node.url + '/api/node/part?key=' + encodeURIComponent(partKey) + '&size=' + partSize
+            : '/api/distributed/node-part?sessionId=' + encodeURIComponent(sessionId) + '&partNumber=' + partNumber + '&token=' + encodeURIComponent(uploadToken)
         });
       }
 
@@ -10324,7 +10754,7 @@ export default {
         path: cleanPath,
         storageKey,
         size: fileSize,
-        contentType: body.contentType || getMimeType(cleanPath),
+        contentType: normalizeSafeContentType(body.contentType, getMimeType(cleanPath)),
         chunkSize,
         createdAt: now,
         parts
@@ -10349,7 +10779,6 @@ export default {
           partNumber: part.partNumber,
           size: part.size,
           uploadUrl: part.uploadUrl,
-          directUploadUrl: part.directUploadUrl || '',
           token: ''
         }))
       });
@@ -10537,8 +10966,8 @@ export default {
 
     // 获取客户端备份目录列表
     if (path === '/api/backup-dirs' && request.method === 'GET') {
-      const clientId = (url.searchParams.get('clientId') || '').trim();
-      if (!clientId) return jsonResponse({ ok: false, error: 'missing clientId' }, 400);
+      const clientId = normalizeBackupClientId(url.searchParams.get('clientId'));
+      if (!clientId) return jsonResponse({ ok: false, error: 'invalid clientId' }, 400);
       const dirs = await getBackupDirs(env, clientId);
       return jsonResponse({ ok: true, clientId, dirs, count: dirs.length });
     }
@@ -10546,8 +10975,8 @@ export default {
     // 批量替换客户端备份目录（用于全量同步）
     if (path === '/api/backup-dirs' && request.method === 'POST') {
       const body = await request.json().catch(() => ({}));
-      const clientId = String(body.clientId || '').trim();
-      if (!clientId) return jsonResponse({ ok: false, error: 'missing clientId' }, 400);
+      const clientId = normalizeBackupClientId(body.clientId);
+      if (!clientId) return jsonResponse({ ok: false, error: 'invalid clientId' }, 400);
       const dirs = Array.isArray(body.dirs) ? body.dirs : [];
       await saveBackupDirs(env, clientId, dirs);
       const saved = await getBackupDirs(env, clientId);
@@ -10557,9 +10986,9 @@ export default {
     // 添加单个备份目录
     if (path === '/api/backup-dirs/add' && request.method === 'POST') {
       const body = await request.json().catch(() => ({}));
-      const clientId = String(body.clientId || '').trim();
+      const clientId = normalizeBackupClientId(body.clientId);
       const dirPath = String(body.path || '').trim();
-      if (!clientId) return jsonResponse({ ok: false, error: 'missing clientId' }, 400);
+      if (!clientId) return jsonResponse({ ok: false, error: 'invalid clientId' }, 400);
       if (!dirPath) return jsonResponse({ ok: false, error: 'missing path' }, 400);
       try {
         const dirs = await addBackupDir(env, clientId, dirPath);
@@ -10571,9 +11000,9 @@ export default {
 
     // 删除备份目录（可指定 path 删除单个，不指定则清空全部）
     if (path === '/api/backup-dirs' && request.method === 'DELETE') {
-      const clientId = (url.searchParams.get('clientId') || '').trim();
+      const clientId = normalizeBackupClientId(url.searchParams.get('clientId'));
       const dirPath = (url.searchParams.get('path') || '').trim();
-      if (!clientId) return jsonResponse({ ok: false, error: 'missing clientId' }, 400);
+      if (!clientId) return jsonResponse({ ok: false, error: 'invalid clientId' }, 400);
       if (dirPath) {
         const dirs = await removeBackupDir(env, clientId, dirPath);
         return jsonResponse({ ok: true, clientId, dirs, count: dirs.length, removed: dirPath });

@@ -27,12 +27,17 @@
    - `/api/login` 與 `/api/share-access` 改用 SHA-256 常數時間密碼比對與依賴 D1/KV TTL 的暴力破解限流（同一 IP 連續失敗 5 次鎖定 300 秒並回傳 HTTP `429` 與 `Retry-After`）；未設定 `ACCESS_PASSWORD` 時於主介面顯示公開存取風險警告橫幅。
    - 外部儲存節點 API（`/api/node/*`）改為常數時間比對並嚴格要求設定 `STORAGE_NODE_TOKEN`（不再回退使用 `ACCESS_PASSWORD`）。
    - `consumeShareAccess`（分享存取次數限制）與 `adjustStoredNodeUsages`（分散式節點用量）改用 CAS（`compareAndSwap` / `putIfAbsent`）原子重試迴圈，並於 `/s/` 與 `/api/share-access` 妥善回傳 `410` / `404`。
-5. **中優先級安全性、分享邏輯、D1 批量效能與編輯器高亮修復**
+5. **中優先級安全性、分享邏輯、D1 批量效能與編輯器高亮修復**（[`2c8275c`](https://github.com/marker1111014/R2-Cloud-Drive/commit/2c8275cbbb186634e4d84cc82157850a52322055)）
    - **XSS 與內容安全**：`PUT /api/ui-background` 限制僅允許驗證魔術數字後的點陣圖片（JPEG/PNG/WebP/GIF/AVIF，阻擋 SVG XSS），`GET /api/ui-background` 與 `GET /api/text-file` 強制加上 `nosniff` 與 `sandbox` CSP（並支援讀取分散式文字檔與對舊版非點陣背景強制附件下載），移除重複路由並清理過期註解。
    - **SSRF 與節點註冊防護**：`/api/storage-nodes*` 與所有節點出站請求強制驗證公開 HTTPS 網址（阻擋內網／本機／Self-Origin）、拒絕保留名稱 `main`、新增節點由伺服器指派 UUID 並為所有外部請求加上逾時保護；滿額節點不再搶佔仍有剩餘空間的節點配額。
    - **認證、Cookie 與分享穩定性**：`getCookie` 捕捉畸形 `%` 編碼防止全站 `URIError` 500；`POST /api/login` 阻擋跨站請求誤觸 IP 鎖定、依 HTTPS 動態附加 `Secure`、`POST /api/logout` 於伺服器端撤銷當前 Session Nonce；新增 `authVersion` 與 PBKDF2-SHA256 分享密碼雜湊（相容舊版 HMAC 分享），修復多人同時解鎖互踢及免密碼 `maxAccesses=1` 分享預覽／下載提前觸頂問題。
    - **D1 批量與孤兒掃描安全**：多選刪除 `deleteMultipleVirtualPaths` 與 `listShares`、`listAllFileEntries`、`findReferencedStorageKeysD1` 全面批量化（多資料夾刪除降至個位數 D1 查詢，大批量寫入自動分塊）；`findAllReferencedStorageKeys` 移除 10 萬筆截斷並跳過非分散式檔案的 `R2.head` 呼叫，同時保護上傳中的分散式／分段分片不被誤判為孤兒刪除；修正 `/api/distributed/complete` 與 `/api/multipart/abort` 失敗殘留與誤刪競爭。
    - **前端編輯器修正**：重寫 `highlightCode` 為單次掃描詞法著色，解決單引號 `&#39;` 與 `class` 關鍵字導致 HTML 標籤損壞及游標錯位的問題。
+6. **低優先級 UX 細節、行動端適配、錯誤處理與輸入／CSS 安全補強**
+   - **行動端響應式與觸控體驗**：頂部新增側邊欄收合鈕（`#mobileMenuBtn`／`#driveSidebar` 滑出抽屜與背景遮罩），讓手機版可使用快速存取、容量明細與清理空間；觸控裝置與行動端列表操作鈕預設顯示（`hover: none`／`<= 768px`），修正 `.action-bar` 換行避免下載進度條水平溢出，並限制版本更新提示框（`#versionTooltip`）寬度不超出視窗。
+   - **公開／分享頁與預覽改進**：登入與分享頁透過 `window.__isDriveApp` 略過背景 `/api/clipboard` 與 `/api/storage` 請求以消除 `401`；條件分享頁補上 `#downloadProgress` 與資料夾卡片一鍵下載鈕；PDF 預覽附加 `?inline=1`（搭配後端白名單與 `nosniff`，仍阻止 HTML／SVG 內嵌），並為純文字預覽與節點 R2 物件分頁加入競爭序號防護（保留「載入更多」失敗時的既有列表）。
+   - **排序、多選下載與剪貼簿同步**：資料夾與檔案標註 `data-kind`／`data-date`，`downloadSelected` 自動略過資料夾並以錯開 `<a>` 觸發多檔下載以避免瀏覽器彈窗阻擋；`sortTable` 同步排序格狀與清單檢視並將資料夾固定置頂；重新命名與刪除成功後同步更新或清理失效剪貼簿項目（`syncClipboardAfterMutation`）。
+   - **輸入清理、並發與表單細節**：新增 `normalizeSafeContentType`（過濾 CRLF 與不安全 MIME）、`normalizeClipboardId`（限制 ID 字元／500 項上限與 `no-store`）、`normalizeBackupClientId` 及備份目錄 `addBackupDir`／`removeBackupDir` D1 CAS 原子重試與 200 筆上限；移除 `/api/distributed/init` 冗餘欄位、限制分享有效天數／到期上限防 `Date` 溢位、依 HTTPS 動態設定 `/api/share-access` Cookie `Secure` 旗標、強化 `jsString` 與 CSS `url(...)` 引號跳脫，並補上跨環境剪貼簿複製回退與操作錯誤處理。
 
 - **檢視改動差異**：[與原專案逐行對比（Compare）](https://github.com/marker1111014/R2-Cloud-Drive/compare/HandsomeMJZ:R2-Cloud-Drive:main...marker1111014:R2-Cloud-Drive:main) ｜ [完整 Commit 紀錄](https://github.com/marker1111014/R2-Cloud-Drive/commits/main)
 - **更新提醒說明**：程式內的版本更新檢查連結與頁尾來源仍指向原專案 `HandsomeMJZ/R2-Cloud-Drive`；若日後畫面提示有新版本，請留意直接套用原版會覆蓋本 Fork 的修復與繁中介面。
