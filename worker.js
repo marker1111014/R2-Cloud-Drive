@@ -39,10 +39,10 @@
 const MIME_TYPES = {
   // Images
   jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', gif: 'image/gif',
-  webp: 'image/webp', svg: 'image/svg+xml', ico: 'image/x-icon', bmp: 'image/bmp',
+  webp: 'image/webp', avif: 'image/avif', svg: 'image/svg+xml', ico: 'image/x-icon', bmp: 'image/bmp',
   // Videos
   mp4: 'video/mp4', webm: 'video/webm', ogg: 'video/ogg', avi: 'video/x-msvideo',
-  mov: 'video/quicktime', mkv: 'video/x-matroska',
+  mov: 'video/quicktime', m4v: 'video/mp4', mkv: 'video/x-matroska',
   // Audio
   mp3: 'audio/mpeg', wav: 'audio/wav', flac: 'audio/flac', aac: 'audio/aac',
   m4a: 'audio/mp4', opus: 'audio/opus',
@@ -69,8 +69,8 @@ function getMimeType(filename) {
 
 function getFileIcon(filename) {
   const ext = filename.split('.').pop()?.toLowerCase() || '';
-  const imageExts = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg', 'bmp', 'ico'];
-  const videoExts = ['mp4', 'webm', 'ogg', 'avi', 'mov', 'mkv'];
+  const imageExts = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'avif', 'svg', 'bmp', 'ico'];
+  const videoExts = ['mp4', 'webm', 'ogg', 'avi', 'mov', 'm4v', 'mkv'];
   const audioExts = ['mp3', 'wav', 'flac', 'aac', 'm4a', 'opus'];
   const docExts = ['pdf', 'doc', 'docx'];
   const sheetExts = ['xls', 'xlsx', 'csv'];
@@ -89,6 +89,61 @@ function getFileIcon(filename) {
   if (archiveExts.includes(ext)) return { icon: 'folder_zip', color: '#795548' };
   if (textExts.includes(ext)) return { icon: 'article', color: '#607D8B' };
   return { icon: 'insert_drive_file', color: '#5F6368' };
+}
+
+const THUMB_IMAGE_EXTS = new Set(['jpg', 'jpeg', 'png', 'gif', 'webp', 'avif', 'bmp', 'ico']);
+const THUMB_VIDEO_EXTS = new Set(['mp4', 'webm', 'ogg', 'avi', 'mov', 'm4v', 'mkv']);
+const PREVIEWABLE_EXTS = new Set([
+  'jpg', 'jpeg', 'png', 'gif', 'webp', 'avif', 'svg', 'bmp', 'ico',
+  'mp4', 'webm', 'ogg', 'avi', 'mov', 'm4v', 'mkv',
+  'mp3', 'wav', 'flac', 'aac', 'm4a', 'opus',
+  'pdf', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx',
+  'txt', 'md', 'html', 'css', 'js', 'ts', 'py', 'java', 'c', 'cpp', 'h', 'hpp',
+  'go', 'rs', 'rb', 'php', 'json', 'xml', 'yaml', 'yml', 'log', 'sh', 'bash',
+  'sql', 'conf', 'ini', 'cfg', 'toml', 'env', 'gitignore', 'makefile', 'dockerfile',
+  'cmake', 'gradle', 'svelte', 'vue', 'jsx', 'tsx', 'mjs', 'cjs'
+]);
+
+function getMediaThumbKind(filename = '') {
+  const name = String(filename || '');
+  const dot = name.lastIndexOf('.');
+  if (dot <= 0) return '';
+  const ext = name.slice(dot + 1).toLowerCase();
+  if (THUMB_IMAGE_EXTS.has(ext)) return 'image';
+  if (THUMB_VIDEO_EXTS.has(ext)) return 'video';
+  return '';
+}
+
+function isPreviewableFilename(filename = '') {
+  const name = String(filename || '');
+  const dot = name.lastIndexOf('.');
+  const ext = (dot >= 0 ? name.slice(dot + 1) : name).toLowerCase();
+  return PREVIEWABLE_EXTS.has(ext);
+}
+
+function renderCardMediaBox(fileName, thumbPath, size, icon, color, isSingleShare = false) {
+  const thumbKind = getMediaThumbKind(fileName);
+  const cls = 'file-card-icon' + (thumbKind ? ' is-media' : '') + (isSingleShare ? ' single-share-media' : '');
+  const attrs = thumbKind
+    ? ` data-thumb-kind="${thumbKind}" data-thumb-path="${escapeAttr(thumbPath)}" data-thumb-size="${Number(size) || 0}"`
+    : '';
+  const playBadge = thumbKind === 'video'
+    ? '<span class="media-video-badge" aria-hidden="true"><span class="material-icons-round">play_arrow</span></span>'
+    : '';
+  const iconSize = isSingleShare ? 40 : 32;
+  return `<div class="${cls}" style="background:${color}18"${attrs}><span class="material-icons-round file-thumb-fallback" style="color:${color};font-size:${iconSize}px">${icon}</span>${playBadge}</div>`;
+}
+
+function renderRowMediaThumb(fileName, thumbPath, size, icon, color) {
+  const thumbKind = getMediaThumbKind(fileName);
+  const cls = 'file-row-thumb' + (thumbKind ? ' is-media' : '');
+  const attrs = thumbKind
+    ? ` data-thumb-kind="${thumbKind}" data-thumb-path="${escapeAttr(thumbPath)}" data-thumb-size="${Number(size) || 0}"`
+    : '';
+  const playDot = thumbKind === 'video'
+    ? '<span class="media-video-badge compact" aria-hidden="true"><span class="material-icons-round">play_arrow</span></span>'
+    : '';
+  return `<span class="${cls}"${thumbKind ? ` style="background:${color}18"` : ''}${attrs}><span class="material-icons-round file-thumb-fallback" style="color:${color};font-size:22px">${icon}</span>${playDot}</span>`;
 }
 
 function formatSize(bytes) {
@@ -1213,6 +1268,50 @@ function renderHTML(content, title = '', lang = DEFAULT_LANG) {
     display: flex; align-items: center; justify-content: center;
     font-size: 28px;
   }
+  .file-card-icon.is-media {
+    width: 100%; height: 124px;
+    position: relative; overflow: hidden;
+  }
+  .file-card-icon.single-share-media {
+    height: 220px;
+  }
+  .file-card-icon.is-media.thumb-ready {
+    background: rgba(128,128,128,.08) !important;
+  }
+  .file-thumb-img {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    object-fit: cover; display: block;
+    opacity: 0; transition: opacity .18s ease;
+    z-index: 1; pointer-events: none;
+  }
+  .file-card-icon.single-share-media .file-thumb-img {
+    object-fit: contain;
+  }
+  .file-thumb-img.loaded { opacity: 1; }
+  .file-thumb-fallback { transition: opacity .15s ease; }
+  .is-media.thumb-ready .file-thumb-fallback { opacity: 0; }
+  .media-video-badge {
+    position: absolute; right: 6px; bottom: 6px;
+    width: 26px; height: 26px; border-radius: 50%;
+    background: rgba(0,0,0,.62); color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    z-index: 2; pointer-events: none;
+    opacity: 0; transition: opacity .15s ease;
+    box-shadow: 0 2px 6px rgba(0,0,0,.28);
+  }
+  .is-media.thumb-ready .media-video-badge { opacity: 1; }
+  .media-video-badge .material-icons-round { font-size: 16px; }
+  .media-video-badge.compact { width: 15px; height: 15px; right: 2px; bottom: 2px; }
+  .media-video-badge.compact .material-icons-round { font-size: 11px; }
+  .file-row-thumb {
+    position: relative;
+    width: 24px; height: 24px;
+    display: inline-flex; align-items: center; justify-content: center;
+    border-radius: 6px; overflow: hidden; flex: 0 0 auto;
+  }
+  .file-row-thumb.is-media { width: 36px; height: 36px; }
+  .file-row-thumb.is-media.thumb-ready { background: rgba(128,128,128,.08) !important; }
   .file-card-name {
     font-size: 13px; font-weight: 500;
     color: var(--on-surface);
@@ -1223,11 +1322,20 @@ function renderHTML(content, title = '', lang = DEFAULT_LANG) {
   .file-card-meta {
     font-size: 11px; color: var(--on-surface-variant);
     display: flex; flex-direction: column; gap: 2px;
+    margin-top: auto;
   }
   .file-card-actions {
     position: absolute; top: 8px; right: 8px;
-    opacity: 0; transition: opacity .15s;
+    display: flex; align-items: center; gap: 2px;
+    opacity: 0; transition: opacity .15s; z-index: 3;
   }
+  .file-card-actions .icon-btn {
+    width: 32px; height: 32px;
+    background: rgba(255,255,255,.78);
+    backdrop-filter: blur(8px);
+  }
+  .file-card-actions .icon-btn .material-icons-round { font-size: 18px; }
+  [data-theme="dark"] .file-card-actions .icon-btn { background: rgba(32,33,36,.78); }
   .file-card:hover .file-card-actions { opacity: 1; }
 
   /* ── File List (Table) ── */
@@ -1881,7 +1989,9 @@ function renderHTML(content, title = '', lang = DEFAULT_LANG) {
     .app-bar { padding:0 10px; gap:8px; } .app-bar-title { max-width:34vw; font-size:16px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
     .app-bar-actions { gap:2px; } .app-bar-actions .icon-btn { width:34px; height:36px; } .app-bar-actions .lang-btn { width:auto; min-width:44px; padding:0 6px; } .desktop-only { display:none; }
     .toolbar { flex-wrap:wrap; gap:8px; } .action-bar { flex-wrap:wrap; overflow-x:visible; } .action-btn { flex-shrink:0; }
-    .action-btn span:not(.material-icons-round) { display:none; } .file-card-actions { opacity:1; }
+    .action-btn span:not(.material-icons-round) { display:none; } .file-grid { grid-template-columns:repeat(auto-fill, minmax(152px, 1fr)); }
+    .file-card-icon.is-media { height:104px; } .file-card-icon.single-share-media { height:180px; }
+    .file-card-actions { opacity:1; } .file-card-actions .icon-btn { width:28px; height:28px; }
     .preview-overlay { padding:6px; } .preview-modal { width:100%; height:94dvh; } .preview-header { padding:10px; }
     .preview-header-actions { gap:0; } .selection-bar-count { font-size:12px; } .selection-bar .icon-btn { width:34px; }
     .main { padding-bottom:90px; } .upload-item-pct { width:100%; text-align:left; }
@@ -2303,6 +2413,232 @@ function setView(mode) {
   const list = document.getElementById('fileList');
   if (grid && list) { grid.style.display = mode === 'grid' ? '' : 'none'; list.style.display = mode === 'list' ? '' : 'none'; }
   syncSelectionDom();
+  if (typeof observeMediaThumbnails === 'function') observeMediaThumbnails();
+}
+
+// ── Media Thumbnails ──
+const IMAGE_THUMB_MAX_BYTES = 25 * 1024 * 1024;
+const VIDEO_THUMB_MAX_BYTES = 2 * 1024 * 1024 * 1024;
+const MAX_CONCURRENT_VIDEO_THUMBS = 2;
+const mediaThumbCache = new Map();
+const pendingVideoThumbs = new Set();
+const videoThumbQueue = [];
+let activeVideoThumbs = 0;
+let mediaThumbObserver = null;
+
+function isMediaThumbBoxHidden(box) {
+  const container = box && box.closest ? box.closest('#fileGrid, #fileList') : null;
+  if (container && container.style && container.style.display === 'none') return true;
+  return false;
+}
+
+function attachThumbImgToBox(box, srcUrl, onLoaded, onError) {
+  if (!box) return;
+  let img = box.querySelector ? box.querySelector('img.file-thumb-img') : null;
+  if (!img) {
+    img = document.createElement('img');
+    img.className = 'file-thumb-img';
+    img.alt = '';
+    img.decoding = 'async';
+    img.loading = 'lazy';
+    box.appendChild(img);
+  }
+  if (img.dataset && img.dataset.thumbLoadedUrl === srcUrl) {
+    img.classList.add('loaded');
+    box.classList.add('thumb-ready');
+    return;
+  }
+  img.onload = function() {
+    if (img.dataset) img.dataset.thumbLoadedUrl = srcUrl;
+    img.classList.add('loaded');
+    box.classList.add('thumb-ready');
+    if (onLoaded) onLoaded();
+  };
+  img.onerror = function() {
+    img.onload = null;
+    img.onerror = null;
+    if (img.parentNode) img.parentNode.removeChild(img);
+    box.classList.remove('thumb-ready');
+    if (onError) onError();
+  };
+  img.src = srcUrl;
+}
+
+function syncThumbAcrossBoxes(kind, thumbPath, srcUrl) {
+  document.querySelectorAll('[data-thumb-kind][data-thumb-path]').forEach(el => {
+    if (el.dataset.thumbKind === kind && el.dataset.thumbPath === thumbPath && !isMediaThumbBoxHidden(el)) {
+      attachThumbImgToBox(el, srcUrl);
+    }
+  });
+}
+
+function captureVideoThumb(thumbPath) {
+  return new Promise(resolve => {
+    const video = document.createElement('video');
+    const probeCanvas = document.createElement('canvas');
+    if (!video || !probeCanvas || typeof probeCanvas.getContext !== 'function') {
+      mediaThumbCache.set('video:' + thumbPath, 'fail');
+      resolve();
+      return;
+    }
+    let finished = false;
+    let fallbackTimer = 0;
+    let hardTimer = 0;
+    const finish = () => {
+      if (finished) return;
+      finished = true;
+      clearTimeout(fallbackTimer);
+      clearTimeout(hardTimer);
+      video.onloadedmetadata = null;
+      video.onloadeddata = null;
+      video.onseeked = null;
+      video.onerror = null;
+      try {
+        if (typeof video.pause === 'function') video.pause();
+        video.removeAttribute('src');
+        if (typeof video.load === 'function') video.load();
+      } catch (_) {}
+      resolve();
+    };
+    const grabFrame = () => {
+      if (finished) return;
+      try {
+        const vw = video.videoWidth || 0;
+        const vh = video.videoHeight || 0;
+        if (vw > 0 && vh > 0) {
+          const scale = Math.min(1, 320 / Math.max(vw, vh));
+          const w = Math.max(1, Math.round(vw * scale));
+          const h = Math.max(1, Math.round(vh * scale));
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          if (ctx) {
+            ctx.drawImage(video, 0, 0, w, h);
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.72);
+            if (dataUrl && dataUrl.startsWith('data:image/')) {
+              mediaThumbCache.set('video:' + thumbPath, dataUrl);
+              syncThumbAcrossBoxes('video', thumbPath, dataUrl);
+              finish();
+              return;
+            }
+          }
+        }
+      } catch (_) {}
+      mediaThumbCache.set('video:' + thumbPath, 'fail');
+      finish();
+    };
+    hardTimer = setTimeout(() => {
+      mediaThumbCache.set('video:' + thumbPath, 'fail');
+      finish();
+    }, 12000);
+    video.muted = true;
+    video.playsInline = true;
+    video.preload = 'metadata';
+    video.onloadedmetadata = () => {
+      if (finished) return;
+      const dur = Number.isFinite(video.duration) && video.duration > 0 ? video.duration : 0;
+      const target = dur > 0 ? Math.min(1, Math.max(0.05, dur * 0.1)) : 0;
+      if (target > 0) {
+        try {
+          video.currentTime = target;
+          fallbackTimer = setTimeout(grabFrame, 3000);
+          return;
+        } catch (_) {}
+      }
+      fallbackTimer = setTimeout(grabFrame, 500);
+    };
+    video.onseeked = grabFrame;
+    video.onloadeddata = () => {
+      if (!fallbackTimer) fallbackTimer = setTimeout(grabFrame, 1200);
+    };
+    video.onerror = () => {
+      mediaThumbCache.set('video:' + thumbPath, 'fail');
+      finish();
+    };
+    video.src = downloadUrl(thumbPath, true);
+  });
+}
+
+function drainVideoThumbQueue() {
+  while (activeVideoThumbs < MAX_CONCURRENT_VIDEO_THUMBS && videoThumbQueue.length > 0) {
+    const thumbPath = videoThumbQueue.shift();
+    if (!thumbPath) continue;
+    activeVideoThumbs++;
+    captureVideoThumb(thumbPath).finally(() => {
+      activeVideoThumbs = Math.max(0, activeVideoThumbs - 1);
+      pendingVideoThumbs.delete('video:' + thumbPath);
+      drainVideoThumbQueue();
+    });
+  }
+}
+
+function loadMediaThumb(box) {
+  if (!box || !box.dataset) return;
+  const kind = box.dataset.thumbKind || '';
+  const thumbPath = box.dataset.thumbPath || '';
+  const size = Number(box.dataset.thumbSize || 0);
+  if (!kind || !thumbPath || isMediaThumbBoxHidden(box)) return;
+  const cacheKey = kind + ':' + thumbPath;
+  const cached = mediaThumbCache.get(cacheKey);
+  if (cached === 'fail') return;
+
+  if (kind === 'image') {
+    if (size > IMAGE_THUMB_MAX_BYTES) return;
+    const srcUrl = downloadUrl(thumbPath, true);
+    attachThumbImgToBox(
+      box,
+      srcUrl,
+      () => {
+        mediaThumbCache.set(cacheKey, srcUrl);
+        syncThumbAcrossBoxes('image', thumbPath, srcUrl);
+      },
+      () => {
+        mediaThumbCache.set(cacheKey, 'fail');
+      }
+    );
+    return;
+  }
+
+  if (kind === 'video') {
+    if (size > VIDEO_THUMB_MAX_BYTES) return;
+    if (typeof cached === 'string' && cached.startsWith('data:image/')) {
+      attachThumbImgToBox(box, cached);
+      return;
+    }
+    if (!pendingVideoThumbs.has(cacheKey)) {
+      pendingVideoThumbs.add(cacheKey);
+      videoThumbQueue.push(thumbPath);
+      drainVideoThumbQueue();
+    }
+  }
+}
+
+function observeMediaThumbnails() {
+  const boxes = [...document.querySelectorAll('[data-thumb-kind][data-thumb-path]')];
+  if (!boxes.length) return;
+  if (mediaThumbObserver) {
+    mediaThumbObserver.disconnect();
+  }
+  const visibleBoxes = boxes.filter(box => !isMediaThumbBoxHidden(box));
+  if (!visibleBoxes.length) return;
+  if ('IntersectionObserver' in window) {
+    mediaThumbObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          mediaThumbObserver.unobserve(entry.target);
+          loadMediaThumb(entry.target);
+        }
+      });
+    }, { rootMargin: '200px 0px' });
+    visibleBoxes.forEach(box => {
+      const cacheKey = (box.dataset.thumbKind || '') + ':' + (box.dataset.thumbPath || '');
+      if (mediaThumbCache.has(cacheKey)) loadMediaThumb(box);
+      else mediaThumbObserver.observe(box);
+    });
+  } else {
+    visibleBoxes.forEach(loadMediaThumb);
+  }
 }
 
 // ── Preview ──
@@ -2313,8 +2649,8 @@ let previewLoadSeq = 0;
 
 function getPreviewType(name) {
   const ext = name.split('.').pop()?.toLowerCase() || '';
-  const imageExts = ['jpg','jpeg','png','gif','webp','svg','bmp','ico'];
-  const videoExts = ['mp4','webm','ogg','avi','mov','mkv'];
+  const imageExts = ['jpg','jpeg','png','gif','webp','avif','svg','bmp','ico'];
+  const videoExts = ['mp4','webm','ogg','avi','mov','m4v','mkv'];
   const audioExts = ['mp3','wav','flac','aac','m4a','opus'];
   const textExts = ['txt','md','html','css','js','ts','py','java','c','cpp','h','hpp','go','rs','rb','php','json','xml','yaml','yml','log','sh','bash','sql','conf','ini','cfg','toml','env','gitignore','Makefile','Dockerfile','cmake','gradle','svelte','vue','jsx','tsx','mjs','cjs'];
   if (imageExts.includes(ext)) return 'image';
@@ -4564,6 +4900,7 @@ document.addEventListener('DOMContentLoaded', () => {
   currentPath = new URLSearchParams(location.search).get('path') || '';
   initDarkMode();
   loadUiSettings();
+  observeMediaThumbnails();
   document.getElementById('driveSidebar')?.addEventListener('click', (e) => {
     if (e.target.closest('.sidebar-item') && window.innerWidth <= 768) toggleSidebar(false);
   });
@@ -4750,17 +5087,21 @@ function renderSharedPage(folders, files, currentPath, siteTitle = '', cloudIcon
       }).join('')}
             ${files.map(file => {
         const { icon, color } = getFileIcon(file.name);
-                const dlPath = sharedPrefix + '/' + (currentPath ? currentPath + '/' + file.name : file.name);
+        const dlPath = sharedPrefix + '/' + (currentPath ? currentPath + '/' + file.name : file.name);
         const size = Number(file.size) || 0;
-        return `<div class="file-card" onclick="${jsAttr(`startDownload(${jsString(dlPath)}, ${size})`)}">
-          <div class="file-card-icon" style="background:${color}18">
-            <span class="material-icons-round" style="color:${color};font-size:32px">${icon}</span>
-          </div>
+        const canPreview = isPreviewableFilename(file.name);
+        return `<div class="file-card" data-kind="file" data-name="${escapeAttr(file.name)}" data-size="${size}" onclick="${jsAttr(`startDownload(${jsString(dlPath)}, ${size})`)}">
+          ${renderCardMediaBox(file.name, dlPath, size, icon, color)}
           <div class="file-card-name" title="${escapeAttr(file.name)}">${escapeHtml(file.name)}</div>
           <div class="file-card-meta">
             <span>${formatSize(size)}</span>
             <span>${formatDate(file.uploaded, lang)}</span>
           </div>
+          ${canPreview ? `<div class="file-card-actions">
+            <button class="icon-btn" title="${escapeAttr(t(lang, 'drive.preview'))}" onclick="${jsAttr(`event.stopPropagation();openPreview(${jsString(dlPath)}, ${jsString(file.name)})`)}">
+              <span class="material-icons-round">visibility</span>
+            </button>
+          </div>` : ''}
         </div>`;
       }).join('')}
     </div>
@@ -4773,7 +5114,7 @@ function renderSharedPage(folders, files, currentPath, siteTitle = '', cloudIcon
             <th><div class="th-inner">${escapeHtml(t(lang, 'drive.colName'))}</div></th>
             <th><div class="th-inner">${escapeHtml(t(lang, 'drive.colSize'))}</div></th>
             <th><div class="th-inner">${escapeHtml(t(lang, 'drive.colDate'))}</div></th>
-            <th style="width:80px"></th>
+            <th style="width:96px"></th>
           </tr>
         </thead>
         <tbody>
@@ -4791,19 +5132,25 @@ function renderSharedPage(folders, files, currentPath, siteTitle = '', cloudIcon
           }).join('')}
           ${files.map(file => {
             const { icon, color } = getFileIcon(file.name);
-                        const dlPath = sharedPrefix + '/' + (currentPath ? currentPath + '/' + file.name : file.name);
+            const dlPath = sharedPrefix + '/' + (currentPath ? currentPath + '/' + file.name : file.name);
             const size = Number(file.size) || 0;
+            const canPreview = isPreviewableFilename(file.name);
             return `<tr>
               <td><div class="file-row-icon">
-                <span class="material-icons-round" style="color:${color};font-size:22px">${icon}</span>
+                ${renderRowMediaThumb(file.name, dlPath, size, icon, color)}
                 <span class="file-row-name" onclick="${jsAttr(`startDownload(${jsString(dlPath)}, ${size})`)}">${escapeHtml(file.name)}</span>
               </div></td>
               <td class="file-row-meta">${formatSize(size)}</td>
               <td class="file-row-meta">${formatDate(file.uploaded, lang)}</td>
               <td>
-                <button class="icon-btn" title="${escapeAttr(t(lang, 'drive.download'))}" onclick="${jsAttr(`startDownload(${jsString(dlPath)}, ${size})`)}">
-                  <span class="material-icons-round">download</span>
-                </button>
+                <div style="display:flex;gap:4px">
+                  ${canPreview ? `<button class="icon-btn" title="${escapeAttr(t(lang, 'drive.preview'))}" onclick="${jsAttr(`openPreview(${jsString(dlPath)}, ${jsString(file.name)})`)}">
+                    <span class="material-icons-round">visibility</span>
+                  </button>` : ''}
+                  <button class="icon-btn" title="${escapeAttr(t(lang, 'drive.download'))}" onclick="${jsAttr(`startDownload(${jsString(dlPath)}, ${size})`)}">
+                    <span class="material-icons-round">download</span>
+                  </button>
+                </div>
               </td>
             </tr>`;
           }).join('')}
@@ -4945,9 +5292,7 @@ function renderConditionalSharePage(share, options = {}, siteTitle = '', cloudIc
     </div>
   </div>
   <div class="file-card" data-kind="file" data-name="${escapeAttr(file?.name || displayName)}" data-size="${size}" style="max-width:420px;cursor:pointer" onclick="${jsAttr(`openPreview(${jsString(file?.name || displayName)}, ${jsString(file?.name || displayName)})`)}">
-    <div class="file-card-icon" style="background:${color}18">
-      <span class="material-icons-round" style="color:${color};font-size:40px">${icon}</span>
-    </div>
+    ${renderCardMediaBox(file?.name || displayName, file?.name || displayName, size, icon, color, true)}
     <div class="file-card-name" title="${escapeAttr(file?.name || displayName)}">${escapeHtml(file?.name || displayName)}</div>
     <div class="file-card-meta">
       <span>${formatSize(size)}</span>
@@ -5073,9 +5418,7 @@ function renderConditionalSharePage(share, options = {}, siteTitle = '', cloudIc
         const href = shareDownloadHref(share, relative);
         const size = Number(file.size) || 0;
         return `<div class="file-card" data-kind="file" data-name="${escapeAttr(file.name)}" data-size="${size}" onclick="${jsAttr(`openPreview(${jsString(relative)}, ${jsString(file.name)})`)}">
-          <div class="file-card-icon" style="background:${color}18">
-            <span class="material-icons-round" style="color:${color};font-size:32px">${icon}</span>
-          </div>
+          ${renderCardMediaBox(file.name, relative, size, icon, color)}
           <div class="file-card-name" title="${escapeAttr(file.name)}">${escapeHtml(file.name)}</div>
           <div class="file-card-meta">
             <span>${formatSize(size)}</span>
@@ -5119,7 +5462,7 @@ function renderConditionalSharePage(share, options = {}, siteTitle = '', cloudIc
             const size = Number(file.size) || 0;
             return `<tr data-name="${escapeAttr(file.name)}" data-size="${size}" onclick="${jsAttr(`openPreview(${jsString(relative)}, ${jsString(file.name)})`)}">
               <td><div class="file-row-icon">
-                <span class="material-icons-round" style="color:${color};font-size:22px">${icon}</span>
+                ${renderRowMediaThumb(file.name, relative, size, icon, color)}
                 <span class="file-row-name">${escapeHtml(file.name)}</span>
               </div></td>
               <td class="file-row-meta">${formatSize(size)}</td>
@@ -5188,20 +5531,22 @@ function renderDrivePage(folders, files, currentPath, siteTitle = '', cloudIconU
     const { icon, color } = getFileIcon(file.name);
     const path = currentPath ? currentPath + '/' + file.name : file.name;
     const size = Number(file.size) || 0;
+    const canPreview = isPreviewableFilename(file.name);
     return `<div class="file-card" data-kind="file" data-name="${escapeAttr(file.name)}" data-size="${size}" data-date="${escapeAttr(file.uploaded || '')}" onclick="${jsAttr(`handleFileClick(event, ${jsString(file.name)})`)}"
         oncontextmenu="${jsAttr(`showCtxMenu(event, ${jsString(file.name)})`)}">
       <div class="file-card-top">
         <button class="row-check" type="button" title="${escapeAttr(t(lang, 'drive.select'))}" onclick="${jsAttr(`event.stopPropagation();toggleSelect(${jsString(file.name)})`)}"><span class="material-icons-round">check</span></button>
       </div>
-      <div class="file-card-icon" style="background:${color}18">
-        <span class="material-icons-round" style="color:${color};font-size:32px">${icon}</span>
-      </div>
+      ${renderCardMediaBox(file.name, path, size, icon, color)}
       <div class="file-card-name" title="${escapeAttr(file.name)}">${escapeHtml(file.name)}</div>
       <div class="file-card-meta">
         <span>${formatSize(size)}</span>
         <span>${formatDate(file.uploaded, lang)}</span>
       </div>
       <div class="file-card-actions">
+        ${canPreview ? `<button class="icon-btn" title="${escapeAttr(t(lang, 'drive.preview'))}" onclick="${jsAttr(`event.stopPropagation();openPreview(${jsString(path)}, ${jsString(file.name)})`)}">
+          <span class="material-icons-round">visibility</span>
+        </button>` : ''}
         <button class="icon-btn" title="${escapeAttr(t(lang, 'drive.download'))}" onclick="${jsAttr(`event.stopPropagation();startDownload(${jsString(path)}, ${size})`)}">
           <span class="material-icons-round">download</span>
         </button>
@@ -5234,15 +5579,19 @@ function renderDrivePage(folders, files, currentPath, siteTitle = '', cloudIconU
     const { icon, color } = getFileIcon(file.name);
     const path = currentPath ? currentPath + '/' + file.name : file.name;
     const size = Number(file.size) || 0;
+    const canPreview = isPreviewableFilename(file.name);
     return `<tr data-kind="file" data-name="${escapeAttr(file.name)}" data-size="${size}" data-date="${escapeAttr(file.uploaded || '')}" onclick="${jsAttr(`handleFileClick(event, ${jsString(file.name)})`)}">
       <td class="file-row-checkcell"><button class="row-check" type="button" title="${escapeAttr(t(lang, 'drive.select'))}" onclick="${jsAttr(`event.stopPropagation();toggleSelect(${jsString(file.name)})`)}"><span class="material-icons-round">check</span></button></td>
       <td><div class="file-row-icon">
-        <span class="material-icons-round" style="color:${color};font-size:22px">${icon}</span>
+        ${renderRowMediaThumb(file.name, path, size, icon, color)}
         <span class="file-row-name">${escapeHtml(file.name)}</span>
       </div></td>
       <td class="file-row-meta">${formatSize(size)}</td>
       <td class="file-row-meta">${formatDate(file.uploaded, lang)}</td>
       <td><div class="file-row-actions">
+        ${canPreview ? `<button class="icon-btn" title="${escapeAttr(t(lang, 'drive.preview'))}" onclick="${jsAttr(`event.stopPropagation();openPreview(${jsString(path)}, ${jsString(file.name)})`)}">
+          <span class="material-icons-round">visibility</span>
+        </button>` : ''}
         <button class="icon-btn" title="${escapeAttr(t(lang, 'drive.download'))}" onclick="${jsAttr(`event.stopPropagation();startDownload(${jsString(path)}, ${size})`)}">
           <span class="material-icons-round">download</span>
         </button>
@@ -9376,9 +9725,12 @@ const SAFE_INLINE_PREVIEW_TYPES = new Set([
   'image/gif',
   'image/webp',
   'image/avif',
+  'image/bmp',
+  'image/x-icon',
   'video/mp4',
   'video/webm',
   'video/ogg',
+  'video/quicktime',
   'audio/mpeg',
   'audio/wav',
   'audio/ogg',
