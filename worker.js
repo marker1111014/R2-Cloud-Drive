@@ -517,7 +517,110 @@ const I18N_MESSAGES = {
     'backend.invalidMoveTarget': '無法將資料夾移動或重新命名到自身或其子目錄',
     'backend.invalidBgImage': '僅支援 JPG、PNG、WebP、GIF 或 AVIF 圖片格式',
     'backend.invalidNodeUrl': '儲存節點必須使用公開有效的 HTTPS 網址（不可使用內網、本機位址或目前網域）',
-    'backend.nodeIdReserved': '節點 ID 不可為保留名稱 main'
+    'backend.nodeIdReserved': '節點 ID 不可為保留名稱 main',
+
+    'common.refreshed': '清單已重新整理',
+    'drive.openFolder': '開啟資料夾',
+    'drive.moveTo': '移動到',
+    'filter.typeLabel': '檔案類型篩選',
+    'filter.all': '全部類型',
+    'filter.folder': '資料夾',
+    'filter.image': '圖片',
+    'filter.video': '影片',
+    'filter.audio': '音訊',
+    'filter.doc': '文件',
+    'filter.archive': '壓縮檔',
+    'filter.emptyTitle': '沒有符合的篩選結果',
+    'filter.emptyDesc': '目前目錄下沒有符合關鍵字或類型篩選的項目，可清除篩選或搜尋整個雲端硬碟',
+    'filter.clearBtn': '清除篩選',
+    'sort.label': '排序方式',
+    'sort.toggleDir': '切換升冪/降冪',
+    'search.currentPlaceholder': '篩選目前目錄...',
+    'search.globalTitle': '全碟搜尋',
+    'search.globalPlaceholder': '搜尋全碟檔名或路徑...',
+    'search.currentScopeOnly': '僅目前目錄',
+    'search.typePrompt': '輸入關鍵字或選擇類型開始搜尋全碟',
+    'search.noResults': '找不到符合的檔案或資料夾',
+    'search.searchWholeDrive': '搜尋整個雲端硬碟',
+    'search.openParentDir': '開啟所在資料夾',
+    'upload.dropDescFolder': '支援同時拖入多個檔案或整個資料夾，大於 512KB 自動分片上傳',
+    'upload.conflictPolicyLabel': '同名檔案處理',
+    'upload.conflictAsk': '每次詢問',
+    'upload.conflictRename': '自動重新命名保留兩者',
+    'upload.conflictOverwrite': '直接覆蓋',
+    'upload.conflictSkip': '略過同名檔案',
+    'upload.cancelAll': '取消全部上傳',
+    'upload.chooseFolder': '選擇資料夾',
+    'upload.miniProgress': '正在上傳 {active} 個任務 · {pct}%',
+    'upload.cancelled': '已取消',
+    'upload.cancelItem': '取消此上傳',
+    'upload.confirmOverwriteBatch': '發現 {n} 個同名檔案（例如 {sample}）。點擊「確定」覆蓋，點擊「取消」略過衝突項。',
+    'upload.skippedConflicts': '已略過 {n} 個同名衝突檔案',
+    'upload.completedWithCancel': '已完成 {ok} 個，取消 {cancel} 個',
+    'download.preparingZip': '正在打包下載資料夾...',
+    'download.zipReady': '已打包 {count} 個檔案並開始下載',
+    'preview.prevFile': '上一個',
+    'preview.nextFile': '下一個',
+    'preview.zoomToggle': '縮放圖片',
+    'preview.zoomHint': '雙擊圖片可放大或還原',
+    'preview.unsavedConfirm': '文字修改尚未儲存，確定放棄變更並離開嗎？',
+    'preview.unsavedBadge': '● 有未儲存的變更',
+    'preview.mdPreviewBtn': '渲染預覽',
+    'preview.mdSourceBtn': '原始碼編輯',
+    'clipboard.pillCopy': '已複製 {n} 項（來自 {src}）',
+    'clipboard.pillCut': '已剪下 {n} 項（來自 {src}）',
+    'clipboard.confirmTrashOne': '確定將 "{name}" 移入垃圾桶？（可在垃圾桶復原）',
+    'clipboard.confirmTrashBatch': '確定將選取的 {n} 項移入垃圾桶？（可在垃圾桶復原）',
+    'clipboard.copyingProgress': '正在複製 {n} 項...',
+    'move.modalTitle': '移動或複製到目錄',
+    'move.parentDir': '上一層目錄',
+    'move.copyHere': '複製到此',
+    'move.moveHere': '移動到此',
+    'move.selectItemsFirst': '請先選取要移動或複製的項目',
+    'move.summaryCount': '已選取 {n} 項，請瀏覽並進入目標資料夾',
+    'move.noSubfolders': '目前目錄暫無子資料夾，可直接點擊下方「移動到此」或「複製到此」',
+    'move.sameFolderHint': '目標目錄與目前所在目錄相同',
+    'move.movingProgress': '正在移動 {n} 項...',
+    'move.failed': '移動操作失敗',
+    'move.partialFailed': '{n} 項操作失敗：{msg}',
+    'move.success': '已移動至 {target}',
+    'trash.sidebarMenu': '垃圾桶',
+    'trash.modalTitle': '垃圾桶',
+    'trash.desc': '移入垃圾桶的檔案與資料夾可隨時復原，也可徹底清空以釋放空間（儲存空間將同步釋放）。',
+    'trash.restoreAll': '全部復原',
+    'trash.emptyBtn': '清空垃圾桶',
+    'trash.emptyDesc': '垃圾桶是空的',
+    'trash.restoreBtn': '復原',
+    'trash.purgeOne': '徹底刪除',
+    'trash.movedUndoMsg': '已將 {n} 項移入垃圾桶',
+    'trash.undoBtn': '復原',
+    'trash.restoredCount': '已復原 {n} 項',
+    'trash.restoreFailed': '復原失敗',
+    'trash.confirmPurgeOne': '確定徹底刪除此項？徹底刪除後將無法復原。',
+    'trash.purgedMsg': '已徹底刪除',
+    'trash.purgeFailed': '徹底刪除失敗',
+    'trash.confirmEmptyAll': '確定清空整個垃圾桶並釋放空間？此操作無法復原。',
+    'trash.emptiedMsg': '垃圾桶已清空',
+    'info.modalTitle': '詳細資訊',
+    'info.nameLabel': '名稱',
+    'info.pathLabel': '路徑',
+    'info.kindLabel': '類型',
+    'info.sizeLabel': '大小',
+    'info.contentsLabel': '包含內容',
+    'info.contentsValue': '{files} 個檔案，{folders} 個子資料夾',
+    'info.createdAtLabel': '建立時間',
+    'info.storageModeLabel': '儲存模式',
+    'info.storageDistributed': '分散式多節點儲存',
+    'info.storageMainR2': '主 R2 儲存桶',
+    'info.storageKeyLabel': '物件鍵值',
+    'info.uploadedAtLabel': '上傳時間',
+    'info.nodeDistTitle': '節點分片分佈（共 {parts} 片）',
+    'share.qrTooLong': '連結過長，無法產生 QR Code',
+    'share.qrCaption': '掃碼開啟分享連結',
+    'nodes.weightLabel': '權重 (1-100)',
+    'nodes.tokenKeepHint': '編輯節點時金鑰留空將保留原金鑰',
+    'nodes.weightPrefix': '權重 {w}',
+    'nodes.editBtn': '編輯節點'
   },
   'zh-CN': {
     'common.siteTitle': 'R2 云盘',
@@ -874,7 +977,110 @@ const I18N_MESSAGES = {
     'backend.invalidMoveTarget': '无法将文件夹移动或重命名到自身或其子目录',
     'backend.invalidBgImage': '仅支持 JPG、PNG、WebP、GIF 或 AVIF 图片格式',
     'backend.invalidNodeUrl': '存储节点必须使用公开有效的 HTTPS 网址（不可使用内网、本机地址或当前域名）',
-    'backend.nodeIdReserved': '节点 ID 不可为保留名称 main'
+    'backend.nodeIdReserved': '节点 ID 不可为保留名称 main',
+
+    'common.refreshed': '列表已刷新',
+    'drive.openFolder': '打开文件夹',
+    'drive.moveTo': '移动到',
+    'filter.typeLabel': '文件类型筛选',
+    'filter.all': '全部类型',
+    'filter.folder': '文件夹',
+    'filter.image': '图片',
+    'filter.video': '视频',
+    'filter.audio': '音频',
+    'filter.doc': '文档',
+    'filter.archive': '压缩包',
+    'filter.emptyTitle': '没有匹配的筛选结果',
+    'filter.emptyDesc': '当前目录下没有符合关键词或类型筛选的项目，可清除筛选或搜索整个云盘',
+    'filter.clearBtn': '清除筛选',
+    'sort.label': '排序方式',
+    'sort.toggleDir': '切换升序/降序',
+    'search.currentPlaceholder': '筛选当前目录...',
+    'search.globalTitle': '全盘搜索',
+    'search.globalPlaceholder': '搜索全盘文件名或路径...',
+    'search.currentScopeOnly': '仅当前目录',
+    'search.typePrompt': '输入关键词或选择类型开始搜索全盘',
+    'search.noResults': '未找到匹配的文件或文件夹',
+    'search.searchWholeDrive': '搜索整个云盘',
+    'search.openParentDir': '打开所在文件夹',
+    'upload.dropDescFolder': '支持同时拖入多个文件或整个文件夹，大于 512KB 自动分片上传',
+    'upload.conflictPolicyLabel': '同名文件处理',
+    'upload.conflictAsk': '每次询问',
+    'upload.conflictRename': '自动重命名保留两者',
+    'upload.conflictOverwrite': '直接覆盖',
+    'upload.conflictSkip': '跳过同名文件',
+    'upload.cancelAll': '取消全部上传',
+    'upload.chooseFolder': '选择文件夹',
+    'upload.miniProgress': '正在上传 {active} 个任务 · {pct}%',
+    'upload.cancelled': '已取消',
+    'upload.cancelItem': '取消此上传',
+    'upload.confirmOverwriteBatch': '发现 {n} 个同名文件（例如 {sample}）。点击「确定」覆盖，点击「取消」跳过冲突项。',
+    'upload.skippedConflicts': '已跳过 {n} 个同名冲突文件',
+    'upload.completedWithCancel': '已完成 {ok} 个，取消 {cancel} 个',
+    'download.preparingZip': '正在打包下载文件夹...',
+    'download.zipReady': '已打包 {count} 个文件并开始下载',
+    'preview.prevFile': '上一个',
+    'preview.nextFile': '下一个',
+    'preview.zoomToggle': '缩放图片',
+    'preview.zoomHint': '双击图片可放大或还原',
+    'preview.unsavedConfirm': '文本修改尚未保存，确定放弃更改并离开吗？',
+    'preview.unsavedBadge': '● 有未保存的修改',
+    'preview.mdPreviewBtn': '渲染预览',
+    'preview.mdSourceBtn': '源码编辑',
+    'clipboard.pillCopy': '已复制 {n} 项（来自 {src}）',
+    'clipboard.pillCut': '已剪切 {n} 项（来自 {src}）',
+    'clipboard.confirmTrashOne': '确定将 "{name}" 移入回收站？（可在回收站恢复）',
+    'clipboard.confirmTrashBatch': '确定将选中的 {n} 项移入回收站？（可在回收站恢复）',
+    'clipboard.copyingProgress': '正在复制 {n} 项...',
+    'move.modalTitle': '移动或复制到目录',
+    'move.parentDir': '上一级目录',
+    'move.copyHere': '复制到此',
+    'move.moveHere': '移动到此',
+    'move.selectItemsFirst': '请先选择要移动或复制的项目',
+    'move.summaryCount': '已选择 {n} 项，请浏览并进入目标文件夹',
+    'move.noSubfolders': '当前目录暂无子文件夹，可直接点击下方「移动到此」或「复制到此」',
+    'move.sameFolderHint': '目标目录与当前所在目录相同',
+    'move.movingProgress': '正在移动 {n} 项...',
+    'move.failed': '移动操作失败',
+    'move.partialFailed': '{n} 项操作失败：{msg}',
+    'move.success': '已移动至 {target}',
+    'trash.sidebarMenu': '回收站',
+    'trash.modalTitle': '回收站',
+    'trash.desc': '移入回收站的文件与文件夹可随时恢复，也可彻底清空以释放空间（存储空间将同步释放）。',
+    'trash.restoreAll': '全部恢复',
+    'trash.emptyBtn': '清空回收站',
+    'trash.emptyDesc': '回收站为空',
+    'trash.restoreBtn': '恢复',
+    'trash.purgeOne': '彻底删除',
+    'trash.movedUndoMsg': '已将 {n} 项移入回收站',
+    'trash.undoBtn': '撤销',
+    'trash.restoredCount': '已恢复 {n} 项',
+    'trash.restoreFailed': '恢复失败',
+    'trash.confirmPurgeOne': '确定彻底删除此项？彻底删除后无法再恢复。',
+    'trash.purgedMsg': '已彻底删除',
+    'trash.purgeFailed': '彻底删除失败',
+    'trash.confirmEmptyAll': '确定清空整个回收站并释放空间？此操作不可撤销。',
+    'trash.emptiedMsg': '回收站已清空',
+    'info.modalTitle': '详细信息',
+    'info.nameLabel': '名称',
+    'info.pathLabel': '路径',
+    'info.kindLabel': '类型',
+    'info.sizeLabel': '大小',
+    'info.contentsLabel': '包含内容',
+    'info.contentsValue': '{files} 个文件，{folders} 个子文件夹',
+    'info.createdAtLabel': '创建时间',
+    'info.storageModeLabel': '存储模式',
+    'info.storageDistributed': '分布式多节点存储',
+    'info.storageMainR2': '主 R2 存储桶',
+    'info.storageKeyLabel': '对象键',
+    'info.uploadedAtLabel': '上传时间',
+    'info.nodeDistTitle': '节点分片分布（共 {parts} 片）',
+    'share.qrTooLong': '链接过长，无法生成二维码',
+    'share.qrCaption': '扫码打开分享链接',
+    'nodes.weightLabel': '权重 (1-100)',
+    'nodes.tokenKeepHint': '编辑节点时密钥留空将保留原密钥',
+    'nodes.weightPrefix': '权重 {w}',
+    'nodes.editBtn': '编辑节点'
   }
 };
 
@@ -1998,6 +2204,150 @@ function renderHTML(content, title = '', lang = DEFAULT_LANG) {
   }
   @media (prefers-reduced-motion:reduce) { .file-card { animation:none; } }
 
+  /* ── Search, Filter & Grid Sort ── */
+  .filter-hidden { display: none !important; }
+  .dir-filter-bar {
+    display: flex; align-items: center; gap: 6px;
+    flex: 1 1 240px; min-width: 180px; max-width: 480px;
+  }
+  .dir-search-wrap {
+    flex: 1; min-width: 120px; position: relative;
+    display: flex; align-items: center;
+  }
+  .dir-search-wrap .material-icons-round {
+    position: absolute; left: 10px; font-size: 18px;
+    color: var(--on-surface-variant); pointer-events: none;
+  }
+  .dir-search-input {
+    width: 100%; height: 38px; padding: 0 12px 0 34px;
+    border: 1px solid var(--outline); border-radius: var(--radius-xl);
+    background: var(--surface); color: var(--on-surface);
+    font-size: 13px; outline: none; transition: border-color .15s, box-shadow .15s;
+  }
+  .dir-search-input:focus { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(26,115,232,.14); }
+  .dir-type-select {
+    height: 38px; padding: 0 10px; border: 1px solid var(--outline);
+    border-radius: var(--radius-xl); background: var(--surface);
+    color: var(--on-surface); font-size: 13px; cursor: pointer; outline: none;
+  }
+  .sort-control-group { display: inline-flex; align-items: center; gap: 2px; margin-right: 4px; }
+  .sort-th { cursor: pointer; user-select: none; }
+  .sort-th.active-sort { color: var(--primary); font-weight: 600; }
+  .clipboard-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 10px; border-radius: 999px;
+    background: var(--primary-light); color: var(--primary);
+    font-size: 12px; font-weight: 500; max-width: 240px;
+  }
+  .clipboard-pill .material-icons-round { font-size: 15px; }
+  .clipboard-pill-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .clipboard-pill-clear {
+    background: none; border: 0; color: inherit; cursor: pointer;
+    display: inline-flex; align-items: center; padding: 2px; border-radius: 50%;
+  }
+  .clipboard-pill-clear:hover { background: rgba(26,115,232,.15); }
+  .drop-target-hover {
+    outline: 2px dashed var(--primary) !important;
+    background: var(--primary-light) !important;
+  }
+
+  /* ── Global Drop Overlay & Mini Progress Bar ── */
+  .global-drop-overlay {
+    position: fixed; inset: 0; z-index: 450;
+    background: rgba(26,115,232,.14); backdrop-filter: blur(6px);
+    display: none; align-items: center; justify-content: center;
+    padding: 24px; pointer-events: all;
+  }
+  .global-drop-overlay.open { display: flex; }
+  .global-drop-card {
+    background: var(--surface); border: 2px dashed var(--primary);
+    border-radius: 24px; padding: 40px 48px; text-align: center;
+    box-shadow: var(--shadow-3); max-width: 420px; pointer-events: none;
+  }
+  .global-drop-card .material-icons-round { font-size: 56px; color: var(--primary); margin-bottom: 10px; }
+  .global-drop-card h3 { font-size: 18px; margin-bottom: 6px; }
+  .global-drop-card p { font-size: 13px; color: var(--on-surface-variant); }
+  .upload-mini-bar {
+    position: fixed; right: 20px; bottom: 20px; z-index: 360;
+    display: none; align-items: center; gap: 10px;
+    background: var(--surface); border: 1px solid var(--outline);
+    border-radius: 16px; box-shadow: var(--shadow-3);
+    padding: 10px 14px; min-width: 260px; max-width: calc(100vw - 32px); cursor: pointer;
+  }
+  .upload-mini-bar.open { display: flex; }
+  .upload-mini-bar .material-icons-round { color: var(--primary); }
+  .upload-mini-main { flex: 1; min-width: 0; }
+  .upload-mini-text { font-size: 12px; font-weight: 500; margin-bottom: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .upload-mini-track { height: 5px; border-radius: 4px; background: var(--outline); overflow: hidden; }
+  .upload-mini-fill { height: 100%; width: 0%; background: var(--primary); transition: width .2s; }
+  .upload-policy-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 12px 0; flex-wrap: wrap; }
+  .upload-policy-select { width: auto; min-width: 190px; height: 38px; padding: 4px 10px; }
+  .progress-item-right { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; }
+  .progress-cancel-btn { width: 24px !important; height: 24px !important; color: var(--on-surface-variant); }
+  .progress-cancel-btn .material-icons-round { font-size: 16px !important; }
+
+  /* ── Move, Trash, Global Search, Info, QR Modals ── */
+  .move-summary { font-size: 13px; color: var(--on-surface-variant); margin-bottom: 10px; }
+  .move-path-bar { display: flex; align-items: center; gap: 8px; padding: 6px 10px; background: var(--background); border: 1px solid var(--outline); border-radius: 12px; margin-bottom: 10px; }
+  .move-current-path { flex: 1; min-width: 0; font-family: ui-monospace, monospace; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .move-mkdir-btn { height: 32px; padding: 0 12px; font-size: 12px; }
+  .move-folder-list, .trash-list, .search-results-list { display: flex; flex-direction: column; gap: 6px; max-height: 320px; overflow-y: auto; }
+  .move-folder-row {
+    display: flex; align-items: center; gap: 10px; width: 100%; text-align: left;
+    padding: 10px 12px; border: 1px solid var(--outline); border-radius: 10px;
+    background: var(--surface); color: var(--on-surface); cursor: pointer; font-size: 14px;
+  }
+  .move-folder-row:hover:not(:disabled) { background: var(--primary-light); border-color: var(--primary); }
+  .move-folder-row:disabled, .move-folder-row.disabled { opacity: .45; cursor: not-allowed; }
+  .move-folder-row .move-arrow { margin-left: auto; color: var(--on-surface-variant); font-size: 18px; }
+  .trash-row, .search-result-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 10px 12px; border: 1px solid var(--outline); border-radius: 12px;
+    background: var(--background);
+  }
+  .trash-row-main, .search-result-main { flex: 1; min-width: 0; cursor: pointer; }
+  .trash-row-title, .search-result-title { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .trash-row-meta, .search-result-path { font-size: 12px; color: var(--on-surface-variant); margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .trash-row-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+  .trash-row-actions .btn-outlined { height: 32px; padding: 0 12px; font-size: 12px; }
+  .global-search-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+  .global-search-controls .text-field[type="search"] { flex: 1 1 200px; }
+  .search-scope-check { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--on-surface-variant); cursor: pointer; }
+  .search-result-row:hover { border-color: var(--primary); background: var(--primary-light); }
+  .search-empty-hint { padding: 24px 12px; text-align: center; font-size: 13px; color: var(--on-surface-variant); }
+  .info-kv-list { display: flex; flex-direction: column; gap: 8px; }
+  .info-kv-row { display: flex; gap: 12px; padding: 8px 10px; border-radius: 10px; background: var(--background); font-size: 13px; }
+  .info-kv-key { width: 104px; flex-shrink: 0; color: var(--on-surface-variant); font-weight: 500; }
+  .info-kv-val { flex: 1; min-width: 0; word-break: break-all; }
+  .info-dist-title { font-size: 13px; font-weight: 600; margin: 14px 0 8px; }
+  .info-dist-list { display: flex; flex-direction: column; gap: 6px; }
+  .info-dist-row { display: flex; justify-content: space-between; font-size: 12px; padding: 6px 10px; border-radius: 8px; background: var(--background); }
+  .share-qr-panel { margin-top: 12px; padding: 12px; border-radius: 14px; background: var(--background); display: none; flex-direction: column; align-items: center; gap: 8px; border: 1px solid var(--outline); }
+  .share-qr-caption { font-size: 12px; color: var(--on-surface-variant); }
+
+  /* ── Preview Zoom, Nav & Markdown Rendered View ── */
+  .preview-counter { font-size: 12px; color: var(--on-surface-variant); padding: 2px 8px; border-radius: 999px; background: var(--background); font-variant-numeric: tabular-nums; flex-shrink: 0; }
+  .preview-body.is-zoomed { overflow: auto; align-items: flex-start; justify-content: flex-start; }
+  img.preview-zoom-img { max-width: 100%; max-height: 100%; object-fit: contain; cursor: zoom-in; transition: transform .15s; }
+  img.preview-zoom-img.zoomed { max-width: none; max-height: none; cursor: zoom-out; }
+  .markdown-preview { flex: 1; min-height: 0; overflow: auto; padding: 20px 24px; line-height: 1.7; font-size: 14px; color: var(--on-surface); text-align: left; }
+  .markdown-preview h1, .markdown-preview h2, .markdown-preview h3 { margin: 16px 0 8px; font-weight: 600; }
+  .markdown-preview p { margin: 6px 0; }
+  .markdown-preview ul { margin: 8px 0 8px 20px; }
+  .markdown-preview li { margin: 4px 0; }
+  .markdown-preview blockquote { margin: 8px 0; padding: 6px 12px; border-left: 3px solid var(--primary); background: var(--background); color: var(--on-surface-variant); }
+  .markdown-preview pre.md-pre { padding: 12px; border-radius: 10px; background: var(--background); border: 1px solid var(--outline); overflow-x: auto; font: 13px/1.5 ui-monospace, monospace; margin: 10px 0; }
+  .markdown-preview code.md-inline-code { padding: 2px 6px; border-radius: 5px; background: var(--background); font: 13px ui-monospace, monospace; }
+  .markdown-preview a { color: var(--primary); }
+  .markdown-preview hr { border: 0; border-top: 1px solid var(--outline); margin: 14px 0; }
+  .md-spacer { height: 6px; }
+  body.theme-hollow .dir-search-input, body.theme-hollow .dir-type-select, body.theme-hollow .upload-mini-bar { background: var(--glass-bg-strong); backdrop-filter: var(--glass-blur); border-color: var(--glass-border); }
+  @media (max-width: 768px) {
+    .dir-filter-bar { order: 3; max-width: 100%; flex: 1 1 100%; }
+    .toolbar-right { margin-left: auto; }
+    .sort-control-group .dir-type-select { max-width: 96px; }
+  }
+
   /* ── Version Update Badge ── */
   .version-info {
     display: inline-flex; align-items: center; gap: 6px;
@@ -2069,7 +2419,7 @@ ${content}
     <span class="version-tooltip" id="versionTooltip">
       <div class="version-tooltip-title">${escapeHtml(t(activeLang, 'version.tooltipTitle'))}</div>
       <div class="version-tooltip-body" id="versionTooltipBody">${escapeHtml(t(activeLang, 'version.checking'))}</div>
-      <a class="version-tooltip-link" id="versionTooltipLink" href="https://github.com/HandsomeMJZ/R2-Cloud-Drive" target="_blank" rel="noopener noreferrer">${escapeHtml(t(activeLang, 'version.viewGithub'))}</a>
+      <a class="version-tooltip-link" id="versionTooltipLink" href="https://github.com/marker1111014/R2-Cloud-Drive" target="_blank" rel="noopener noreferrer">${escapeHtml(t(activeLang, 'version.viewGithub'))}</a>
     </span>
   </span>
   <span class="foot-bar-sep">|</span>
@@ -2088,7 +2438,17 @@ ${content}
     <div class="preview-header">
       <span class="material-icons-round" style="color:var(--primary)">visibility</span>
       <span class="preview-title" id="previewTitle">${escapeHtml(t(activeLang, 'preview.title'))}</span>
+      <span class="preview-counter" id="previewCounter" style="display:none"></span>
       <div class="preview-header-actions">
+        <button class="icon-btn" id="previewPrevBtn" style="display:none" title="${escapeAttr(t(activeLang, 'preview.prevFile'))}" onclick="navigatePreview(-1)">
+          <span class="material-icons-round">chevron_left</span>
+        </button>
+        <button class="icon-btn" id="previewNextBtn" style="display:none" title="${escapeAttr(t(activeLang, 'preview.nextFile'))}" onclick="navigatePreview(1)">
+          <span class="material-icons-round">chevron_right</span>
+        </button>
+        <button class="icon-btn" id="previewZoomBtn" style="display:none" title="${escapeAttr(t(activeLang, 'preview.zoomToggle'))}" onclick="togglePreviewImageZoom()">
+          <span class="material-icons-round">zoom_in</span>
+        </button>
         <button class="icon-btn" id="previewDlBtn" title="${escapeAttr(t(activeLang, 'drive.download'))}" onclick="doPreviewDownload()">
           <span class="material-icons-round">download</span>
         </button>
@@ -2116,6 +2476,9 @@ ${content}
   <div class="context-menu-item" onclick="ctxPaste()">
     <span class="material-icons-round">content_paste</span><span>${escapeHtml(t(activeLang, 'drive.paste'))}</span>
   </div>
+  <div class="context-menu-item" onclick="ctxMove()">
+    <span class="material-icons-round">drive_file_move</span><span>${escapeHtml(t(activeLang, 'drive.moveTo'))}</span>
+  </div>
   <div class="context-menu-item" onclick="ctxShare()">
     <span class="material-icons-round">ios_share</span><span>${escapeHtml(t(activeLang, 'ctx.shareSettings'))}</span>
   </div>
@@ -2131,6 +2494,9 @@ ${content}
   </div>
   <div class="context-menu-item" onclick="ctxCopyLink()">
     <span class="material-icons-round">link</span><span>${escapeHtml(t(activeLang, 'ctx.copyLink'))}</span>
+  </div>
+  <div class="context-menu-item" onclick="ctxInfo()">
+    <span class="material-icons-round">info</span><span>${escapeHtml(t(activeLang, 'info.modalTitle'))}</span>
   </div>
   <div class="context-menu-divider"></div>
   <div class="context-menu-item danger" onclick="ctxDelete()">
@@ -2411,7 +2777,12 @@ function setView(mode) {
   document.querySelectorAll('.view-toggle-btn').forEach(b => b.classList.toggle('active', b.dataset.view === mode));
   const grid = document.getElementById('fileGrid');
   const list = document.getElementById('fileList');
-  if (grid && list) { grid.style.display = mode === 'grid' ? '' : 'none'; list.style.display = mode === 'list' ? '' : 'none'; }
+  const filterEmpty = document.getElementById('filterEmptyState');
+  const hideForEmpty = filterEmpty && filterEmpty.style.display !== 'none';
+  if (grid && list) {
+    grid.style.display = !hideForEmpty && mode === 'grid' ? '' : 'none';
+    list.style.display = !hideForEmpty && mode === 'list' ? '' : 'none';
+  }
   syncSelectionDom();
   if (typeof observeMediaThumbnails === 'function') observeMediaThumbnails();
 }
@@ -2646,13 +3017,87 @@ let previewPath = '';
 let previewName = '';
 let previewOriginalEtag = '';
 let previewLoadSeq = 0;
+let previewPlaylist = [];
+let previewIndex = -1;
+let previewImageZoomed = false;
+let codeOriginalText = '';
+let codeDirty = false;
+let markdownRenderedMode = false;
+
+function isCodeEditorDirty() {
+  return !!document.getElementById('previewOverlay')?.classList.contains('open') && codeDirty;
+}
+function confirmDiscardDirtyCode() {
+  if (!isCodeEditorDirty()) return true;
+  return confirm(tr('preview.unsavedConfirm'));
+}
+
+function buildPreviewPlaylist() {
+  const seen = new Set();
+  const list = [];
+  const prefix = window.__shareId ? '' : (currentPath === '' && location.pathname.startsWith('/shared') ? 'shared' : (location.pathname.startsWith('/shared') ? ('shared/' + currentPath) : currentPath));
+  const useGrid = viewMode !== 'list' && document.getElementById('fileGrid');
+  const selector = useGrid ? '#fileGrid .file-card[data-kind="file"]:not(.filter-hidden)' : '#fileList tbody tr[data-kind="file"]:not(.filter-hidden)';
+  document.querySelectorAll(selector).forEach(el => {
+    const name = el.dataset.name || '';
+    if (!name || seen.has(name) || !getPreviewType(name)) return;
+    seen.add(name);
+    let itemPath = name;
+    if (window.__shareId) {
+      itemPath = currentPath ? (currentPath + '/' + name) : name;
+    } else if (location.pathname.startsWith('/shared')) {
+      const sp = new URLSearchParams(location.search).get('path') || '';
+      itemPath = 'shared/' + (sp ? sp + '/' + name : name);
+    } else {
+      itemPath = currentPath ? (currentPath + '/' + name) : name;
+    }
+    list.push({ path: itemPath, name });
+  });
+  return list;
+}
+
+function updatePreviewNavUi() {
+  const prevBtn = document.getElementById('previewPrevBtn');
+  const nextBtn = document.getElementById('previewNextBtn');
+  const counterEl = document.getElementById('previewCounter');
+  const hasMultiple = previewPlaylist.length > 1 && previewIndex >= 0;
+  if (prevBtn) {
+    prevBtn.style.display = hasMultiple ? '' : 'none';
+    prevBtn.disabled = !hasMultiple || previewIndex <= 0;
+  }
+  if (nextBtn) {
+    nextBtn.style.display = hasMultiple ? '' : 'none';
+    nextBtn.disabled = !hasMultiple || previewIndex >= previewPlaylist.length - 1;
+  }
+  if (counterEl) {
+    counterEl.style.display = hasMultiple ? '' : 'none';
+    counterEl.textContent = hasMultiple ? ((previewIndex + 1) + ' / ' + previewPlaylist.length) : '';
+  }
+}
+
+function setPreviewImageZoom(zoomed) {
+  previewImageZoomed = !!zoomed;
+  const body = document.getElementById('previewBody');
+  const img = body?.querySelector('img.preview-zoom-img');
+  const zoomBtn = document.getElementById('previewZoomBtn');
+  if (body) body.classList.toggle('is-zoomed', previewImageZoomed);
+  if (img) img.classList.toggle('zoomed', previewImageZoomed);
+  if (zoomBtn) {
+    const icon = zoomBtn.querySelector('.material-icons-round');
+    if (icon) icon.textContent = previewImageZoomed ? 'zoom_out' : 'zoom_in';
+  }
+}
+
+function togglePreviewImageZoom() {
+  setPreviewImageZoom(!previewImageZoomed);
+}
 
 function getPreviewType(name) {
   const ext = name.split('.').pop()?.toLowerCase() || '';
   const imageExts = ['jpg','jpeg','png','gif','webp','avif','svg','bmp','ico'];
   const videoExts = ['mp4','webm','ogg','avi','mov','m4v','mkv'];
   const audioExts = ['mp3','wav','flac','aac','m4a','opus'];
-  const textExts = ['txt','md','html','css','js','ts','py','java','c','cpp','h','hpp','go','rs','rb','php','json','xml','yaml','yml','log','sh','bash','sql','conf','ini','cfg','toml','env','gitignore','Makefile','Dockerfile','cmake','gradle','svelte','vue','jsx','tsx','mjs','cjs'];
+  const textExts = ['txt','md','markdown','html','css','js','ts','py','java','c','cpp','h','hpp','go','rs','rb','php','json','xml','yaml','yml','log','sh','bash','sql','conf','ini','cfg','toml','env','gitignore','Makefile','Dockerfile','cmake','gradle','svelte','vue','jsx','tsx','mjs','cjs'];
   if (imageExts.includes(ext)) return 'image';
   if (videoExts.includes(ext)) return 'video';
   if (audioExts.includes(ext)) return 'audio';
@@ -2665,24 +3110,50 @@ function getPreviewType(name) {
 function openPreview(path, name) {
   previewPath = path;
   previewName = name;
+  previewPlaylist = buildPreviewPlaylist();
+  previewIndex = previewPlaylist.findIndex(item => item.path === path || item.name === name);
   const overlay = document.getElementById('previewOverlay');
   document.getElementById('previewTitle').textContent = name;
   overlay.classList.add('open');
+  updatePreviewNavUi();
   loadPreview(path, name);
 }
 
+function navigatePreview(delta) {
+  if (!previewPlaylist.length || previewIndex < 0) return;
+  const nextIdx = previewIndex + delta;
+  if (nextIdx < 0 || nextIdx >= previewPlaylist.length) return;
+  if (!confirmDiscardDirtyCode()) return;
+  const target = previewPlaylist[nextIdx];
+  previewIndex = nextIdx;
+  previewPath = target.path;
+  previewName = target.name;
+  document.getElementById('previewTitle').textContent = target.name;
+  updatePreviewNavUi();
+  loadPreview(target.path, target.name);
+}
+
 function closePreview() {
+  if (!confirmDiscardDirtyCode()) return;
   previewLoadSeq++;
+  codeDirty = false;
+  codeOriginalText = '';
+  previewImageZoomed = false;
   const overlay = document.getElementById('previewOverlay');
   if (!overlay || !overlay.classList.contains('open')) return;
   overlay.classList.remove('open');
   const body = document.getElementById('previewBody');
   if (body) {
+    body.classList.remove('is-zoomed');
     body.innerHTML = '<div class="preview-loading"><span class="material-icons-round" style="font-size:48px;opacity:.4">hourglass_empty</span><p>' + escapeHtml(tr('common.loading')) + '</p></div>';
   }
+  const zoomBtn = document.getElementById('previewZoomBtn');
+  if (zoomBtn) zoomBtn.style.display = 'none';
   previewPath = '';
   previewName = '';
   previewOriginalEtag = '';
+  previewPlaylist = [];
+  previewIndex = -1;
 }
 
 function doPreviewDownload() {
@@ -2698,12 +3169,20 @@ function loadPreview(path, name) {
   var reqSeq = ++previewLoadSeq;
   var type = getPreviewType(name);
   var url = downloadUrl(path, type === 'pdf');
+  codeDirty = false;
+  codeOriginalText = '';
+  setPreviewImageZoom(false);
+  var zoomBtn = document.getElementById('previewZoomBtn');
+  if (zoomBtn) zoomBtn.style.display = type === 'image' ? '' : 'none';
   body.innerHTML = '';
 
   if (type === 'image') {
     var img = document.createElement('img');
+    img.className = 'preview-zoom-img';
     img.src = url;
     img.alt = name;
+    img.title = tr('preview.zoomHint');
+    img.ondblclick = togglePreviewImageZoom;
     img.onerror = function() {
       body.innerHTML = '<div class="preview-unavailable"><span class="material-icons-round">broken_image</span><h3>' + escapeHtml(tr('preview.imgFailTitle')) + '</h3><p>' + escapeHtml(tr('preview.imgFailDesc')) + '</p></div>';
     };
@@ -2763,10 +3242,93 @@ function loadPreview(path, name) {
 
 function codeLanguage(name) {
   const ext = (name.split('.').pop() || '').toLowerCase();
+  if (ext === 'markdown') return 'md';
   if (['js','ts','jsx','tsx','mjs','cjs','java','c','cpp','h','hpp','go','rs','rb','php','py','sh','bash'].includes(ext)) return 'code';
   if (['json','yaml','yml','toml','ini','cfg','conf','env'].includes(ext)) return 'config';
   if (['html','xml','svg','css','md','txt','log','sql'].includes(ext)) return ext;
   return 'text';
+}
+function renderMarkdownSafeHtml(rawText) {
+  const safe = escapeHtml(String(rawText || '').replace(/\\r\\n?/g, '\\n'));
+  const codeBlocks = [];
+  const fenceToken = '\\u0000CODEBLK_';
+  const withBlocks = safe.replace(/\\x60\\x60\\x60[^\\n]*\\n([\\s\\S]*?)\\x60\\x60\\x60/g, (_, body) => {
+    const idx = codeBlocks.push('<pre class="md-pre"><code>' + body + '</code></pre>') - 1;
+    return fenceToken + idx + '\\u0000';
+  });
+  const formatInline = (line) => {
+    let s = line;
+    s = s.replace(/\\x60([^\\x60\\n]+)\\x60/g, '<code class="md-inline-code">$1</code>');
+    s = s.replace(/\\*\\*([^\\n*]+?)\\*\\*/g, '<strong>$1</strong>');
+    s = s.replace(/\\*([^\\n*]+?)\\*/g, '<em>$1</em>');
+    s = s.replace(/\\[([^\\]]+)\\]\\(([^)\\s]+)\\)/g, (_, label, href) => {
+      const cleanHref = href.replace(/&amp;/g, '&').trim();
+      const safeHref = /^(https?:\\/\\/|\\/|#)/i.test(cleanHref) ? escapeHtml(cleanHref) : '#';
+      return '<a href="' + safeHref + '" target="_blank" rel="noopener noreferrer">' + label + '</a>';
+    });
+    return s;
+  };
+  const lines = withBlocks.split('\\n');
+  const html = [];
+  let inList = false;
+  for (const line of lines) {
+    if (line.startsWith(fenceToken)) {
+      if (inList) { html.push('</ul>'); inList = false; }
+      const idx = parseInt(line.slice(fenceToken.length), 10);
+      html.push(codeBlocks[idx] || '');
+      continue;
+    }
+    const hMatch = line.match(/^(#{1,6})\\s+(.+)$/);
+    if (hMatch) {
+      if (inList) { html.push('</ul>'); inList = false; }
+      const lvl = hMatch[1].length;
+      html.push('<h' + lvl + '>' + formatInline(hMatch[2]) + '</h' + lvl + '>');
+      continue;
+    }
+    if (/^\\s*([-*_])\\1{2,}\\s*$/.test(line)) {
+      if (inList) { html.push('</ul>'); inList = false; }
+      html.push('<hr>');
+      continue;
+    }
+    const bqMatch = line.match(/^&gt;\\s?(.*)$/);
+    if (bqMatch) {
+      if (inList) { html.push('</ul>'); inList = false; }
+      html.push('<blockquote>' + formatInline(bqMatch[1]) + '</blockquote>');
+      continue;
+    }
+    const liMatch = line.match(/^\\s*[-*+]\\s+(.+)$/);
+    if (liMatch) {
+      if (!inList) { html.push('<ul>'); inList = true; }
+      html.push('<li>' + formatInline(liMatch[1]) + '</li>');
+      continue;
+    }
+    if (inList) { html.push('</ul>'); inList = false; }
+    if (!line.trim()) {
+      html.push('<div class="md-spacer"></div>');
+    } else {
+      html.push('<p>' + formatInline(line) + '</p>');
+    }
+  }
+  if (inList) html.push('</ul>');
+  return html.join('');
+}
+function toggleMarkdownPreview() {
+  const mdView = document.getElementById('markdownPreviewBody');
+  const codeSurface = document.getElementById('codeSurface');
+  const textarea = document.getElementById('codeTextarea');
+  const toggleBtn = document.getElementById('mdToggleBtn');
+  if (!mdView || !codeSurface || !textarea) return;
+  markdownRenderedMode = !markdownRenderedMode;
+  if (markdownRenderedMode) {
+    mdView.innerHTML = renderMarkdownSafeHtml(textarea.value);
+    mdView.style.display = 'block';
+    codeSurface.style.display = 'none';
+    if (toggleBtn) toggleBtn.textContent = tr('preview.mdSourceBtn');
+  } else {
+    mdView.style.display = 'none';
+    codeSurface.style.display = '';
+    if (toggleBtn) toggleBtn.textContent = tr('preview.mdPreviewBtn');
+  }
 }
 function highlightCode(text, lang) {
   const source = String(text || '');
@@ -2799,13 +3361,27 @@ function renderCodeEditor(text, name, readonly) {
   const body = document.getElementById('previewBody');
   if (!body) return;
   const lang = codeLanguage(name);
+  const isMd = lang === 'md';
+  markdownRenderedMode = false;
+  codeOriginalText = String(text || '');
+  codeDirty = false;
   body.innerHTML = '<div class="code-editor">'
     + '<div class="code-toolbar"><span>' + escapeHtml(tr('preview.plainTextPrefix')) + escapeHtml(lang) + '</span><span class="code-status" id="codeStatus">' + escapeHtml(readonly ? tr('preview.readOnlyHint') : tr('preview.editableHint')) + '</span>'
+    + (isMd ? '<button class="btn-outlined" id="mdToggleBtn" type="button" onclick="toggleMarkdownPreview()">' + escapeHtml(tr('preview.mdPreviewBtn')) + '</button>' : '')
     + (readonly ? '' : '<button class="btn-outlined" onclick="saveCodeEditor()"><span class="material-icons-round">save</span> ' + escapeHtml(tr('common.save')) + '</button>')
-    + '</div><div class="code-surface"><pre id="codeHighlight"></pre><textarea id="codeTextarea" spellcheck="false" ' + (readonly ? 'readonly' : '') + '></textarea></div></div>';
+    + '</div><div class="code-surface" id="codeSurface"><pre id="codeHighlight"></pre><textarea id="codeTextarea" spellcheck="false" ' + (readonly ? 'readonly' : '') + '></textarea></div>'
+    + (isMd ? '<div class="markdown-preview" id="markdownPreviewBody" style="display:none"></div>' : '')
+    + '</div>';
   const textarea = document.getElementById('codeTextarea');
   const pre = document.getElementById('codeHighlight');
-  const sync = () => { pre.innerHTML = highlightCode(textarea.value, lang) + '\\n'; pre.scrollTop = textarea.scrollTop; pre.scrollLeft = textarea.scrollLeft; };
+  const status = document.getElementById('codeStatus');
+  const sync = () => {
+    codeDirty = !readonly && textarea.value !== codeOriginalText;
+    if (status && !readonly && codeDirty) status.textContent = tr('preview.unsavedBadge');
+    pre.innerHTML = highlightCode(textarea.value, lang) + '\\n';
+    pre.scrollTop = textarea.scrollTop;
+    pre.scrollLeft = textarea.scrollLeft;
+  };
   textarea.value = text;
   textarea.addEventListener('input', sync);
   textarea.addEventListener('scroll', sync);
@@ -2826,6 +3402,8 @@ async function saveCodeEditor() {
     const data = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(data.error || tr('preview.saveFailed'));
     previewOriginalEtag = data.etag || '';
+    codeOriginalText = textarea.value;
+    codeDirty = false;
     status.textContent = tr('preview.savedAt', { time: new Date().toLocaleTimeString() });
     showSnackbar(tr('preview.fileSaved'));
   } catch (err) {
@@ -2834,10 +3412,26 @@ async function saveCodeEditor() {
   }
 }
 
-// ── Selection ──
-// ── File Click: single click selects, double click previews (or downloads for unsupported types)
+// ── Selection & Touch Navigation ──
+function isTouchPrimary() {
+  try {
+    return Boolean((window.matchMedia && window.matchMedia('(pointer: coarse)').matches) || (navigator.maxTouchPoints > 0 && window.innerWidth <= 1024));
+  } catch { return false; }
+}
+
+// ── File Click: single click selects (or opens on touch when nothing selected), double click previews/downloads
 function handleFileClick(event, name) {
   if (event.target.closest('.row-check, .icon-btn, button, a')) return;
+  if (!event.ctrlKey && !event.metaKey && selectedFiles.size === 0 && isTouchPrimary()) {
+    const path = currentPath ? currentPath + '/' + name : name;
+    if (getPreviewType(name)) {
+      openPreview(path, name);
+    } else {
+      const size = Number(event.currentTarget?.dataset.size || getFileSizeByName(name) || 0);
+      startDownload(path, size);
+    }
+    return;
+  }
   if (event.detail === 1) {
     toggleSelect(name, event.currentTarget);
   } else if (event.detail === 2) {
@@ -2852,11 +3446,15 @@ function handleFileClick(event, name) {
   }
 }
 
-// ── Folder Click: single click selects, double click navigates
+// ── Folder Click: single click selects on desktop (opens directly on touch when nothing selected), double click navigates
 function handleFolderClick(event, name, href) {
   if (event.target.closest('.row-check, .icon-btn, button, a')) return;
   if (event.ctrlKey || event.metaKey) {
     toggleSelect(name, event.currentTarget);
+    return;
+  }
+  if (selectedFiles.size === 0 && isTouchPrimary()) {
+    location.href = href;
     return;
   }
   // Check if this is a single click or part of a double click
@@ -2887,7 +3485,9 @@ function syncSelectionDom() {
 }
 function selectableItems() {
   const names = new Set();
-  document.querySelectorAll('.file-card[data-name], .file-list tr[data-name]').forEach(el => { if (el.dataset.name) names.add(el.dataset.name); });
+  document.querySelectorAll('.file-card[data-name], .file-list tr[data-name]').forEach(el => {
+    if (el.dataset.name && !el.classList.contains('filter-hidden')) names.add(el.dataset.name);
+  });
   return [...names];
 }
 function toggleSelectAll() {
@@ -2926,6 +3526,23 @@ function updateSelectionBar() {
 function setPasteButtonsDisabled(disabled) {
   document.querySelectorAll('#pasteBtn, #pasteBtnIsland').forEach(btn => { btn.disabled = !!disabled; });
 }
+function updateClipboardPill() {
+  const pill = document.getElementById('clipboardPill');
+  if (!pill) return;
+  const n = Array.isArray(clipboard?.items) ? clipboard.items.length : 0;
+  if (!n) {
+    pill.style.display = 'none';
+    return;
+  }
+  pill.style.display = 'inline-flex';
+  const icon = document.getElementById('clipboardPillIcon');
+  const text = document.getElementById('clipboardPillText');
+  if (icon) icon.textContent = clipboard.action === 'cut' ? 'content_cut' : 'content_copy';
+  if (text) {
+    const key = clipboard.action === 'cut' ? 'clipboard.pillCut' : 'clipboard.pillCopy';
+    text.textContent = tr(key, { n, src: '/' + (clipboard.sourcePath || '') });
+  }
+}
 function updateActionBar() {
   const bar = document.getElementById('actionBar');
   if (!bar) return;
@@ -2934,6 +3551,7 @@ function updateActionBar() {
   if (countEl) countEl.textContent = n > 0 ? tr('drive.actionSelectedCount', { n }) : tr('drive.unselected');
   // Update paste button state (check clipboard in memory)
   setPasteButtonsDisabled(!clipboard.items.length);
+  updateClipboardPill();
   syncSelectionDom();
 }
 
@@ -2945,6 +3563,7 @@ async function checkClipboardFromStore() {
     if (data && Array.isArray(data.items) && data.items.length > 0) {
       clipboard = { items: data.items, action: data.action || null, sourcePath: data.sourcePath || '' };
       setPasteButtonsDisabled(false);
+      updateClipboardPill();
       syncSelectionDom();
     }
   } catch(e) { /* ignore */ }
@@ -3108,12 +3727,14 @@ async function pasteFiles() {
       clipboard.items = failed.map(item => item.name).filter(Boolean);
       await saveClipboard();
       showSnackbar(tr('clipboard.pastePartial', { n: failed.length }));
-      setTimeout(() => location.reload(), 600);
+      if (typeof refreshDriveView === 'function') await refreshDriveView({ silent: true });
+      else location.reload();
     } else {
       if (action === 'cut') await clearClipboard();
       else updateActionBar();
       showSnackbar(tr('clipboard.pasteDone'));
-      setTimeout(() => location.reload(), 600);
+      if (typeof refreshDriveView === 'function') await refreshDriveView({ silent: true });
+      else location.reload();
     }
   } catch(e) {
     showSnackbar(tr('clipboard.pasteFailed'));
@@ -3198,7 +3819,8 @@ async function submitRenameModal() {
     renameInFlight = false;
     closeRenameModal();
     showSnackbar(tr('clipboard.renamed'));
-    location.reload();
+    if (typeof refreshDriveView === 'function') await refreshDriveView({ silent: true });
+    else location.reload();
   } catch (err) {
     const msg = err?.message || tr('clipboard.renameFailed');
     if (errEl) errEl.textContent = msg;
@@ -3267,6 +3889,167 @@ function triggerBrowserDownload(path) {
   a.remove();
 }
 
+let zipCrcTable = null;
+function computeCrc32(u8) {
+  if (!zipCrcTable) {
+    zipCrcTable = new Uint32Array(256);
+    for (let i = 0; i < 256; i++) {
+      let c = i;
+      for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+      zipCrcTable[i] = c >>> 0;
+    }
+  }
+  let crc = 0xFFFFFFFF;
+  for (let i = 0; i < u8.length; i++) crc = zipCrcTable[(crc ^ u8[i]) & 0xFF] ^ (crc >>> 8);
+  return (crc ^ 0xFFFFFFFF) >>> 0;
+}
+
+function buildZipBlob(entries) {
+  const enc = new TextEncoder();
+  const localParts = [];
+  const centralParts = [];
+  let offset = 0;
+  const now = new Date();
+  const dosTime = ((now.getHours() & 31) << 11) | ((now.getMinutes() & 63) << 5) | ((now.getSeconds() >> 1) & 31);
+  const dosDate = (((Math.max(1980, now.getFullYear()) - 1980) & 127) << 9) | (((now.getMonth() + 1) & 15) << 5) | (now.getDate() & 31);
+
+  for (const entry of entries) {
+    const nameBytes = enc.encode(String(entry.name || 'file'));
+    const data = entry.data instanceof Uint8Array ? entry.data : new Uint8Array(entry.data || 0);
+    const crc = computeCrc32(data);
+
+    const lh = new ArrayBuffer(30 + nameBytes.length);
+    const lv = new DataView(lh);
+    lv.setUint32(0, 0x04034b50, true);
+    lv.setUint16(4, 20, true);
+    lv.setUint16(6, 0x0800, true);
+    lv.setUint16(8, 0, true);
+    lv.setUint16(10, dosTime, true);
+    lv.setUint16(12, dosDate, true);
+    lv.setUint32(14, crc, true);
+    lv.setUint32(18, data.byteLength, true);
+    lv.setUint32(22, data.byteLength, true);
+    lv.setUint16(26, nameBytes.length, true);
+    lv.setUint16(28, 0, true);
+    new Uint8Array(lh, 30).set(nameBytes);
+
+    const cd = new ArrayBuffer(46 + nameBytes.length);
+    const cv = new DataView(cd);
+    cv.setUint32(0, 0x02014b50, true);
+    cv.setUint16(4, 20, true);
+    cv.setUint16(6, 20, true);
+    cv.setUint16(8, 0x0800, true);
+    cv.setUint16(10, 0, true);
+    cv.setUint16(12, dosTime, true);
+    cv.setUint16(14, dosDate, true);
+    cv.setUint32(16, crc, true);
+    cv.setUint32(20, data.byteLength, true);
+    cv.setUint32(24, data.byteLength, true);
+    cv.setUint16(28, nameBytes.length, true);
+    cv.setUint16(30, 0, true);
+    cv.setUint16(32, 0, true);
+    cv.setUint16(34, 0, true);
+    cv.setUint16(36, 0, true);
+    cv.setUint32(38, 0, true);
+    cv.setUint32(42, offset, true);
+    new Uint8Array(cd, 46).set(nameBytes);
+
+    localParts.push(new Uint8Array(lh), data);
+    centralParts.push(new Uint8Array(cd));
+    offset += 30 + nameBytes.length + data.byteLength;
+  }
+
+  let cdSize = 0;
+  for (const part of centralParts) cdSize += part.byteLength;
+  const eocd = new ArrayBuffer(22);
+  const ev = new DataView(eocd);
+  ev.setUint32(0, 0x06054b50, true);
+  ev.setUint16(4, 0, true);
+  ev.setUint16(6, 0, true);
+  ev.setUint16(8, entries.length, true);
+  ev.setUint16(10, entries.length, true);
+  ev.setUint32(12, cdSize, true);
+  ev.setUint32(16, offset, true);
+  ev.setUint16(20, 0, true);
+
+  return new Blob([...localParts, ...centralParts, new Uint8Array(eocd)], { type: 'application/zip' });
+}
+
+async function collectRecursiveListForZip(folderPath, zipPrefix) {
+  const collected = [];
+  const res = await fetch('/api/list?path=' + encodeURIComponent(folderPath));
+  if (!res.ok) return collected;
+  const data = await res.json().catch(() => ({}));
+  const files = Array.isArray(data.files) ? data.files : [];
+  const folders = Array.isArray(data.folders) ? data.folders : [];
+  for (const f of files) {
+    const full = folderPath ? folderPath + '/' + f.name : f.name;
+    const rel = zipPrefix ? zipPrefix + '/' + f.name : f.name;
+    collected.push({ path: full, zipName: rel, size: Number(f.size || 0) });
+  }
+  for (const sub of folders) {
+    const subPath = folderPath ? folderPath + '/' + sub : sub;
+    const subZip = zipPrefix ? zipPrefix + '/' + sub : sub;
+    const nested = await collectRecursiveListForZip(subPath, subZip);
+    collected.push(...nested);
+  }
+  return collected;
+}
+
+let zipDownloadPending = false;
+async function downloadAsZip(names, archiveTitle = '') {
+  if (zipDownloadPending || !Array.isArray(names) || !names.length) return;
+  zipDownloadPending = true;
+  try {
+    const manifest = [];
+    for (const name of names) {
+      const fullPath = currentPath ? currentPath + '/' + name : name;
+      if (isFolderItemName(name)) {
+        const subEntries = await collectRecursiveListForZip(fullPath, name).catch(() => []);
+        manifest.push(...subEntries);
+      } else {
+        manifest.push({ path: fullPath, zipName: name, size: getFileSizeByName(name) });
+      }
+    }
+    if (!manifest.length) {
+      showSnackbar(tr('clipboard.skipFoldersDownload'));
+      return;
+    }
+    const zipName = archiveTitle || (names.length === 1 ? (names[0] + '.zip') : ('R2Drive_' + names.length + '.zip'));
+    const totalExpected = manifest.reduce((s, item) => s + Math.max(1, item.size || 0), 0);
+    showDownloadProgress(zipName, totalExpected);
+    const speedOf = trackTransferSpeed();
+    let fetchedBytes = 0;
+    const zipEntries = [];
+    for (const item of manifest) {
+      const res = await fetch(downloadUrl(item.path));
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const buf = new Uint8Array(await res.arrayBuffer());
+      zipEntries.push({ name: item.zipName, data: buf });
+      fetchedBytes += Math.max(1, item.size || buf.byteLength);
+      updateDownloadProgress(zipName, Math.min(totalExpected, fetchedBytes), totalExpected, speedOf(fetchedBytes, fetchedBytes >= totalExpected));
+    }
+    const blob = buildZipBlob(zipEntries);
+    const blobUrl = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = blobUrl;
+    a.download = zipName;
+    a.rel = 'noopener';
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(blobUrl), 60000);
+    finishDownloadProgress(zipName, blob.size, true);
+    showSnackbar(tr('download.zipReady', { count: zipEntries.length }));
+  } catch (err) {
+    finishDownloadProgress(archiveTitle || 'archive.zip', 0, false);
+    showSnackbar(tr('clipboard.downloadFailed'));
+  } finally {
+    zipDownloadPending = false;
+  }
+}
+
 // ── Download Selected ──
 function downloadSelected() {
   if (!selectedFiles.size) { showSnackbar(tr('clipboard.selectDownload')); return; }
@@ -3274,7 +4057,8 @@ function downloadSelected() {
   const fileNames = allNames.filter(name => !isFolderItemName(name));
   const skippedFolders = allNames.length - fileNames.length;
   if (!fileNames.length) {
-    showSnackbar(tr('clipboard.skipFoldersDownload'));
+    showSnackbar(tr('download.preparingZip'));
+    downloadAsZip(allNames);
     return;
   }
   if (skippedFolders > 0) {
@@ -3358,22 +4142,24 @@ async function deleteSelected() {
     return;
   }
   if (deleteSelectedPending) return;
-  if (!confirm(tr('clipboard.confirmDeleteBatch', { n: selectedFiles.size }))) return;
+  if (!confirm(tr('clipboard.confirmTrashBatch', { n: selectedFiles.size }))) return;
   const paths = [...selectedFiles].map(name => currentPath ? currentPath + '/' + name : name);
   deleteSelectedPending = true;
   try {
-    const res = await fetch('/api/delete-batch', {
+    const res = await fetch('/api/trash/move', {
       method: 'POST',
       headers: jsonHeaders(),
       body: JSON.stringify({ paths })
     });
+    const data = await res.json().catch(() => ({}));
     if (!res.ok) {
-      showSnackbar(await fetchErrorMessage(res, tr('clipboard.deleteFailed')));
+      showSnackbar(data.error || tr('clipboard.deleteFailed'));
       return;
     }
     await syncClipboardAfterMutation({ deletedPaths: paths });
-    showSnackbar(tr('clipboard.deletedBatch', { n: selectedFiles.size }));
-    location.reload();
+    const ids = (data.trashed || []).map(x => x.id).filter(Boolean);
+    showSnackbar(tr('trash.movedUndoMsg', { n: data.count || paths.length }), ids.length ? tr('trash.undoBtn') : '', ids.length ? () => restoreTrashIds(ids) : null);
+    await refreshDriveView({ silent: true });
   } catch (err) {
     showSnackbar(err?.message || tr('clipboard.deleteFailed'));
   } finally {
@@ -3548,16 +4334,6 @@ function showCtxMenu(e, name) {
   menu.style.top = y + 'px';
 }
 document.addEventListener('click', () => document.getElementById('contextMenu')?.classList.remove('open'));
-document.addEventListener('keydown', e => {
-  if (e.key === 'Escape') {
-    var rm = document.getElementById('renameModal');
-    if (rm && rm.classList.contains('open')) { closeRenameModal(); return; }
-    var po = document.getElementById('previewOverlay');
-    if (po && po.classList.contains('open')) { closePreview(); return; }
-    clearSelection();
-    document.getElementById('contextMenu')?.classList.remove('open');
-  }
-});
 
 function ctxItems() {
   if (!ctxTarget) return [];
@@ -3600,6 +4376,10 @@ function previewSelected() {
 }
 function ctxDownload() {
   if (!ctxTarget) return;
+  if (isFolderItemName(ctxTarget)) {
+    downloadAsZip([ctxTarget]);
+    return;
+  }
   const path = currentPath ? currentPath + '/' + ctxTarget : ctxTarget;
   startDownload(path, getFileSizeByName(ctxTarget));
 }
@@ -3711,6 +4491,8 @@ function resetShareForm() {
   if (clearLabel) clearLabel.style.display = 'none';
   if (hint) hint.textContent = tr('share.pwdHintCreate');
   if (result) result.classList.remove('open');
+  const qrPanel = document.getElementById('shareQrPanel');
+  if (qrPanel) { qrPanel.style.display = 'none'; qrPanel.innerHTML = ''; }
   if (linkInput) linkInput.value = '';
   if (btn) {
     btn.disabled = false;
@@ -3774,6 +4556,7 @@ async function submitShareForm() {
       linkInput.select();
     }
     result?.classList.add('open');
+    updateShareQrPanel(createdShareLink);
     await copyTextToClipboard(createdShareLink, '', null, { silentFallback: true });
     showSnackbar(shareEditId ? tr('share.updated') : tr('share.createdAndCopied'));
     await loadSharesForTarget(shareTargetPathValue, data.share.id);
@@ -3788,6 +4571,262 @@ async function submitShareForm() {
     }
   }
 }
+
+// ── Self-Contained ISO-18004 Pure-JS QR Code SVG Generator (ECC L, V1-V9 Byte Mode) ──
+const QR_GF_EXP = new Uint8Array(512);
+const QR_GF_LOG = new Uint8Array(256);
+(function initQrGalois() {
+  let x = 1;
+  for (let i = 0; i < 255; i++) {
+    QR_GF_EXP[i] = x;
+    QR_GF_EXP[i + 255] = x;
+    QR_GF_LOG[x] = i;
+    x <<= 1;
+    if (x & 0x100) x ^= 0x11d;
+  }
+})();
+function qrGfMul(a, b) {
+  return (a === 0 || b === 0) ? 0 : QR_GF_EXP[QR_GF_LOG[a] + QR_GF_LOG[b]];
+}
+function qrRsEcBytes(data, ecLen) {
+  let poly = [1];
+  for (let i = 0; i < ecLen; i++) {
+    const root = QR_GF_EXP[i];
+    const next = new Array(poly.length + 1).fill(0);
+    for (let j = 0; j < poly.length; j++) {
+      next[j] ^= poly[j];
+      next[j + 1] ^= qrGfMul(poly[j], root);
+    }
+    poly = next;
+  }
+  const rem = new Uint8Array(ecLen);
+  for (let i = 0; i < data.length; i++) {
+    const factor = data[i] ^ rem[0];
+    rem.copyWithin(0, 1);
+    rem[ecLen - 1] = 0;
+    if (factor !== 0) {
+      for (let j = 0; j < ecLen; j++) {
+        rem[j] ^= qrGfMul(poly[j + 1], factor);
+      }
+    }
+  }
+  return rem;
+}
+function generateQrSvg(text) {
+  const bytes = new TextEncoder().encode(String(text || ''));
+  const specs = [
+    null,
+    { ver: 1, size: 21, data: 19, ec: 7, blocks: 1, align: [] },
+    { ver: 2, size: 25, data: 34, ec: 10, blocks: 1, align: [6, 18] },
+    { ver: 3, size: 29, data: 55, ec: 15, blocks: 1, align: [6, 22] },
+    { ver: 4, size: 33, data: 80, ec: 20, blocks: 1, align: [6, 26] },
+    { ver: 5, size: 37, data: 108, ec: 26, blocks: 1, align: [6, 30] },
+    { ver: 6, size: 41, data: 136, ec: 18, blocks: 2, align: [6, 34] },
+    { ver: 7, size: 45, data: 156, ec: 20, blocks: 2, align: [6, 22, 38] },
+    { ver: 8, size: 49, data: 194, ec: 24, blocks: 2, align: [6, 24, 42] },
+    { ver: 9, size: 53, data: 232, ec: 30, blocks: 2, align: [6, 26, 46] }
+  ];
+  let spec = null;
+  for (let v = 1; v < specs.length; v++) {
+    if (bytes.length + 2 <= specs[v].data) { spec = specs[v]; break; }
+  }
+  if (!spec) return '<div class="share-hint">' + escapeHtml(tr('share.qrTooLong')) + '</div>';
+
+  // Build bit stream: 0100 (Byte), 8-bit len, bytes, terminator <= 4 bits, pad 0s, 0xEC/0x11
+  const bits = [];
+  const pushBits = (val, n) => { for (let i = n - 1; i >= 0; i--) bits.push((val >> i) & 1); };
+  pushBits(0b0100, 4);
+  pushBits(bytes.length, 8);
+  for (const b of bytes) pushBits(b, 8);
+  const maxDataBits = spec.data * 8;
+  for (let i = 0; i < 4 && bits.length < maxDataBits; i++) bits.push(0);
+  while (bits.length % 8 !== 0) bits.push(0);
+  const dataBytes = new Uint8Array(spec.data);
+  for (let i = 0; i < dataBytes.length; i++) {
+    if (i * 8 < bits.length) {
+      let val = 0;
+      for (let b = 0; b < 8; b++) val = (val << 1) | (bits[i * 8 + b] || 0);
+      dataBytes[i] = val;
+    } else {
+      dataBytes[i] = (i - Math.ceil(bits.length / 8)) % 2 === 0 ? 0xEC : 0x11;
+    }
+  }
+
+  // RS error correction & block interleaving
+  const blkSize = spec.data / spec.blocks;
+  const dataBlocks = [];
+  const ecBlocks = [];
+  for (let b = 0; b < spec.blocks; b++) {
+    const slice = dataBytes.slice(b * blkSize, (b + 1) * blkSize);
+    dataBlocks.push(slice);
+    ecBlocks.push(qrRsEcBytes(slice, spec.ec));
+  }
+  const codewords = [];
+  for (let i = 0; i < blkSize; i++) for (let b = 0; b < spec.blocks; b++) codewords.push(dataBlocks[b][i]);
+  for (let i = 0; i < spec.ec; i++) for (let b = 0; b < spec.blocks; b++) codewords.push(ecBlocks[b][i]);
+
+  const N = spec.size;
+  const grid = Array.from({ length: N }, () => new Uint8Array(N));
+  const reserved = Array.from({ length: N }, () => new Uint8Array(N));
+  const setMod = (r, c, val, res = true) => {
+    if (r >= 0 && r < N && c >= 0 && c < N) {
+      grid[r][c] = val ? 1 : 0;
+      if (res) reserved[r][c] = 1;
+    }
+  };
+  const placeFinder = (r0, c0) => {
+    for (let dr = -1; dr <= 7; dr++) {
+      for (let dc = -1; dc <= 7; dc++) {
+        const r = r0 + dr, c = c0 + dc;
+        if (r < 0 || r >= N || c < 0 || c >= N) continue;
+        const on = (dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6) && (dr === 0 || dr === 6 || dc === 0 || dc === 6 || (dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4));
+        setMod(r, c, on, true);
+      }
+    }
+  };
+  placeFinder(0, 0);
+  placeFinder(0, N - 7);
+  placeFinder(N - 7, 0);
+  for (let i = 8; i < N - 8; i++) {
+    setMod(6, i, i % 2 === 0, true);
+    setMod(i, 6, i % 2 === 0, true);
+  }
+  for (const ar of spec.align) {
+    for (const ac of spec.align) {
+      if ((ar <= 8 && ac <= 8) || (ar <= 8 && ac >= N - 8) || (ar >= N - 8 && ac <= 8)) continue;
+      for (let dr = -2; dr <= 2; dr++) {
+        for (let dc = -2; dc <= 2; dc++) {
+          setMod(ar + dr, ac + dc, Math.abs(dr) === 2 || Math.abs(dc) === 2 || (dr === 0 && dc === 0), true);
+        }
+      }
+    }
+  }
+  setMod(N - 8, 8, true, true);
+  // Reserve format info spots
+  for (let i = 0; i <= 8; i++) {
+    if (i !== 6) { reserved[8][i] = 1; reserved[i][8] = 1; }
+  }
+  for (let i = 0; i < 8; i++) reserved[8][N - 1 - i] = 1;
+  for (let i = 0; i < 7; i++) reserved[N - 1 - i][8] = 1;
+  // Version info for >= 7
+  if (spec.ver >= 7) {
+    let rem = spec.ver;
+    let vInfo = spec.ver << 12;
+    let d = vInfo;
+    for (let i = 17; i >= 12; i--) if ((d >> i) & 1) d ^= (0x1f25 << (i - 12));
+    vInfo |= d;
+    for (let i = 0; i < 18; i++) {
+      const bit = (vInfo >> i) & 1;
+      const r = Math.floor(i / 3), c = N - 11 + (i % 3);
+      setMod(r, c, bit, true);
+      setMod(c, r, bit, true);
+    }
+  }
+  // Place codewords in upward/downward zigzag
+  let bitIdx = 0;
+  const totalBits = codewords.length * 8;
+  let dirUp = true;
+  for (let right = N - 1; right >= 1; right -= 2) {
+    if (right === 6) right = 5;
+    for (let step = 0; step < N; step++) {
+      const r = dirUp ? (N - 1 - step) : step;
+      for (let dx = 0; dx < 2; dx++) {
+        const c = right - dx;
+        if (!reserved[r][c]) {
+          let bit = 0;
+          if (bitIdx < totalBits) {
+            bit = (codewords[bitIdx >> 3] >> (7 - (bitIdx & 7))) & 1;
+            bitIdx++;
+          }
+          grid[r][c] = bit;
+        }
+      }
+    }
+    dirUp = !dirUp;
+  }
+
+  const maskFn = (m, r, c) => {
+    if (m === 0) return (r + c) % 2 === 0;
+    if (m === 1) return r % 2 === 0;
+    if (m === 2) return c % 3 === 0;
+    if (m === 3) return (r + c) % 3 === 0;
+    if (m === 4) return (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0;
+    if (m === 5) return ((r * c) % 2) + ((r * c) % 3) === 0;
+    if (m === 6) return (((r * c) % 2) + ((r * c) % 3)) % 2 === 0;
+    return (((r + c) % 2) + ((r * c) % 3)) % 2 === 0;
+  };
+  const applyFormat = (mat, m) => {
+    let f = (1 << 3) | m; // ECC L = 01
+    let d = f << 10;
+    for (let i = 14; i >= 10; i--) if ((d >> i) & 1) d ^= (0x537 << (i - 10));
+    const fmt = ((f << 10) | d) ^ 0x5412;
+    for (let i = 0; i <= 5; i++) { mat[8][i] = (fmt >> (14 - i)) & 1; mat[N - 1 - i][8] = (fmt >> i) & 1; }
+    mat[8][7] = (fmt >> 8) & 1;
+    mat[8][8] = (fmt >> 7) & 1;
+    mat[7][8] = (fmt >> 6) & 1;
+    for (let i = 9; i <= 14; i++) mat[14 - i][8] = (fmt >> (14 - i)) & 1;
+    for (let i = 0; i < 8; i++) mat[8][N - 1 - i] = (fmt >> (14 - i)) & 1;
+    mat[N - 7][8] = (fmt >> 6) & 1;
+  };
+  const penalty = (mat) => {
+    let p = 0;
+    for (let r = 0; r < N; r++) {
+      let runR = 1, runC = 1;
+      for (let c = 1; c < N; c++) {
+        if (mat[r][c] === mat[r][c - 1]) runR++; else { if (runR >= 5) p += 3 + (runR - 5); runR = 1; }
+        if (mat[c][r] === mat[c - 1][r]) runC++; else { if (runC >= 5) p += 3 + (runC - 5); runC = 1; }
+      }
+      if (runR >= 5) p += 3 + (runR - 5);
+      if (runC >= 5) p += 3 + (runC - 5);
+    }
+    return p;
+  };
+
+  let bestGrid = null;
+  let bestScore = Infinity;
+  for (let m = 0; m < 8; m++) {
+    const candidate = grid.map((row, r) => row.map((v, c) => reserved[r][c] ? v : (maskFn(m, r, c) ? (v ^ 1) : v)));
+    applyFormat(candidate, m);
+    const sc = penalty(candidate);
+    if (sc < bestScore) { bestScore = sc; bestGrid = candidate; }
+  }
+
+  const margin = 2;
+  const vb = N + margin * 2;
+  let paths = '';
+  for (let r = 0; r < N; r++) {
+    for (let c = 0; c < N; c++) {
+      if (bestGrid[r][c]) paths += 'M' + (c + margin) + ',' + (r + margin) + 'h1v1h-1z';
+    }
+  }
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + vb + ' ' + vb + '" width="180" height="180" role="img" aria-label="QR Code"><rect width="' + vb + '" height="' + vb + '" fill="#ffffff" rx="2"/><path d="' + paths + '" fill="#111111"/></svg>';
+}
+
+function updateShareQrPanel(link) {
+  const panel = document.getElementById('shareQrPanel');
+  if (!panel || panel.style.display === 'none') return;
+  const target = link || createdShareLink || document.getElementById('shareLinkInput')?.value || '';
+  if (!target) { panel.innerHTML = ''; return; }
+  panel.innerHTML = generateQrSvg(target) + '<div class="share-qr-caption">' + escapeHtml(tr('share.qrCaption')) + '</div>';
+}
+
+function toggleShareQrPanel(explicitLink = '') {
+  const panel = document.getElementById('shareQrPanel');
+  if (!panel) return;
+  const target = explicitLink || createdShareLink || document.getElementById('shareLinkInput')?.value || '';
+  if (!target) return;
+  if (explicitLink) {
+    panel.style.display = 'flex';
+    panel.innerHTML = generateQrSvg(target) + '<div class="share-qr-caption">' + escapeHtml(tr('share.qrCaption')) + '</div>';
+    return;
+  }
+  const hidden = panel.style.display === 'none' || !panel.style.display;
+  panel.style.display = hidden ? 'flex' : 'none';
+  if (hidden) {
+    panel.innerHTML = generateQrSvg(target) + '<div class="share-qr-caption">' + escapeHtml(tr('share.qrCaption')) + '</div>';
+  }
+}
+
 function copyCreatedShareLink() {
   const link = createdShareLink || document.getElementById('shareLinkInput')?.value || '';
   if (!link) return;
@@ -3823,7 +4862,16 @@ function renderShareRecords(shares = []) {
       const id = btn.dataset.shareId || '';
       const action = btn.dataset.shareAction || '';
       if (action === 'copy') copyShareRecordLink(id);
-      else if (action === 'download') {
+      else if (action === 'qr') {
+        const share = shareRecordsCache.find(item => item.id === id);
+        if (share) {
+          createdShareLink = shareAbsoluteUrl(share);
+          const linkInput = document.getElementById('shareLinkInput');
+          if (linkInput) linkInput.value = createdShareLink;
+          document.getElementById('shareResult')?.classList.add('open');
+          toggleShareQrPanel(createdShareLink);
+        }
+      } else if (action === 'download') {
         const share = shareRecordsCache.find(item => item.id === id);
         if (share?.downloadUrl) copyDownloadLink(share.downloadUrl);
       } else if (action === 'edit') editShareRecord(id);
@@ -3861,11 +4909,12 @@ function renderShareRecords(shares = []) {
     actions.className = 'share-record-actions';
     const actionDefs = [
       ['content_copy', tr('common.copy'), 'copy'],
+      ['qr_code_2', 'QR', 'qr'],
       ['edit', tr('common.edit'), 'edit'],
       ['refresh', tr('share.refreshLink'), 'refresh'],
       ['link_off', tr('share.cancelShare'), 'delete']
     ];
-    if (share.downloadUrl) actionDefs.splice(1, 0, ['download', tr('share.copyDirectLink'), 'download']);
+    if (share.downloadUrl) actionDefs.splice(2, 0, ['download', tr('share.copyDirectLink'), 'download']);
     actionDefs.forEach(([iconName, label, action]) => {
       const btn = document.createElement('button');
       btn.className = 'btn-outlined';
@@ -3933,6 +4982,7 @@ function editShareRecord(id) {
   if (hint) hint.textContent = tr('share.pwdEditHint');
   if (linkInput) linkInput.value = createdShareLink;
   result?.classList.add('open');
+  updateShareQrPanel(createdShareLink);
   if (btn) btn.innerHTML = '<span class="material-icons-round">save</span> ' + escapeHtml(tr('share.saveChanges'));
   if (newBtn) {
     newBtn.style.display = '';
@@ -3968,6 +5018,7 @@ async function refreshShareRecord(id) {
     const result = document.getElementById('shareResult');
     if (linkInput) linkInput.value = createdShareLink;
     result?.classList.add('open');
+    updateShareQrPanel(createdShareLink);
     await navigator.clipboard.writeText(createdShareLink).catch(() => {});
     shareEditId = data.share.id;
     showSnackbar(tr('share.refreshedAndCopied'));
@@ -3990,21 +5041,521 @@ function ctxShare() {
   if (!ctxTarget) return;
   createShareForPath(selectedPathFromName(ctxTarget));
 }
+function ctxMove() {
+  if (!ctxTarget) return;
+  openMoveModal([ctxTarget]);
+}
+function ctxInfo() {
+  if (!ctxTarget) return;
+  openInfoModal(selectedPathFromName(ctxTarget));
+}
+
+// ── Smooth Partial DOM Refresh (preserves thumbnails & scroll) ──
+let refreshViewPending = false;
+async function refreshDriveView(options = {}) {
+  if (!window.__isDriveApp || refreshViewPending) {
+    if (!window.__isDriveApp) location.reload();
+    return;
+  }
+  refreshViewPending = true;
+  try {
+    const res = await fetch(location.pathname + location.search, {
+      headers: { 'X-Requested-With': 'fetch' },
+      cache: 'no-store'
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const html = await res.text();
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    const newMain = doc.querySelector('main.main');
+    const curMain = document.querySelector('main.main');
+    const newStats = doc.querySelector('#storageInfo .storage-text');
+    const curStats = document.querySelector('#storageInfo .storage-text');
+    if (!newMain || !curMain) throw new Error('DOM structure mismatch');
+
+    const prevQuery = document.getElementById('dirSearchInput')?.value || '';
+    const prevType = document.getElementById('typeFilterSelect')?.value || 'all';
+    const scrollY = window.scrollY;
+
+    const curOverlay = curMain.querySelector('#globalDropOverlay');
+    const children = [...newMain.children];
+    curMain.innerHTML = '';
+    if (curOverlay) curMain.appendChild(curOverlay);
+    for (const child of children) {
+      if (child.id === 'globalDropOverlay' && curOverlay) continue;
+      curMain.appendChild(document.importNode(child, true));
+    }
+    if (newStats && curStats) curStats.textContent = newStats.textContent;
+
+    selectedFiles.clear();
+    setView(viewMode);
+    applySavedSort();
+    const searchEl = document.getElementById('dirSearchInput');
+    const typeEl = document.getElementById('typeFilterSelect');
+    if (searchEl) searchEl.value = prevQuery;
+    if (typeEl) typeEl.value = prevType;
+    filterCurrentView();
+    updateSelectionBar();
+    updateActionBar();
+    updateStorageInfo();
+    observeMediaThumbnails();
+    window.scrollTo(0, scrollY);
+    if (options.silent === false) showSnackbar(tr('common.refreshed'));
+  } catch (err) {
+    console.warn('refreshDriveView fallback reload:', err?.message || err);
+    location.reload();
+  } finally {
+    refreshViewPending = false;
+  }
+}
+
+// ── Move / Copy Folder Picker Modal & Drag-to-Folder ──
+let moveTargetItems = [];
+let movePickerPath = '';
+let moveOperationPending = false;
+
+function openMoveModal(explicitItems = null) {
+  const items = Array.isArray(explicitItems) && explicitItems.length
+    ? explicitItems
+    : [...selectedFiles];
+  if (!items.length) {
+    showSnackbar(tr('move.selectItemsFirst'));
+    return;
+  }
+  moveTargetItems = items;
+  movePickerPath = currentPath || '';
+  const summary = document.getElementById('moveSummary');
+  if (summary) summary.textContent = tr('move.summaryCount', { n: items.length });
+  document.getElementById('moveModal')?.classList.add('open');
+  loadMovePickerFolder(movePickerPath);
+}
+
+function closeMoveModal() {
+  document.getElementById('moveModal')?.classList.remove('open');
+  moveTargetItems = [];
+}
+
+async function loadMovePickerFolder(targetPath) {
+  movePickerPath = String(targetPath || '');
+  const pathEl = document.getElementById('moveCurrentPath');
+  const upBtn = document.getElementById('moveUpBtn');
+  const listEl = document.getElementById('moveFolderList');
+  if (pathEl) pathEl.textContent = '/' + movePickerPath;
+  if (upBtn) upBtn.disabled = !movePickerPath;
+  if (listEl) listEl.innerHTML = '<div class="search-empty-hint">' + escapeHtml(tr('common.loading')) + '</div>';
+  try {
+    const res = await fetch('/api/list?path=' + encodeURIComponent(movePickerPath));
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || 'list failed');
+    const folders = Array.isArray(data.folders) ? data.folders : [];
+    if (!listEl) return;
+    if (!folders.length) {
+      listEl.innerHTML = '<div class="search-empty-hint">' + escapeHtml(tr('move.noSubfolders')) + '</div>';
+      return;
+    }
+    listEl.innerHTML = '';
+    const movingFullPaths = new Set(moveTargetItems.map(n => currentPath ? currentPath + '/' + n : n));
+    folders.forEach(name => {
+      const fullPath = movePickerPath ? movePickerPath + '/' + name : name;
+      const isSelf = movingFullPaths.has(fullPath) || [...movingFullPaths].some(src => fullPath.startsWith(src + '/'));
+      const row = document.createElement('button');
+      row.type = 'button';
+      row.className = 'move-folder-row' + (isSelf ? ' disabled' : '');
+      row.disabled = isSelf;
+      row.innerHTML = '<span class="material-icons-round" style="color:#F9AB00">folder</span><span>' + escapeHtml(name) + '</span><span class="material-icons-round move-arrow">chevron_right</span>';
+      if (!isSelf) {
+        row.addEventListener('click', () => loadMovePickerFolder(fullPath));
+      }
+      listEl.appendChild(row);
+    });
+  } catch (err) {
+    if (listEl) listEl.innerHTML = '<div class="search-empty-hint">' + escapeHtml(err?.message || tr('common.unknownError')) + '</div>';
+  }
+}
+
+function navigateMovePickerUp() {
+  if (!movePickerPath) return;
+  const parts = movePickerPath.split('/').filter(Boolean);
+  parts.pop();
+  loadMovePickerFolder(parts.join('/'));
+}
+
+async function createFolderInMovePicker() {
+  const name = (window.prompt(tr('folderModal.nameLabel'), '') || '').trim();
+  if (!name || name.includes('/') || name.includes('\\\\') || name === '.' || name === '..') return;
+  const newPath = movePickerPath ? movePickerPath + '/' + name : name;
+  try {
+    const res = await fetch('/api/mkdir', {
+      method: 'POST',
+      headers: jsonHeaders(),
+      body: JSON.stringify({ path: newPath })
+    });
+    if (!res.ok) throw new Error(await fetchErrorMessage(res, tr('folderModal.createFailed')));
+    await loadMovePickerFolder(newPath);
+  } catch (err) {
+    showSnackbar(err?.message || tr('folderModal.createFailed'));
+  }
+}
+
+async function submitMoveModal(action) {
+  if (moveOperationPending || !moveTargetItems.length) return;
+  if (movePickerPath === currentPath && action === 'cut') {
+    showSnackbar(tr('move.sameFolderHint'));
+    return;
+  }
+  const items = [...moveTargetItems];
+  const dest = movePickerPath;
+  moveOperationPending = true;
+  try {
+    await executeTransferToFolder(action, items, currentPath || '', dest);
+    closeMoveModal();
+  } finally {
+    moveOperationPending = false;
+  }
+}
+
+async function executeTransferToFolder(action, items, sourcePath, targetPath) {
+  showSnackbar(action === 'copy' ? tr('clipboard.copyingProgress', { n: items.length }) : tr('move.movingProgress', { n: items.length }));
+  const res = await fetch('/api/clipboard/paste', {
+    method: 'POST',
+    headers: jsonHeaders(),
+    body: JSON.stringify({ action, items, sourcePath, targetPath })
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    showSnackbar(data.error || tr('move.failed'));
+    return false;
+  }
+  const failed = (data.results || []).filter(r => !r.ok);
+  if (failed.length) {
+    showSnackbar(tr('move.partialFailed', { n: failed.length, msg: failed[0]?.error || '' }));
+  } else {
+    showSnackbar(action === 'copy' ? tr('clipboard.pasteDone') : tr('move.success', { target: targetPath || '/' }));
+  }
+  await refreshDriveView({ silent: true });
+  return true;
+}
+
+function handleItemDragStart(e, name) {
+  if (!window.__isDriveApp) return;
+  if (selectedFiles.has(name) && selectedFiles.size > 0) {
+    internalDragNames = [...selectedFiles];
+  } else {
+    internalDragNames = [name];
+  }
+  if (e.dataTransfer) {
+    e.dataTransfer.effectAllowed = 'move';
+    try { e.dataTransfer.setData('application/x-r2drive-items', JSON.stringify(internalDragNames)); } catch {}
+    try { e.dataTransfer.setData('text/plain', internalDragNames.join(',')); } catch {}
+  }
+}
+
+function handleItemDragEnd() {
+  internalDragNames = [];
+  document.querySelectorAll('.drop-target-hover').forEach(el => el.classList.remove('drop-target-hover'));
+}
+
+function handleFolderDragOver(e) {
+  if (!internalDragNames.length) return;
+  const targetFolder = e.currentTarget?.dataset?.dropFolder ?? '';
+  const draggedFullPaths = internalDragNames.map(n => currentPath ? currentPath + '/' + n : n);
+  if (draggedFullPaths.some(src => targetFolder === src || targetFolder.startsWith(src + '/'))) return;
+  if (targetFolder === currentPath) return;
+  e.preventDefault();
+  e.stopPropagation();
+  if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
+  e.currentTarget?.classList.add('drop-target-hover');
+}
+
+function handleFolderDragLeave(e) {
+  e.currentTarget?.classList.remove('drop-target-hover');
+}
+
+async function handleFolderDrop(e) {
+  e.currentTarget?.classList.remove('drop-target-hover');
+  if (!internalDragNames.length) return;
+  e.preventDefault();
+  e.stopPropagation();
+  const targetFolder = e.currentTarget?.dataset?.dropFolder ?? '';
+  const items = [...internalDragNames];
+  internalDragNames = [];
+  if (targetFolder === currentPath) return;
+  const draggedFullPaths = items.map(n => currentPath ? currentPath + '/' + n : n);
+  if (draggedFullPaths.some(src => targetFolder === src || targetFolder.startsWith(src + '/'))) return;
+  await executeTransferToFolder('cut', items, currentPath || '', targetFolder);
+}
+
+// ── Recycle Bin (Trash) Modal & Undo ──
+let trashItemsCache = [];
+async function openTrashModal() {
+  document.getElementById('trashModal')?.classList.add('open');
+  await loadTrashItems();
+}
+function closeTrashModal() {
+  document.getElementById('trashModal')?.classList.remove('open');
+}
+async function loadTrashItems() {
+  const list = document.getElementById('trashList');
+  const restoreAllBtn = document.getElementById('trashRestoreAllBtn');
+  const emptyBtn = document.getElementById('trashEmptyBtn');
+  if (list) list.innerHTML = '<div class="search-empty-hint">' + escapeHtml(tr('common.loading')) + '</div>';
+  try {
+    const res = await fetch('/api/trash');
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || 'load trash failed');
+    trashItemsCache = Array.isArray(data.items) ? data.items : [];
+    if (restoreAllBtn) restoreAllBtn.style.display = trashItemsCache.length ? '' : 'none';
+    if (emptyBtn) emptyBtn.style.display = trashItemsCache.length ? '' : 'none';
+    if (!list) return;
+    if (!trashItemsCache.length) {
+      list.innerHTML = '<div class="search-empty-hint">' + escapeHtml(tr('trash.emptyDesc')) + '</div>';
+      return;
+    }
+    list.innerHTML = '';
+    trashItemsCache.forEach(item => {
+      const row = document.createElement('div');
+      row.className = 'trash-row';
+      const iconName = item.kind === 'folder' ? 'folder' : 'insert_drive_file';
+      const iconColor = item.kind === 'folder' ? '#F9AB00' : 'var(--primary)';
+      const info = document.createElement('div');
+      info.className = 'trash-row-main';
+      info.innerHTML = '<div class="trash-row-title"><span class="material-icons-round" style="color:' + iconColor + ';font-size:20px">' + iconName + '</span> ' + escapeHtml(item.name) + '</div>'
+        + '<div class="trash-row-meta">' + escapeHtml(item.originalPath) + ' · ' + formatSize(item.totalSize || 0) + ' · ' + escapeHtml(formatDate(item.deletedAt)) + '</div>';
+      const actions = document.createElement('div');
+      actions.className = 'trash-row-actions';
+      const restoreBtn = document.createElement('button');
+      restoreBtn.className = 'btn-outlined';
+      restoreBtn.type = 'button';
+      restoreBtn.innerHTML = '<span class="material-icons-round">restore</span> ' + escapeHtml(tr('trash.restoreBtn'));
+      restoreBtn.addEventListener('click', () => restoreTrashIds([item.id], true));
+      const purgeBtn = document.createElement('button');
+      purgeBtn.className = 'icon-btn';
+      purgeBtn.type = 'button';
+      purgeBtn.title = tr('trash.purgeOne');
+      purgeBtn.style.color = 'var(--error)';
+      purgeBtn.innerHTML = '<span class="material-icons-round">delete_forever</span>';
+      purgeBtn.addEventListener('click', () => purgeTrashIds([item.id]));
+      actions.append(restoreBtn, purgeBtn);
+      row.append(info, actions);
+      list.appendChild(row);
+    });
+  } catch (err) {
+    if (list) list.innerHTML = '<div class="search-empty-hint">' + escapeHtml(err?.message || tr('common.unknownError')) + '</div>';
+  }
+}
+
+async function restoreTrashIds(ids, fromModal = false) {
+  if (!Array.isArray(ids) || !ids.length) return;
+  try {
+    const res = await fetch('/api/trash/restore', {
+      method: 'POST',
+      headers: jsonHeaders(),
+      body: JSON.stringify({ ids })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || 'restore failed');
+    showSnackbar(tr('trash.restoredCount', { n: data.count || ids.length }));
+    if (fromModal) await loadTrashItems();
+    await refreshDriveView({ silent: true });
+  } catch (err) {
+    showSnackbar(err?.message || tr('trash.restoreFailed'));
+  }
+}
+
+async function restoreAllTrash() {
+  if (!trashItemsCache.length) return;
+  await restoreTrashIds(trashItemsCache.map(i => i.id), true);
+}
+
+async function purgeTrashIds(ids) {
+  if (!ids.length || !confirm(tr('trash.confirmPurgeOne'))) return;
+  try {
+    const res = await fetch('/api/trash', {
+      method: 'DELETE',
+      headers: jsonHeaders(),
+      body: JSON.stringify({ ids })
+    });
+    if (!res.ok) throw new Error(await fetchErrorMessage(res, 'purge failed'));
+    showSnackbar(tr('trash.purgedMsg'));
+    await loadTrashItems();
+    updateStorageInfo();
+  } catch (err) {
+    showSnackbar(err?.message || tr('trash.purgeFailed'));
+  }
+}
+
+async function emptyTrash() {
+  if (!trashItemsCache.length || !confirm(tr('trash.confirmEmptyAll'))) return;
+  try {
+    const res = await fetch('/api/trash?all=1', { method: 'DELETE', headers: CSRF_HEADER });
+    if (!res.ok) throw new Error(await fetchErrorMessage(res, 'empty trash failed'));
+    showSnackbar(tr('trash.emptiedMsg'));
+    await loadTrashItems();
+    updateStorageInfo();
+  } catch (err) {
+    showSnackbar(err?.message || tr('trash.purgeFailed'));
+  }
+}
+
+// ── Global Search Modal ──
+let globalSearchTimer = null;
+let globalSearchSeq = 0;
+function openGlobalSearch(initialQuery = '') {
+  const modal = document.getElementById('searchModal');
+  const input = document.getElementById('globalSearchInput');
+  const typeEl = document.getElementById('globalSearchType');
+  const scopeEl = document.getElementById('globalSearchScopeCurrent');
+  modal?.classList.add('open');
+  if (input && typeof initialQuery === 'string' && initialQuery.trim()) input.value = initialQuery.trim();
+  if (scopeEl) scopeEl.checked = false;
+  if (typeEl && document.getElementById('typeFilterSelect')) {
+    typeEl.value = document.getElementById('typeFilterSelect').value || 'all';
+  }
+  setTimeout(() => { input?.focus(); input?.select(); }, 80);
+  if ((input?.value || '').trim() || (typeEl?.value && typeEl.value !== 'all')) {
+    runGlobalSearch();
+  }
+}
+function closeGlobalSearch() {
+  document.getElementById('searchModal')?.classList.remove('open');
+}
+function scheduleGlobalSearch() {
+  clearTimeout(globalSearchTimer);
+  globalSearchTimer = setTimeout(runGlobalSearch, 240);
+}
+async function runGlobalSearch() {
+  const input = document.getElementById('globalSearchInput');
+  const typeEl = document.getElementById('globalSearchType');
+  const scopeEl = document.getElementById('globalSearchScopeCurrent');
+  const resultsEl = document.getElementById('globalSearchResults');
+  if (!resultsEl) return;
+  const q = String(input?.value || '').trim();
+  const type = String(typeEl?.value || 'all');
+  const scope = scopeEl?.checked ? (currentPath || '') : '';
+  if (!q && type === 'all') {
+    resultsEl.innerHTML = '<div class="search-empty-hint">' + escapeHtml(tr('search.typePrompt')) + '</div>';
+    return;
+  }
+  const seq = ++globalSearchSeq;
+  resultsEl.innerHTML = '<div class="search-empty-hint">' + escapeHtml(tr('common.loading')) + '</div>';
+  try {
+    const params = new URLSearchParams();
+    params.set('q', q);
+    params.set('type', type);
+    if (scope) params.set('scope', scope);
+    const res = await fetch('/api/search?' + params.toString());
+    const data = await res.json().catch(() => ({}));
+    if (seq !== globalSearchSeq) return;
+    if (!res.ok) throw new Error(data.error || 'search failed');
+    const items = Array.isArray(data.results) ? data.results : [];
+    if (!items.length) {
+      resultsEl.innerHTML = '<div class="search-empty-hint">' + escapeHtml(tr('search.noResults')) + '</div>';
+      return;
+    }
+    resultsEl.innerHTML = '';
+    items.forEach(item => {
+      const row = document.createElement('div');
+      row.className = 'search-result-row';
+      const isFolder = item.kind === 'folder';
+      const iconName = isFolder ? 'folder' : 'insert_drive_file';
+      const iconColor = isFolder ? '#F9AB00' : 'var(--primary)';
+      const main = document.createElement('div');
+      main.className = 'search-result-main';
+      main.innerHTML = '<div class="search-result-title"><span class="material-icons-round" style="color:' + iconColor + ';font-size:20px">' + iconName + '</span> ' + escapeHtml(item.name) + '</div>'
+        + '<div class="search-result-path">/' + escapeHtml(item.parent || '') + (isFolder ? '' : (' · ' + formatSize(item.size || 0))) + '</div>';
+      main.addEventListener('click', () => {
+        if (isFolder) {
+          location.href = '/?path=' + encodeURIComponent(item.path);
+        } else if (getPreviewType(item.name)) {
+          closeGlobalSearch();
+          openPreview(item.path, item.name);
+        } else {
+          location.href = '/?path=' + encodeURIComponent(item.parent || '');
+        }
+      });
+      const openDirBtn = document.createElement('button');
+      openDirBtn.className = 'icon-btn';
+      openDirBtn.type = 'button';
+      openDirBtn.title = tr('search.openParentDir');
+      openDirBtn.innerHTML = '<span class="material-icons-round">folder_open</span>';
+      openDirBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        location.href = '/?path=' + encodeURIComponent(isFolder ? item.path : (item.parent || ''));
+      });
+      row.append(main, openDirBtn);
+      resultsEl.appendChild(row);
+    });
+  } catch (err) {
+    if (seq !== globalSearchSeq) return;
+    resultsEl.innerHTML = '<div class="search-empty-hint">' + escapeHtml(err?.message || tr('common.unknownError')) + '</div>';
+  }
+}
+
+// ── File / Folder Details Modal ──
+async function openInfoModal(targetPath) {
+  const modal = document.getElementById('infoModal');
+  const body = document.getElementById('infoModalBody');
+  if (!modal || !body) return;
+  body.innerHTML = '<div class="search-empty-hint">' + escapeHtml(tr('common.loading')) + '</div>';
+  modal.classList.add('open');
+  try {
+    const res = await fetch('/api/file-info?path=' + encodeURIComponent(targetPath));
+    const info = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(info.error || 'load failed');
+    const isFolder = info.kind === 'folder';
+    const rows = [
+      [tr('info.nameLabel'), info.name || ''],
+      [tr('info.pathLabel'), '/' + (info.path || '')],
+      [tr('info.kindLabel'), isFolder ? tr('common.folder') : (info.contentType || 'application/octet-stream')],
+      [tr('info.sizeLabel'), formatSize(isFolder ? (info.totalSize || 0) : (info.size || 0))]
+    ];
+    if (isFolder) {
+      rows.push([tr('info.contentsLabel'), tr('info.contentsValue', { files: info.totalFiles || 0, folders: info.totalFolders || 0 })]);
+      if (info.createdAt) rows.push([tr('info.createdAtLabel'), formatDate(info.createdAt)]);
+    } else {
+      rows.push([tr('info.storageModeLabel'), info.storageType === 'distributed' ? tr('info.storageDistributed') : tr('info.storageMainR2')]);
+      if (info.storageKey) rows.push([tr('info.storageKeyLabel'), info.storageKey]);
+      if (info.uploaded) rows.push([tr('info.uploadedAtLabel'), formatDate(info.uploaded)]);
+      if (info.etag) rows.push(['ETag', info.etag]);
+    }
+    let html = '<div class="info-kv-list">' + rows.map(([k, v]) =>
+      '<div class="info-kv-row"><span class="info-kv-key">' + escapeHtml(k) + '</span><span class="info-kv-val">' + escapeHtml(String(v)) + '</span></div>'
+    ).join('') + '</div>';
+    if (Array.isArray(info.nodeDistribution) && info.nodeDistribution.length) {
+      html += '<div class="info-dist-title">' + escapeHtml(tr('info.nodeDistTitle', { parts: info.partsCount || 0 })) + '</div>'
+        + '<div class="info-dist-list">' + info.nodeDistribution.map(d =>
+          '<div class="info-dist-row"><span>' + escapeHtml(d.nodeName || d.nodeId) + '</span><span>' + escapeHtml(String(d.parts)) + tr('upload.partsLog') + ' · ' + escapeHtml(formatSize(d.bytes || 0)) + '</span></div>'
+        ).join('') + '</div>';
+    }
+    body.innerHTML = html;
+  } catch (err) {
+    body.innerHTML = '<div class="search-empty-hint">' + escapeHtml(err?.message || tr('common.unknownError')) + '</div>';
+  }
+}
+function closeInfoModal() {
+  document.getElementById('infoModal')?.classList.remove('open');
+}
+
 let ctxDeletePending = false;
 async function ctxDelete() {
   if (!ctxTarget || ctxDeletePending) return;
-  if (!confirm(tr('clipboard.confirmDeleteOne', { name: ctxTarget }))) return;
+  if (!confirm(tr('clipboard.confirmTrashOne', { name: ctxTarget }))) return;
   const path = currentPath ? currentPath + '/' + ctxTarget : ctxTarget;
   ctxDeletePending = true;
   try {
-    const res = await fetch('/api/delete?path=' + encodeURIComponent(path), { method: 'DELETE', headers: CSRF_HEADER });
+    const res = await fetch('/api/trash/move', {
+      method: 'POST',
+      headers: jsonHeaders(),
+      body: JSON.stringify({ paths: [path] })
+    });
+    const data = await res.json().catch(() => ({}));
     if (!res.ok) {
-      showSnackbar(await fetchErrorMessage(res, tr('clipboard.deleteFailed')));
+      showSnackbar(data.error || tr('clipboard.deleteFailed'));
       return;
     }
     await syncClipboardAfterMutation({ deletedPaths: [path] });
-    showSnackbar(tr('clipboard.deleted'));
-    location.reload();
+    const ids = (data.trashed || []).map(x => x.id).filter(Boolean);
+    showSnackbar(tr('trash.movedUndoMsg', { n: data.count || 1 }), ids.length ? tr('trash.undoBtn') : '', ids.length ? () => restoreTrashIds(ids) : null);
+    await refreshDriveView({ silent: true });
   } catch (err) {
     showSnackbar(err?.message || tr('clipboard.deleteFailed'));
   } finally {
@@ -4013,20 +5564,162 @@ async function ctxDelete() {
 }
 
 // ── Upload ──
-function openUpload() { document.getElementById('uploadModal')?.classList.add('open'); }
-function closeUpload() { document.getElementById('uploadModal')?.classList.remove('open'); }
-function openNewFolder() { document.getElementById('newFolderModal')?.classList.add('open'); setTimeout(() => document.getElementById('folderNameInput')?.focus(), 100); }
-function closeNewFolder() { document.getElementById('newFolderModal')?.classList.remove('open'); }
+let activeUploadCount = 0;
+let uploadQueueChain = Promise.resolve();
+let activeUploadJobs = [];
+let globalDragDepth = 0;
+let internalDragNames = [];
 
-function handleDrop(e) {
-  e.preventDefault();
-  document.querySelector('.upload-zone')?.classList.remove('drag-over');
-  uploadFiles(e.dataTransfer.files);
+function openUpload() {
+  document.getElementById('uploadModal')?.classList.add('open');
+  updateUploadUiState();
 }
-function handleDragOver(e) { e.preventDefault(); document.querySelector('.upload-zone')?.classList.add('drag-over'); }
-function handleDragLeave() { document.querySelector('.upload-zone')?.classList.remove('drag-over'); }
+function closeUpload() {
+  document.getElementById('uploadModal')?.classList.remove('open');
+  updateUploadUiState();
+}
+function openNewFolder() {
+  document.getElementById('newFolderModal')?.classList.add('open');
+  setTimeout(() => document.getElementById('folderNameInput')?.focus(), 100);
+}
+function closeNewFolder() {
+  document.getElementById('newFolderModal')?.classList.remove('open');
+}
+
+function isExternalFileDragEvent(e) {
+  if (internalDragNames.length > 0) return false;
+  const dt = e?.dataTransfer;
+  if (!dt || !dt.types) return false;
+  const types = Array.from(dt.types);
+  if (types.includes('application/x-r2drive-items')) return false;
+  return types.includes('Files');
+}
+
+function showGlobalDropOverlay(show) {
+  const el = document.getElementById('globalDropOverlay');
+  if (el) el.classList.toggle('open', !!show);
+}
+
+function initGlobalDropListeners() {
+  if (window.__globalDropBound) return;
+  window.__globalDropBound = true;
+  document.addEventListener('dragenter', e => {
+    if (!window.__isDriveApp || !isExternalFileDragEvent(e)) return;
+    if (document.getElementById('uploadModal')?.classList.contains('open')) return;
+    globalDragDepth++;
+    showGlobalDropOverlay(true);
+  });
+  document.addEventListener('dragover', e => {
+    if (!window.__isDriveApp || !isExternalFileDragEvent(e)) return;
+    e.preventDefault();
+    if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy';
+  });
+  document.addEventListener('dragleave', e => {
+    if (!window.__isDriveApp || !isExternalFileDragEvent(e)) return;
+    globalDragDepth = Math.max(0, globalDragDepth - 1);
+    if (globalDragDepth === 0) showGlobalDropOverlay(false);
+  });
+  document.addEventListener('drop', async e => {
+    if (!window.__isDriveApp) return;
+    const isExternal = isExternalFileDragEvent(e);
+    globalDragDepth = 0;
+    showGlobalDropOverlay(false);
+    if (!isExternal) return;
+    if (e.target && e.target.closest && e.target.closest('.upload-zone')) return;
+    e.preventDefault();
+    const entries = await collectDataTransferEntries(e.dataTransfer);
+    if (entries.length) uploadUploadEntries(entries);
+  });
+}
+
+function readAllDirectoryEntries(dirReader) {
+  return new Promise((resolve, reject) => {
+    const out = [];
+    const readNext = () => {
+      dirReader.readEntries(batch => {
+        if (!batch || !batch.length) { resolve(out); return; }
+        out.push(...batch);
+        readNext();
+      }, reject);
+    };
+    readNext();
+  });
+}
+
+function readFileFromFileEntry(fileEntry) {
+  return new Promise((resolve, reject) => fileEntry.file(resolve, reject));
+}
+
+async function traverseWebkitEntry(entry, prefix = '') {
+  if (!entry) return [];
+  if (entry.isFile) {
+    const file = await readFileFromFileEntry(entry).catch(() => null);
+    if (!file) return [];
+    const relPath = prefix ? prefix + '/' + file.name : file.name;
+    return [{ file, relPath }];
+  }
+  if (entry.isDirectory) {
+    const nextPrefix = prefix ? prefix + '/' + entry.name : entry.name;
+    const reader = entry.createReader();
+    const children = await readAllDirectoryEntries(reader).catch(() => []);
+    const nested = [];
+    for (const child of children) {
+      const sub = await traverseWebkitEntry(child, nextPrefix);
+      nested.push(...sub);
+    }
+    return nested;
+  }
+  return [];
+}
+
+async function collectDataTransferEntries(dt) {
+  if (!dt) return [];
+  const items = dt.items ? Array.from(dt.items) : [];
+  if (items.length && typeof items[0].webkitGetAsEntry === 'function') {
+    const roots = items.map(it => it.webkitGetAsEntry()).filter(Boolean);
+    if (roots.length) {
+      const results = [];
+      for (const entry of roots) {
+        const list = await traverseWebkitEntry(entry, '');
+        results.push(...list);
+      }
+      if (results.length) return results;
+    }
+  }
+  return Array.from(dt.files || []).map(file => ({
+    file,
+    relPath: (file.webkitRelativePath || file.name || '').replace(/^\\/+/, '')
+  })).filter(e => e.file && e.relPath);
+}
+
+async function handleDrop(e) {
+  e.preventDefault();
+  e.stopPropagation();
+  globalDragDepth = 0;
+  showGlobalDropOverlay(false);
+  document.querySelector('.upload-zone')?.classList.remove('drag-over');
+  const entries = await collectDataTransferEntries(e.dataTransfer);
+  if (entries.length) uploadUploadEntries(entries);
+}
+function handleDragOver(e) {
+  e.preventDefault();
+  e.stopPropagation();
+  document.querySelector('.upload-zone')?.classList.add('drag-over');
+}
+function handleDragLeave() {
+  document.querySelector('.upload-zone')?.classList.remove('drag-over');
+}
 function handleFileInput(e) {
   uploadFiles(e.target.files);
+  e.target.value = '';
+}
+function handleFolderInput(e) {
+  const files = Array.from(e.target.files || []);
+  const entries = files.map(file => ({
+    file,
+    relPath: (file.webkitRelativePath || file.name || '').replace(/^\\/+/, '')
+  })).filter(item => item.file && item.relPath);
+  if (entries.length) uploadUploadEntries(entries);
   e.target.value = '';
 }
 
@@ -4035,67 +5728,323 @@ const MULTIPART_DEFAULT_CHUNK = 32 * 1024 * 1024;
 const MULTIPART_MAX_CHUNK = 90 * 1024 * 1024;
 const MULTIPART_MAX_PARTS = 10000;
 
-let activeUploadCount = 0;
-let uploadQueueChain = Promise.resolve();
+function updateUploadUiState() {
+  const modalOpen = !!document.getElementById('uploadModal')?.classList.contains('open');
+  const miniBar = document.getElementById('uploadMiniBar');
+  const miniText = document.getElementById('uploadMiniText');
+  const miniFill = document.getElementById('uploadMiniFill');
+  const cancelAllBtn = document.getElementById('uploadCancelAllBtn');
 
-function uploadFiles(files) {
-  const selected = [...(files || [])];
-  if (!selected.length) return;
-  const list = document.getElementById('progressList');
-  if (list && activeUploadCount === 0) list.innerHTML = '';
+  const inFlight = activeUploadJobs.filter(j => !j.done && !j.cancelled);
+  if (cancelAllBtn) cancelAllBtn.style.display = inFlight.length > 0 ? '' : 'none';
 
-  const jobs = selected.map(file => {
-    const item = document.createElement('div'); item.className = 'progress-item';
-    const nameRow = document.createElement('div'); nameRow.className = 'progress-item-name';
-    const nameSpan = document.createElement('span'); nameSpan.textContent = file.name;
-    const pctSpan = document.createElement('span'); pctSpan.textContent = tr('upload.queued');
-    nameRow.append(nameSpan, pctSpan);
-    const bar = document.createElement('div'); bar.className = 'progress-bar';
-    const fill = document.createElement('div'); fill.className = 'progress-fill'; fill.style.width = '0%';
-    bar.append(fill); item.append(nameRow, bar);
-    if (list) list.append(item);
+  if (inFlight.length > 0 || activeUploadCount > 0) {
+    const totalBytes = activeUploadJobs.reduce((s, j) => s + Math.max(1, j.total || 0), 0);
+    const loadedBytes = activeUploadJobs.reduce((s, j) => s + (j.done ? Math.max(1, j.total || 0) : Math.min(j.loaded || 0, j.total || 0)), 0);
+    const pct = totalBytes > 0 ? Math.min(100, Math.round(loadedBytes / totalBytes * 100)) : 0;
+    if (miniText) miniText.textContent = tr('upload.miniProgress', { active: Math.max(1, inFlight.length), pct });
+    if (miniFill) miniFill.style.width = pct + '%';
+    if (miniBar) miniBar.classList.toggle('open', !modalOpen);
+  } else {
+    if (miniBar) miniBar.classList.remove('open');
+  }
+}
 
-    const path = currentPath ? currentPath + '/' + file.name : file.name;
-    return { file, path, fill, pctSpan };
+function makeUploadCanceledError() {
+  const err = new Error(tr('upload.cancelled'));
+  err.isCancelled = true;
+  return err;
+}
+
+async function cancelUploadJob(job) {
+  if (!job || job.done || job.cancelled) return;
+  job.cancelled = true;
+  if (job.xhr) {
+    try { job.xhr.abort(); } catch {}
+  }
+  if (job.multipart) {
+    fetch('/api/multipart/abort', {
+      method: 'POST',
+      headers: jsonHeaders(),
+      body: JSON.stringify(job.multipart)
+    }).catch(() => {});
+  }
+  if (job.distributedSessionId) {
+    fetch('/api/distributed/abort', {
+      method: 'POST',
+      headers: jsonHeaders(),
+      body: JSON.stringify({ sessionId: job.distributedSessionId })
+    }).catch(() => {});
+  }
+  if (job.cancelBtn) job.cancelBtn.style.display = 'none';
+  if (job.fill) {
+    job.fill.classList.remove('done');
+    job.fill.classList.add('error');
+  }
+  if (job.pctSpan) job.pctSpan.textContent = tr('upload.cancelled');
+  updateUploadUiState();
+}
+
+function cancelAllUploads() {
+  for (const job of activeUploadJobs) {
+    if (!job.done && !job.cancelled) cancelUploadJob(job);
+  }
+  updateUploadUiState();
+}
+
+function uploadRenamedCandidate(baseName, takenNamesSet) {
+  const dot = baseName.lastIndexOf('.');
+  const stem = dot > 0 ? baseName.slice(0, dot) : baseName;
+  const ext = dot > 0 ? baseName.slice(dot) : '';
+  for (let i = 1; i <= 999; i++) {
+    const candidate = stem + ' (' + i + ')' + ext;
+    if (!takenNamesSet.has(candidate)) {
+      takenNamesSet.add(candidate);
+      return candidate;
+    }
+  }
+  const fallback = stem + ' (' + Date.now() + ')' + ext;
+  takenNamesSet.add(fallback);
+  return fallback;
+}
+
+async function resolveUploadEntriesAndFolders(entries) {
+  const policy = document.getElementById('uploadConflictPolicy')?.value || 'ask';
+  const normalized = entries.map(item => {
+    const cleanRel = String(item.relPath || item.file?.name || '').split('/').filter(seg => seg && seg !== '.' && seg !== '..').join('/');
+    return { file: item.file, relPath: cleanRel };
+  }).filter(item => item.file && item.relPath);
+
+  if (!normalized.length) return { finalEntries: [], skippedCount: 0, folderPaths: [] };
+
+  // Group parent directories to check existing items accurately
+  const parentDirs = [...new Set(normalized.map(item => {
+    const idx = item.relPath.lastIndexOf('/');
+    const relParent = idx >= 0 ? item.relPath.slice(0, idx) : '';
+    return currentPath ? (relParent ? currentPath + '/' + relParent : currentPath) : relParent;
+  }))];
+
+  const existingByDir = new Map();
+  for (const dir of parentDirs) {
+    const set = new Set();
+    try {
+      const res = await fetch('/api/list?path=' + encodeURIComponent(dir));
+      if (res.ok) {
+        const data = await res.json();
+        (data.folders || []).forEach(n => set.add(n));
+        (data.files || []).forEach(f => set.add(f.name));
+      }
+    } catch {}
+    existingByDir.set(dir, set);
+  }
+
+  let effectivePolicy = policy;
+  const conflicts = normalized.filter(item => {
+    const idx = item.relPath.lastIndexOf('/');
+    const relParent = idx >= 0 ? item.relPath.slice(0, idx) : '';
+    const name = idx >= 0 ? item.relPath.slice(idx + 1) : item.relPath;
+    const targetDir = currentPath ? (relParent ? currentPath + '/' + relParent : currentPath) : relParent;
+    return existingByDir.get(targetDir)?.has(name);
   });
 
-  activeUploadCount += jobs.length;
-  const batchPromise = uploadQueueChain.then(async () => {
-    const failed = [];
-    for (const job of jobs) {
-      job.pctSpan.textContent = '0%';
-      try {
-        await uploadSingleFile(job.file, job.path, job.fill, job.pctSpan);
-      } catch (err) {
-        failed.push(err);
-      } finally {
-        activeUploadCount = Math.max(0, activeUploadCount - 1);
+  if (conflicts.length && effectivePolicy === 'ask') {
+    const sample = conflicts.slice(0, 3).map(c => c.relPath).join(', ');
+    const overwrite = confirm(tr('upload.confirmOverwriteBatch', { n: conflicts.length, sample }));
+    effectivePolicy = overwrite ? 'overwrite' : 'skip';
+  }
+
+  const finalEntries = [];
+  let skippedCount = 0;
+  const folderSet = new Set();
+
+  for (const item of normalized) {
+    const idx = item.relPath.lastIndexOf('/');
+    const relParent = idx >= 0 ? item.relPath.slice(0, idx) : '';
+    const origName = idx >= 0 ? item.relPath.slice(idx + 1) : item.relPath;
+    const targetDir = currentPath ? (relParent ? currentPath + '/' + relParent : currentPath) : relParent;
+    const taken = existingByDir.get(targetDir) || new Set();
+    let finalName = origName;
+
+    if (taken.has(origName)) {
+      if (effectivePolicy === 'skip') {
+        skippedCount++;
+        continue;
+      } else if (effectivePolicy === 'rename') {
+        finalName = uploadRenamedCandidate(origName, taken);
+      }
+    } else {
+      taken.add(origName);
+    }
+
+    if (relParent) {
+      const parts = relParent.split('/').filter(Boolean);
+      let cur = currentPath || '';
+      for (const seg of parts) {
+        cur = cur ? cur + '/' + seg : seg;
+        folderSet.add(cur);
       }
     }
+    const finalPath = targetDir ? targetDir + '/' + finalName : finalName;
+    finalEntries.push({
+      file: item.file,
+      displayPath: relParent ? relParent + '/' + finalName : finalName,
+      path: finalPath
+    });
+  }
+
+  const folderPaths = [...folderSet].sort((a, b) => a.length - b.length);
+  return { finalEntries, skippedCount, folderPaths };
+}
+
+function uploadFiles(files) {
+  const selected = [...(files || [])].map(file => ({
+    file,
+    relPath: (file.webkitRelativePath || file.name || '').replace(/^\\/+/, '')
+  })).filter(item => item.file && item.relPath);
+  return uploadUploadEntries(selected);
+}
+
+function uploadUploadEntries(entries) {
+  const listEntries = Array.isArray(entries) ? entries : [];
+  if (!listEntries.length) return Promise.resolve();
+
+  const batchPromise = uploadQueueChain.then(async () => {
+    const { finalEntries, skippedCount, folderPaths } = await resolveUploadEntriesAndFolders(listEntries);
+    if (skippedCount > 0) {
+      showSnackbar(tr('upload.skippedConflicts', { n: skippedCount }));
+    }
+    if (!finalEntries.length) return;
+
+    for (const folderPath of folderPaths) {
+      await fetch('/api/mkdir', {
+        method: 'POST',
+        headers: jsonHeaders(),
+        body: JSON.stringify({ path: folderPath })
+      }).catch(() => {});
+    }
+
+    const list = document.getElementById('progressList');
+    if (list && activeUploadCount === 0) {
+      list.innerHTML = '';
+      activeUploadJobs = [];
+    }
+
+    const jobs = finalEntries.map(entry => {
+      const item = document.createElement('div');
+      item.className = 'progress-item';
+      const nameRow = document.createElement('div');
+      nameRow.className = 'progress-item-name';
+      const nameSpan = document.createElement('span');
+      nameSpan.textContent = entry.displayPath;
+      nameSpan.title = entry.displayPath;
+      const rightBox = document.createElement('div');
+      rightBox.className = 'progress-item-right';
+      const pctSpan = document.createElement('span');
+      pctSpan.textContent = tr('upload.queued');
+      const cancelBtn = document.createElement('button');
+      cancelBtn.type = 'button';
+      cancelBtn.className = 'icon-btn progress-cancel-btn';
+      cancelBtn.title = tr('upload.cancelItem');
+      cancelBtn.innerHTML = '<span class="material-icons-round">close</span>';
+      rightBox.append(pctSpan, cancelBtn);
+      nameRow.append(nameSpan, rightBox);
+      const bar = document.createElement('div');
+      bar.className = 'progress-bar';
+      const fill = document.createElement('div');
+      fill.className = 'progress-fill';
+      fill.style.width = '0%';
+      bar.append(fill);
+      item.append(nameRow, bar);
+      if (list) list.append(item);
+
+      const job = {
+        file: entry.file,
+        path: entry.path,
+        fill,
+        pctSpan,
+        cancelBtn,
+        xhr: null,
+        multipart: null,
+        distributedSessionId: '',
+        cancelled: false,
+        done: false,
+        loaded: 0,
+        total: entry.file.size || 0
+      };
+      cancelBtn.addEventListener('click', () => cancelUploadJob(job));
+      return job;
+    });
+
+    activeUploadJobs.push(...jobs);
+    activeUploadCount += jobs.length;
+    updateUploadUiState();
+
+    const failed = [];
+    let succeeded = 0;
+    let cancelledCount = 0;
+    for (const job of jobs) {
+      if (job.cancelled) {
+        cancelledCount++;
+        activeUploadCount = Math.max(0, activeUploadCount - 1);
+        updateUploadUiState();
+        continue;
+      }
+      job.pctSpan.textContent = '0%';
+      try {
+        await uploadSingleFile(job.file, job.path, job.fill, job.pctSpan, job);
+        job.done = true;
+        job.loaded = job.total;
+        job.cancelBtn.style.display = 'none';
+        succeeded++;
+      } catch (err) {
+        if (err?.isCancelled || job.cancelled) {
+          cancelledCount++;
+        } else {
+          failed.push(err);
+        }
+        job.cancelBtn.style.display = 'none';
+      } finally {
+        activeUploadCount = Math.max(0, activeUploadCount - 1);
+        updateUploadUiState();
+      }
+    }
+
     if (failed.length) {
       const message = failed[0]?.message || tr('upload.failed');
       showSnackbar(tr('upload.batchFailed', { n: failed.length, msg: message }));
+      if (succeeded > 0 && typeof refreshDriveView === 'function') {
+        await refreshDriveView({ silent: true });
+      }
       return;
     }
-    showSnackbar(tr('upload.completed'), tr('common.refresh'), () => location.reload());
+    if (succeeded > 0) {
+      const msg = cancelledCount > 0 ? tr('upload.completedWithCancel', { ok: succeeded, cancel: cancelledCount }) : tr('upload.completed');
+      showSnackbar(msg);
+      if (typeof refreshDriveView === 'function') {
+        await refreshDriveView({ silent: true });
+      }
+    } else if (cancelledCount > 0) {
+      showSnackbar(tr('upload.cancelled'));
+    }
   });
   uploadQueueChain = batchPromise.catch(() => {});
   return batchPromise;
 }
 
-function uploadSingleFile(file, path, fill, pctSpan) {
+function uploadSingleFile(file, path, fill, pctSpan, job = null) {
+  if (job?.cancelled) return Promise.reject(makeUploadCanceledError());
   if (file.size <= DIRECT_UPLOAD_LIMIT) {
-    return uploadDirect(file, path, fill, pctSpan);
+    return uploadDirect(file, path, fill, pctSpan, job);
   }
-  // 优先走分布式存储，失败时给出明确提示再回退到 R2 分片上传
-  return uploadDistributed(file, path, fill, pctSpan)
+  return uploadDistributed(file, path, fill, pctSpan, job)
     .catch(err => {
+      if (err?.isCancelled || job?.cancelled) throw err;
       console.warn('[distributed upload fallback]', err?.message || err);
       fill.classList.remove('error', 'done');
       fill.style.width = '0%';
       pctSpan.textContent = '0%';
       showSnackbar(tr('upload.distributedFallback'), '', null);
-      return uploadMultipart(file, path, fill, pctSpan);
+      return uploadMultipart(file, path, fill, pctSpan, job);
     });
 }
 
@@ -4121,33 +6070,45 @@ async function fetchErrorMessage(res, fallback) {
   }
 }
 
-function uploadDirect(file, path, fill, pctSpan) {
+function uploadDirect(file, path, fill, pctSpan, job = null) {
   return new Promise((resolve, reject) => {
+    if (job?.cancelled) { reject(makeUploadCanceledError()); return; }
     const speedOf = trackTransferSpeed();
     const xhr = new XMLHttpRequest();
+    if (job) job.xhr = xhr;
     xhr.open('POST', '/api/upload?path=' + encodeURIComponent(path));
     xhr.setRequestHeader('X-R2Drive-CSRF', 'same-origin');
     xhr.upload.onprogress = e => {
       if (e.lengthComputable) {
+        if (job) { job.loaded = e.loaded; updateUploadUiState(); }
         const pct = Math.round(e.loaded / e.total * 100);
         fill.style.width = pct + '%'; pctSpan.textContent = formatTransferStats(e.loaded, e.total, speedOf(e.loaded, e.loaded >= e.total), false);
       }
     };
     xhr.onload = () => {
+      if (job && job.xhr === xhr) job.xhr = null;
+      if (job?.cancelled) { reject(makeUploadCanceledError()); return; }
       if (xhr.status === 200) {
+        fill.style.width = '100%';
         fill.classList.add('done'); pctSpan.textContent = formatTransferStats(file.size, file.size, 0, true); resolve();
       } else {
         fill.classList.add('error'); pctSpan.textContent = '✗'; reject(new Error(uploadErrorMessage(xhr)));
       }
     };
+    xhr.onabort = () => {
+      if (job && job.xhr === xhr) job.xhr = null;
+      reject(makeUploadCanceledError());
+    };
     xhr.onerror = () => {
+      if (job && job.xhr === xhr) job.xhr = null;
       fill.classList.add('error'); pctSpan.textContent = '✗'; reject(new Error('upload failed'));
     };
     xhr.send(file);
   });
 }
 
-async function uploadMultipart(file, path, fill, pctSpan) {
+async function uploadMultipart(file, path, fill, pctSpan, job = null) {
+  if (job?.cancelled) throw makeUploadCanceledError();
   const chunkSize = Math.min(MULTIPART_MAX_CHUNK, Math.max(MULTIPART_DEFAULT_CHUNK, Math.ceil(file.size / MULTIPART_MAX_PARTS)));
   const totalParts = Math.ceil(file.size / chunkSize);
   if (totalParts > MULTIPART_MAX_PARTS) {
@@ -4169,27 +6130,32 @@ async function uploadMultipart(file, path, fill, pctSpan) {
     if (!initRes.ok) throw new Error(await fetchErrorMessage(initRes, 'multipart init failed'));
     const initData = await initRes.json();
     uploadId = initData.uploadId;
+    if (job) job.multipart = { path, uploadId };
 
     for (let partNumber = 1; partNumber <= totalParts; partNumber++) {
+      if (job?.cancelled) throw makeUploadCanceledError();
       const start = (partNumber - 1) * chunkSize;
       const end = Math.min(file.size, start + chunkSize);
       const chunk = file.slice(start, end);
       const part = await uploadMultipartPart(path, uploadId, partNumber, chunk, loaded => {
-        const pct = Math.min(99, Math.round((uploadedBytes + loaded) / file.size * 100));
-        fill.style.width = pct + '%';
         const current = uploadedBytes + loaded;
+        if (job) { job.loaded = current; updateUploadUiState(); }
+        const pct = Math.min(99, Math.round(current / file.size * 100));
+        fill.style.width = pct + '%';
         pctSpan.textContent = formatTransferStats(current, file.size, speedOf(current, current >= file.size), false);
-      });
+      }, job);
       uploadedBytes += chunk.size;
       parts.push(part);
     }
 
+    if (job?.cancelled) throw makeUploadCanceledError();
     const completeRes = await fetch('/api/multipart/complete', {
       method: 'POST',
       headers: jsonHeaders(),
       body: JSON.stringify({ path, uploadId, parts })
     });
     if (!completeRes.ok) throw new Error(await fetchErrorMessage(completeRes, 'multipart complete failed'));
+    if (job) job.multipart = null;
     fill.style.width = '100%';
     fill.classList.add('done');
     pctSpan.textContent = formatTransferStats(file.size, file.size, 0, true);
@@ -4201,15 +6167,18 @@ async function uploadMultipart(file, path, fill, pctSpan) {
         body: JSON.stringify({ path, uploadId })
       }).catch(() => {});
     }
+    if (job) job.multipart = null;
     fill.classList.add('error');
-    pctSpan.textContent = '✗';
+    pctSpan.textContent = err?.isCancelled ? tr('upload.cancelled') : '✗';
     throw err;
   }
 }
 
-function uploadMultipartPart(path, uploadId, partNumber, chunk, onProgress) {
+function uploadMultipartPart(path, uploadId, partNumber, chunk, onProgress, job = null) {
   return new Promise((resolve, reject) => {
+    if (job?.cancelled) { reject(makeUploadCanceledError()); return; }
     const xhr = new XMLHttpRequest();
+    if (job) job.xhr = xhr;
     const url = '/api/multipart/part?path=' + encodeURIComponent(path)
       + '&uploadId=' + encodeURIComponent(uploadId)
       + '&partNumber=' + partNumber;
@@ -4219,6 +6188,8 @@ function uploadMultipartPart(path, uploadId, partNumber, chunk, onProgress) {
       if (e.lengthComputable) onProgress(e.loaded);
     };
     xhr.onload = () => {
+      if (job && job.xhr === xhr) job.xhr = null;
+      if (job?.cancelled) { reject(makeUploadCanceledError()); return; }
       if (xhr.status !== 200) {
         reject(new Error(uploadErrorMessage(xhr, 'multipart part failed')));
         return;
@@ -4229,12 +6200,20 @@ function uploadMultipartPart(path, uploadId, partNumber, chunk, onProgress) {
         reject(err);
       }
     };
-    xhr.onerror = () => reject(new Error('multipart part failed'));
+    xhr.onabort = () => {
+      if (job && job.xhr === xhr) job.xhr = null;
+      reject(makeUploadCanceledError());
+    };
+    xhr.onerror = () => {
+      if (job && job.xhr === xhr) job.xhr = null;
+      reject(new Error('multipart part failed'));
+    };
     xhr.send(chunk);
   });
 }
 
-async function uploadDistributed(file, path, fill, pctSpan) {
+async function uploadDistributed(file, path, fill, pctSpan, job = null) {
+  if (job?.cancelled) throw makeUploadCanceledError();
   const chunkSize = Math.min(MULTIPART_MAX_CHUNK, Math.max(MULTIPART_DEFAULT_CHUNK, Math.ceil(file.size / MULTIPART_MAX_PARTS)));
   const totalParts = Math.ceil(file.size / chunkSize);
   if (totalParts > MULTIPART_MAX_PARTS) throw new Error('too many distributed chunks');
@@ -4256,9 +6235,9 @@ async function uploadDistributed(file, path, fill, pctSpan) {
   }
   const session = await initRes.json();
   const sessionId = session.sessionId;
+  if (job) job.distributedSessionId = sessionId;
   const speedOf = trackTransferSpeed();
 
-  // 打印分片分布情况到控制台，便于确认是否真正分布
   if (session.distribution && session.distribution.length > 0) {
     const totalBytes = session.distribution.reduce((s, d) => s + d.bytes, 0);
     console.log('[distributed] (' + formatSize(totalBytes) + '):',
@@ -4268,25 +6247,29 @@ async function uploadDistributed(file, path, fill, pctSpan) {
   let uploadedBytes = 0;
   try {
     for (let index = 0; index < totalParts; index++) {
+      if (job?.cancelled) throw makeUploadCanceledError();
       const partInfo = session.parts[index];
       const start = index * chunkSize;
       const end = Math.min(file.size, start + chunkSize);
       const chunk = file.slice(start, end);
       await uploadDistributedPart(partInfo, chunk, loaded => {
-        const pct = Math.min(99, Math.round((uploadedBytes + loaded) / file.size * 100));
-        fill.style.width = pct + '%';
         const current = uploadedBytes + loaded;
+        if (job) { job.loaded = current; updateUploadUiState(); }
+        const pct = Math.min(99, Math.round(current / file.size * 100));
+        fill.style.width = pct + '%';
         pctSpan.textContent = formatTransferStats(current, file.size, speedOf(current, current >= file.size), false);
-      });
+      }, job);
       uploadedBytes += chunk.size;
     }
 
+    if (job?.cancelled) throw makeUploadCanceledError();
     const completeRes = await fetch('/api/distributed/complete', {
       method: 'POST',
       headers: jsonHeaders(),
       body: JSON.stringify({ sessionId })
     });
     if (!completeRes.ok) throw new Error(await fetchErrorMessage(completeRes, 'distributed complete failed'));
+    if (job) job.distributedSessionId = '';
     fill.style.width = '100%';
     fill.classList.add('done');
     pctSpan.textContent = formatTransferStats(file.size, file.size, 0, true);
@@ -4298,13 +6281,16 @@ async function uploadDistributed(file, path, fill, pctSpan) {
         body: JSON.stringify({ sessionId })
       }).catch(() => {});
     }
+    if (job) job.distributedSessionId = '';
     throw err;
   }
 }
 
-function uploadDistributedPart(partInfo, chunk, onProgress) {
+function uploadDistributedPart(partInfo, chunk, onProgress, job = null) {
   return new Promise((resolve, reject) => {
+    if (job?.cancelled) { reject(makeUploadCanceledError()); return; }
     const xhr = new XMLHttpRequest();
+    if (job) job.xhr = xhr;
     xhr.open('PUT', partInfo.uploadUrl);
     if (String(partInfo.uploadUrl || '').startsWith('/')) xhr.setRequestHeader('X-R2Drive-CSRF', 'same-origin');
     if (partInfo.token) xhr.setRequestHeader('Authorization', 'Bearer ' + partInfo.token);
@@ -4312,23 +6298,78 @@ function uploadDistributedPart(partInfo, chunk, onProgress) {
       if (e.lengthComputable) onProgress(e.loaded);
     };
     xhr.onload = () => {
+      if (job && job.xhr === xhr) job.xhr = null;
+      if (job?.cancelled) { reject(makeUploadCanceledError()); return; }
       if (xhr.status >= 200 && xhr.status < 300) resolve();
       else reject(new Error(tr('upload.partFailed', { n: partInfo.partNumber || '?', status: xhr.status, detail: (xhr.responseText || '').slice(0, 120) })));
     };
-    xhr.onerror = () => reject(new Error(tr('upload.partNetworkError', { n: partInfo.partNumber || '?', url: partInfo.uploadUrl })));
+    xhr.onabort = () => {
+      if (job && job.xhr === xhr) job.xhr = null;
+      reject(makeUploadCanceledError());
+    };
+    xhr.onerror = () => {
+      if (job && job.xhr === xhr) job.xhr = null;
+      reject(new Error(tr('upload.partNetworkError', { n: partInfo.partNumber || '?', url: partInfo.uploadUrl })));
+    };
     xhr.send(chunk);
   });
 }
 
+let editingStorageNodeId = '';
+let cachedStorageNodes = [];
+
 function openStorageNodes() {
   document.getElementById('storageNodesModal')?.classList.add('open');
   backToNodeList();
+  resetStorageNodeForm();
   loadStorageNodes();
 }
 function closeStorageNodes() {
   document.getElementById('storageNodesModal')?.classList.remove('open');
   // Reset R2 file viewer state
   backToNodeList();
+  resetStorageNodeForm();
+}
+function resetStorageNodeForm() {
+  editingStorageNodeId = '';
+  const nameEl = document.getElementById('nodeNameInput');
+  const urlEl = document.getElementById('nodeUrlInput');
+  const tokenEl = document.getElementById('nodeTokenInput');
+  const weightEl = document.getElementById('nodeWeightInput');
+  const enabledEl = document.getElementById('nodeEnabledInput');
+  const tokenHint = document.getElementById('nodeTokenHint');
+  const cancelBtn = document.getElementById('cancelNodeEditBtn');
+  const saveBtnText = document.getElementById('saveNodeBtnText');
+  if (nameEl) nameEl.value = '';
+  if (urlEl) urlEl.value = '';
+  if (tokenEl) tokenEl.value = '';
+  if (weightEl) weightEl.value = '1';
+  if (enabledEl) enabledEl.checked = true;
+  if (tokenHint) tokenHint.style.display = 'none';
+  if (cancelBtn) cancelBtn.style.display = 'none';
+  if (saveBtnText) saveBtnText.textContent = tr('nodes.addNodeBtn');
+}
+function editStorageNode(id) {
+  const node = cachedStorageNodes.find(item => item.id === id);
+  if (!node || node.id === 'main') return;
+  editingStorageNodeId = node.id;
+  const nameEl = document.getElementById('nodeNameInput');
+  const urlEl = document.getElementById('nodeUrlInput');
+  const tokenEl = document.getElementById('nodeTokenInput');
+  const weightEl = document.getElementById('nodeWeightInput');
+  const enabledEl = document.getElementById('nodeEnabledInput');
+  const tokenHint = document.getElementById('nodeTokenHint');
+  const cancelBtn = document.getElementById('cancelNodeEditBtn');
+  const saveBtnText = document.getElementById('saveNodeBtnText');
+  if (nameEl) nameEl.value = node.name || '';
+  if (urlEl) urlEl.value = node.url || '';
+  if (tokenEl) tokenEl.value = '';
+  if (weightEl) weightEl.value = String(node.weight || 1);
+  if (enabledEl) enabledEl.checked = node.enabled !== false;
+  if (tokenHint) tokenHint.style.display = '';
+  if (cancelBtn) cancelBtn.style.display = '';
+  if (saveBtnText) saveBtnText.textContent = tr('common.save');
+  nameEl?.focus();
 }
 async function loadStorageNodes() {
   const list = document.getElementById('storageNodeList');
@@ -4336,12 +6377,10 @@ async function loadStorageNodes() {
   list.innerHTML = '<div class="node-row"><div class="node-row-main"><div class="node-row-sub">' + escapeHtml(tr('common.loading')) + '</div></div></div>';
   try {
     const res = await fetch('/api/storage-nodes');
-    // 尝试解析 JSON，如果响应不是 JSON（如 Worker 崩溃返回的 HTML），则优雅降级
     let data;
     try {
       data = await res.json();
     } catch {
-      // 响应不是有效 JSON，可能服务器出错
       if (list) list.innerHTML = '<div class="node-row"><div class="node-row-main"><div class="node-row-sub">' + escapeHtml(tr('nodes.invalidResponse')) + '</div></div></div>';
       return;
     }
@@ -4349,7 +6388,6 @@ async function loadStorageNodes() {
       throw new Error(data?.error || 'HTTP ' + res.status);
     }
     const externalNodes = Array.isArray(data?.nodes) ? data.nodes : [];
-    // Always include main account as the first node
     const allNodes = [
       { id: 'main', name: tr('common.mainAccount'), url: tr('common.localBucket'), enabled: true },
       ...externalNodes
@@ -4361,6 +6399,7 @@ async function loadStorageNodes() {
   }
 }
 function renderStorageNodes(nodes) {
+  cachedStorageNodes = Array.isArray(nodes) ? nodes : [];
   const list = document.getElementById('storageNodeList');
   if (!list) return;
   if (!nodes.length) {
@@ -4380,7 +6419,9 @@ function renderStorageNodes(nodes) {
     title.textContent = displayName;
     const sub = document.createElement('div');
     sub.className = 'node-row-sub';
-    sub.textContent = isMain ? tr('common.localBucket') : ((node.url || '') + ' \u00B7 ' + (node.enabled !== false ? tr('nodes.enabled') : tr('nodes.disabled')));
+    sub.textContent = isMain
+      ? tr('common.localBucket')
+      : ((node.url || '') + ' \u00B7 ' + (node.enabled !== false ? tr('nodes.enabled') : tr('nodes.disabled')) + ' \u00B7 ' + tr('nodes.weightPrefix', { w: node.weight || 1 }));
     main.append(title, sub);
 
     const viewBtn = document.createElement('button');
@@ -4393,8 +6434,15 @@ function renderStorageNodes(nodes) {
 
     row.append(main, viewBtn);
 
-    // Only add test/delete for external nodes
     if (!isMain) {
+      const editBtn = document.createElement('button');
+      editBtn.className = 'icon-btn';
+      editBtn.title = tr('nodes.editBtn');
+      editBtn.innerHTML = '<span class="material-icons-round">edit</span>';
+      editBtn.addEventListener('click', function() {
+        editStorageNode(node.id);
+      });
+
       const testBtn = document.createElement('button');
       testBtn.className = 'icon-btn';
       testBtn.title = tr('nodes.test');
@@ -4411,7 +6459,7 @@ function renderStorageNodes(nodes) {
         deleteStorageNode(node.id);
       });
 
-      row.append(testBtn, delBtn);
+      row.append(editBtn, testBtn, delBtn);
     }
 
     list.appendChild(row);
@@ -4436,20 +6484,23 @@ async function saveStorageNode() {
   const name = document.getElementById('nodeNameInput')?.value?.trim();
   const url = document.getElementById('nodeUrlInput')?.value?.trim();
   const token = document.getElementById('nodeTokenInput')?.value?.trim();
-  if (!name || !url || !token) { showSnackbar(tr('nodes.missingFields')); return; }
+  const weight = Math.max(1, parseInt(document.getElementById('nodeWeightInput')?.value || '1', 10) || 1);
+  const enabled = document.getElementById('nodeEnabledInput')?.checked !== false;
+  if (!name || !url || (!editingStorageNodeId && !token)) { showSnackbar(tr('nodes.missingFields')); return; }
+  const payload = { name, url, weight, enabled };
+  if (editingStorageNodeId) payload.id = editingStorageNodeId;
+  if (token) payload.token = token;
   try {
     const res = await fetch('/api/storage-nodes', {
       method: 'POST',
       headers: jsonHeaders(),
-      body: JSON.stringify({ name, url, token })
+      body: JSON.stringify(payload)
     });
     if (!res.ok) {
       showSnackbar(await fetchErrorMessage(res, tr('nodes.saveFailed')));
       return;
     }
-    document.getElementById('nodeNameInput').value = '';
-    document.getElementById('nodeUrlInput').value = '';
-    document.getElementById('nodeTokenInput').value = '';
+    resetStorageNodeForm();
     showSnackbar(tr('nodes.saved'));
     loadStorageNodes();
   } catch (err) {
@@ -4646,8 +6697,12 @@ async function createFolder() {
   try {
     const res = await fetch('/api/mkdir', { method: 'POST', headers: jsonHeaders(), body: JSON.stringify({ path }) });
     if (!res.ok) throw new Error(await fetchErrorMessage(res, tr('folderModal.createFailed')));
+    closeNewFolder();
+    const nameInput = document.getElementById('folderNameInput');
+    if (nameInput) nameInput.value = '';
     showSnackbar(tr('folderModal.created'));
-    location.reload();
+    if (typeof refreshDriveView === 'function') await refreshDriveView({ silent: true });
+    else location.reload();
   } catch (err) {
     showSnackbar(err?.message || tr('folderModal.createFailed'));
   } finally {
@@ -4655,17 +6710,30 @@ async function createFolder() {
   }
 }
 
-// ── Sort ──
-function sortTable(by) {
-  if (sortBy === by) sortDir *= -1; else { sortBy = by; sortDir = 1; }
+// ── Sort & Filter ──
+function updateSortIndicators() {
+  const select = document.getElementById('gridSortSelect');
+  if (select && ['name', 'size', 'date'].includes(sortBy)) select.value = sortBy;
+  const dirIcon = document.querySelector('#sortDirBtn .material-icons-round');
+  if (dirIcon) dirIcon.textContent = sortDir === 1 ? 'arrow_upward' : 'arrow_downward';
+  document.querySelectorAll('.sort-th').forEach(th => {
+    const col = th.dataset.sort;
+    const isActive = col === sortBy;
+    th.classList.toggle('active-sort', isActive);
+    const arrow = th.querySelector('.sort-arrow');
+    if (arrow) arrow.textContent = isActive ? (sortDir === 1 ? 'arrow_upward' : 'arrow_downward') : 'unfold_more';
+  });
+}
+
+function applySortToDom() {
   const locale = APP_LANG === 'zh-CN' ? 'zh-CN' : 'zh-TW';
   const compareItems = (a, b) => {
     const aFolder = a.dataset.kind === 'folder';
     const bFolder = b.dataset.kind === 'folder';
     if (aFolder !== bFolder) return aFolder ? -1 : 1;
-    const aVal = a.dataset[by] || '';
-    const bVal = b.dataset[by] || '';
-    if (by === 'size') return ((parseInt(aVal, 10) || 0) - (parseInt(bVal, 10) || 0)) * sortDir;
+    const aVal = a.dataset[sortBy] || '';
+    const bVal = b.dataset[sortBy] || '';
+    if (sortBy === 'size') return ((parseInt(aVal, 10) || 0) - (parseInt(bVal, 10) || 0)) * sortDir;
     return aVal.localeCompare(bVal, locale) * sortDir;
   };
   const tbody = document.querySelector('.file-list tbody');
@@ -4680,6 +6748,95 @@ function sortTable(by) {
     cards.sort(compareItems);
     cards.forEach(c => grid.append(c));
   }
+  updateSortIndicators();
+}
+
+function persistSortPrefs() {
+  try {
+    localStorage.setItem('r2drive_sortBy', sortBy);
+    localStorage.setItem('r2drive_sortDir', String(sortDir));
+  } catch {}
+}
+
+function sortTable(by) {
+  if (sortBy === by) sortDir *= -1;
+  else { sortBy = by; sortDir = 1; }
+  persistSortPrefs();
+  applySortToDom();
+}
+
+function changeSortColumn(by) {
+  if (!['name', 'size', 'date'].includes(by)) return;
+  sortBy = by;
+  sortDir = 1;
+  persistSortPrefs();
+  applySortToDom();
+}
+
+function toggleSortDirection() {
+  sortDir *= -1;
+  persistSortPrefs();
+  applySortToDom();
+}
+
+function applySavedSort() {
+  try {
+    const savedBy = localStorage.getItem('r2drive_sortBy');
+    const savedDir = localStorage.getItem('r2drive_sortDir');
+    if (['name', 'size', 'date'].includes(savedBy)) sortBy = savedBy;
+    if (savedDir === '-1' || savedDir === '1') sortDir = parseInt(savedDir, 10);
+  } catch {}
+  if (document.getElementById('fileGrid') || document.querySelector('.file-list tbody')) {
+    applySortToDom();
+  } else {
+    updateSortIndicators();
+  }
+}
+
+function filterCurrentView() {
+  const input = document.getElementById('dirSearchInput');
+  const select = document.getElementById('typeFilterSelect');
+  const q = String(input?.value || '').trim().toLowerCase();
+  const type = String(select?.value || 'all').toLowerCase();
+
+  let totalCount = 0;
+  let visibleCount = 0;
+  const matchElement = (el) => {
+    const name = String(el.dataset.name || '').toLowerCase();
+    const kind = el.dataset.kind || '';
+    const cat = el.dataset.category || (kind === 'folder' ? 'folder' : 'other');
+    const textOk = !q || name.includes(q);
+    const typeOk = type === 'all' || (type === 'folder' ? kind === 'folder' : (kind === 'file' && cat === type));
+    return textOk && typeOk;
+  };
+
+  document.querySelectorAll('#fileGrid .file-card').forEach(card => {
+    totalCount++;
+    const show = matchElement(card);
+    card.classList.toggle('filter-hidden', !show);
+    if (show) visibleCount++;
+  });
+  document.querySelectorAll('#fileList tbody tr').forEach(row => {
+    const show = matchElement(row);
+    row.classList.toggle('filter-hidden', !show);
+  });
+
+  const emptyEl = document.getElementById('filterEmptyState');
+  const grid = document.getElementById('fileGrid');
+  const list = document.getElementById('fileList');
+  const hasMatches = visibleCount > 0 || totalCount === 0;
+  if (emptyEl) emptyEl.style.display = hasMatches ? 'none' : '';
+  if (grid) grid.style.display = hasMatches && viewMode === 'grid' ? 'grid' : 'none';
+  if (list) list.style.display = hasMatches && viewMode === 'list' ? 'block' : 'none';
+  observeMediaThumbnails();
+}
+
+function clearCurrentFilter() {
+  const input = document.getElementById('dirSearchInput');
+  const select = document.getElementById('typeFilterSelect');
+  if (input) input.value = '';
+  if (select) select.value = 'all';
+  filterCurrentView();
 }
 
 // ── UI Settings / Custom Background ──
@@ -4814,7 +6971,7 @@ async function logout() {
 // ── Version Check ──
 const CURRENT_VERSION = '1.2.1';
 const CURRENT_VERSION_CODE = 121;
-const VERSION_CHECK_URL = 'https://raw.githubusercontent.com/HandsomeMJZ/R2-Cloud-Drive/refs/heads/main/version.json';
+const VERSION_CHECK_URL = 'https://raw.githubusercontent.com/marker1111014/R2-Cloud-Drive/refs/heads/main/version.json';
 const VERSION_CHECK_INTERVAL = 30 * 60 * 1000; // 30 minutes between auto checks
 
 async function checkVersionUpdate(force = false) {
@@ -4858,7 +7015,7 @@ function applyVersionResult(data, checkedAt) {
   const releaseDate = data.releaseDate || '';
   const releaseNotes = data.releaseNotes || tr('version.noReleaseNotes');
   const rawDownloadUrl = typeof data.downloadUrl === 'string' ? data.downloadUrl.trim() : '';
-  const fallbackDownloadUrl = 'https://github.com/HandsomeMJZ/R2-Cloud-Drive';
+  const fallbackDownloadUrl = 'https://github.com/marker1111014/R2-Cloud-Drive';
   const downloadUrl = /^https:\\/\\//i.test(rawDownloadUrl) ? rawDownloadUrl : fallbackDownloadUrl;
 
   const agoMin = checkedAt ? Math.max(0, Math.floor((Date.now() - checkedAt) / 60000)) : 0;
@@ -4894,12 +7051,55 @@ function applyVersionResult(data, checkedAt) {
   }
 }
 
+function handleGlobalBeforeUnload(e) {
+  if (activeUploadCount > 0 || (typeof isCodeEditorDirty === 'function' && isCodeEditorDirty())) {
+    e.preventDefault();
+    e.returnValue = '';
+    return '';
+  }
+}
+
+function closeTopOpenModal() {
+  const ctxMenu = document.getElementById('contextMenu');
+  if (ctxMenu && ctxMenu.classList.contains('open')) {
+    ctxMenu.classList.remove('open');
+    return true;
+  }
+  const preview = document.getElementById('previewOverlay');
+  if (preview && preview.classList.contains('open')) {
+    closePreview();
+    return true;
+  }
+  const stack = [
+    ['infoModal', closeInfoModal],
+    ['searchModal', closeGlobalSearch],
+    ['trashModal', closeTrashModal],
+    ['moveModal', closeMoveModal],
+    ['renameModal', closeRenameModal],
+    ['newFolderModal', closeNewFolder],
+    ['shareModal', closeShareModal],
+    ['storageNodesModal', closeStorageNodes],
+    ['orphanModal', closeOrphanCleanup],
+    ['settingsModal', closeSettings],
+    ['uploadModal', closeUpload]
+  ];
+  for (const [id, fn] of stack) {
+    const el = document.getElementById(id);
+    if (el && el.classList.contains('open')) {
+      fn();
+      return true;
+    }
+  }
+  return false;
+}
+
 // ── Init ──
 document.addEventListener('DOMContentLoaded', () => {
   setView(viewMode);
   currentPath = new URLSearchParams(location.search).get('path') || '';
   initDarkMode();
   loadUiSettings();
+  applySavedSort();
   observeMediaThumbnails();
   document.getElementById('driveSidebar')?.addEventListener('click', (e) => {
     if (e.target.closest('.sidebar-item') && window.innerWidth <= 768) toggleSidebar(false);
@@ -4908,6 +7108,8 @@ document.addEventListener('DOMContentLoaded', () => {
     checkClipboardFromStore();
     updateStorageInfo();
     updateActionBar();
+    initGlobalDropListeners();
+    if (typeof window.addEventListener === 'function') window.addEventListener('beforeunload', handleGlobalBeforeUnload);
     checkVersionUpdate();
     // Click version info to force re-check
     document.getElementById('versionInfo')?.addEventListener('click', (e) => {
@@ -4917,7 +7119,30 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 });
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') toggleSidebar(false);
+  if (e.key === 'Escape') {
+    if (!closeTopOpenModal()) {
+      const sb = document.getElementById('driveSidebar');
+      if (sb && sb.classList.contains('open')) toggleSidebar(false);
+      else { toggleSidebar(false); clearSelection(); }
+    }
+    return;
+  }
+  const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : '';
+  const inInput = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (e.target && e.target.isContentEditable);
+  const previewOpen = document.getElementById('previewOverlay')?.classList.contains('open');
+  if (previewOpen && !inInput) {
+    if (e.key === 'ArrowLeft') { e.preventDefault(); navigatePreview(-1); return; }
+    if (e.key === 'ArrowRight') { e.preventDefault(); navigatePreview(1); return; }
+  }
+  if (!window.__isDriveApp || inInput || previewOpen) return;
+  if (document.querySelector('.modal-overlay.open')) return;
+  const k = (e.key || '').toLowerCase();
+  if ((e.ctrlKey || e.metaKey) && k === 'a') { e.preventDefault(); toggleSelectAll(); }
+  else if ((e.ctrlKey || e.metaKey) && k === 'c') { e.preventDefault(); copySelected(); }
+  else if ((e.ctrlKey || e.metaKey) && k === 'x') { e.preventDefault(); cutSelected(); }
+  else if ((e.ctrlKey || e.metaKey) && k === 'v') { e.preventDefault(); pasteFiles(); }
+  else if (e.key === 'F2' && selectedFiles.size === 1) { e.preventDefault(); renameSelected(); }
+  else if (e.key === 'Delete' && selectedFiles.size > 0) { e.preventDefault(); deleteSelected(); }
 });
 </script>
 </body>
@@ -5038,8 +7263,33 @@ function renderSharedPage(folders, files, currentPath, siteTitle = '', cloudIcon
   <main class="main">
     ${breadcrumb}
 
-        <div class="toolbar">
+    <div class="toolbar">
+      <div class="dir-filter-bar">
+        <div class="dir-search-wrap">
+          <span class="material-icons-round">search</span>
+          <input class="dir-search-input" id="dirSearchInput" type="search" placeholder="${escapeAttr(t(lang, 'search.currentPlaceholder'))}" oninput="filterCurrentView()">
+        </div>
+        <select class="dir-type-select" id="typeFilterSelect" onchange="filterCurrentView()" aria-label="${escapeAttr(t(lang, 'filter.typeLabel'))}">
+          <option value="all">${escapeHtml(t(lang, 'filter.all'))}</option>
+          <option value="folder">${escapeHtml(t(lang, 'filter.folder'))}</option>
+          <option value="image">${escapeHtml(t(lang, 'filter.image'))}</option>
+          <option value="video">${escapeHtml(t(lang, 'filter.video'))}</option>
+          <option value="audio">${escapeHtml(t(lang, 'filter.audio'))}</option>
+          <option value="doc">${escapeHtml(t(lang, 'filter.doc'))}</option>
+          <option value="archive">${escapeHtml(t(lang, 'filter.archive'))}</option>
+        </select>
+      </div>
       <div class="toolbar-right">
+        <div class="sort-control-group">
+          <select class="dir-type-select" id="gridSortSelect" onchange="changeSortColumn(this.value)" aria-label="${escapeAttr(t(lang, 'sort.label'))}">
+            <option value="name">${escapeHtml(t(lang, 'drive.colName'))}</option>
+            <option value="size">${escapeHtml(t(lang, 'drive.colSize'))}</option>
+            <option value="date">${escapeHtml(t(lang, 'drive.colDate'))}</option>
+          </select>
+          <button class="icon-btn" id="sortDirBtn" type="button" onclick="toggleSortDirection()" title="${escapeAttr(t(lang, 'sort.toggleDir'))}">
+            <span class="material-icons-round">arrow_upward</span>
+          </button>
+        </div>
         <div class="view-toggle">
           <button class="view-toggle-btn" data-view="grid" onclick="setView('grid')" title="${escapeAttr(t(lang, 'drive.gridView'))}">
             <span class="material-icons-round">grid_view</span>
@@ -5077,20 +7327,26 @@ function renderSharedPage(folders, files, currentPath, siteTitle = '', cloudIcon
     <div id="fileGrid" class="file-grid">
       ${folders.map(name => {
         const href = sharedBase + '/?path=' + encodeURIComponent(currentPath ? currentPath + '/' + name : name);
-        return `<div class="file-card" onclick="${jsAttr(`location.href=${jsString(href)}`)}">
+        return `<div class="file-card" data-kind="folder" data-category="folder" data-name="${escapeAttr(name)}" data-size="0" data-date="" onclick="${jsAttr(`location.href=${jsString(href)}`)}">
           <div class="file-card-icon" style="background:#FFF8E1">
             <span class="material-icons-round" style="color:#F9AB00;font-size:32px">folder</span>
           </div>
-          <div class="file-card-name">${escapeHtml(name)}</div>
+          <div class="file-card-name" title="${escapeAttr(name)}">${escapeHtml(name)}</div>
           <div class="file-card-meta"><span>${escapeHtml(t(lang, 'common.folder'))}</span></div>
+          <div class="file-card-actions">
+            <button class="icon-btn" title="${escapeAttr(t(lang, 'drive.openFolder'))}" onclick="${jsAttr(`event.stopPropagation();location.href=${jsString(href)}`)}">
+              <span class="material-icons-round">folder_open</span>
+            </button>
+          </div>
         </div>`;
       }).join('')}
-            ${files.map(file => {
+      ${files.map(file => {
         const { icon, color } = getFileIcon(file.name);
         const dlPath = sharedPrefix + '/' + (currentPath ? currentPath + '/' + file.name : file.name);
         const size = Number(file.size) || 0;
         const canPreview = isPreviewableFilename(file.name);
-        return `<div class="file-card" data-kind="file" data-name="${escapeAttr(file.name)}" data-size="${size}" onclick="${jsAttr(`startDownload(${jsString(dlPath)}, ${size})`)}">
+        const cat = classifySearchFileCategory(file.name);
+        return `<div class="file-card" data-kind="file" data-category="${escapeAttr(cat)}" data-name="${escapeAttr(file.name)}" data-size="${size}" data-date="${escapeAttr(file.uploaded || '')}" onclick="${jsAttr(`startDownload(${jsString(dlPath)}, ${size})`)}">
           ${renderCardMediaBox(file.name, dlPath, size, icon, color)}
           <div class="file-card-name" title="${escapeAttr(file.name)}">${escapeHtml(file.name)}</div>
           <div class="file-card-meta">
@@ -5111,23 +7367,25 @@ function renderSharedPage(folders, files, currentPath, siteTitle = '', cloudIcon
       <table class="file-list">
         <thead>
           <tr>
-            <th><div class="th-inner">${escapeHtml(t(lang, 'drive.colName'))}</div></th>
-            <th><div class="th-inner">${escapeHtml(t(lang, 'drive.colSize'))}</div></th>
-            <th><div class="th-inner">${escapeHtml(t(lang, 'drive.colDate'))}</div></th>
+            <th class="sort-th" data-sort="name" onclick="sortTable('name')"><div class="th-inner">${escapeHtml(t(lang, 'drive.colName'))} <span class="material-icons-round sort-arrow" style="font-size:14px">unfold_more</span></div></th>
+            <th class="sort-th" data-sort="size" onclick="sortTable('size')"><div class="th-inner">${escapeHtml(t(lang, 'drive.colSize'))} <span class="material-icons-round sort-arrow" style="font-size:14px">unfold_more</span></div></th>
+            <th class="sort-th" data-sort="date" onclick="sortTable('date')"><div class="th-inner">${escapeHtml(t(lang, 'drive.colDate'))} <span class="material-icons-round sort-arrow" style="font-size:14px">unfold_more</span></div></th>
             <th style="width:96px"></th>
           </tr>
         </thead>
         <tbody>
           ${folders.map(name => {
             const href = sharedBase + '/?path=' + encodeURIComponent(currentPath ? currentPath + '/' + name : name);
-            return `<tr>
+            return `<tr data-kind="folder" data-category="folder" data-name="${escapeAttr(name)}" data-size="0" data-date="">
               <td><div class="file-row-icon">
                 <span class="material-icons-round" style="color:#F9AB00;font-size:22px">folder</span>
                 <span class="file-row-name" onclick="${jsAttr(`location.href=${jsString(href)}`)}">${escapeHtml(name)}</span>
               </div></td>
               <td class="file-row-meta">—</td>
               <td class="file-row-meta">—</td>
-              <td></td>
+              <td><button class="icon-btn" title="${escapeAttr(t(lang, 'drive.openFolder'))}" onclick="${jsAttr(`location.href=${jsString(href)}`)}">
+                <span class="material-icons-round">folder_open</span>
+              </button></td>
             </tr>`;
           }).join('')}
           ${files.map(file => {
@@ -5135,7 +7393,8 @@ function renderSharedPage(folders, files, currentPath, siteTitle = '', cloudIcon
             const dlPath = sharedPrefix + '/' + (currentPath ? currentPath + '/' + file.name : file.name);
             const size = Number(file.size) || 0;
             const canPreview = isPreviewableFilename(file.name);
-            return `<tr>
+            const cat = classifySearchFileCategory(file.name);
+            return `<tr data-kind="file" data-category="${escapeAttr(cat)}" data-name="${escapeAttr(file.name)}" data-size="${size}" data-date="${escapeAttr(file.uploaded || '')}">
               <td><div class="file-row-icon">
                 ${renderRowMediaThumb(file.name, dlPath, size, icon, color)}
                 <span class="file-row-name" onclick="${jsAttr(`startDownload(${jsString(dlPath)}, ${size})`)}">${escapeHtml(file.name)}</span>
@@ -5156,6 +7415,14 @@ function renderSharedPage(folders, files, currentPath, siteTitle = '', cloudIcon
           }).join('')}
         </tbody>
       </table>
+    </div>
+    <div class="empty-state filter-empty-state" id="filterEmptyState" style="display:none">
+      <span class="material-icons-round">search_off</span>
+      <h3>${escapeHtml(t(lang, 'filter.emptyTitle'))}</h3>
+      <p>${escapeHtml(t(lang, 'filter.emptyDesc'))}</p>
+      <button class="btn-outlined" onclick="clearCurrentFilter()">
+        <span class="material-icons-round">filter_alt_off</span> ${escapeHtml(t(lang, 'filter.clearBtn'))}
+      </button>
     </div>
     `}
   </main>
@@ -5369,7 +7636,32 @@ function renderConditionalSharePage(share, options = {}, siteTitle = '', cloudIc
   <main class="main">
     ${breadcrumb}
     <div class="toolbar">
+      <div class="dir-filter-bar">
+        <div class="dir-search-wrap">
+          <span class="material-icons-round">search</span>
+          <input class="dir-search-input" id="dirSearchInput" type="search" placeholder="${escapeAttr(t(lang, 'search.currentPlaceholder'))}" oninput="filterCurrentView()">
+        </div>
+        <select class="dir-type-select" id="typeFilterSelect" onchange="filterCurrentView()" aria-label="${escapeAttr(t(lang, 'filter.typeLabel'))}">
+          <option value="all">${escapeHtml(t(lang, 'filter.all'))}</option>
+          <option value="folder">${escapeHtml(t(lang, 'filter.folder'))}</option>
+          <option value="image">${escapeHtml(t(lang, 'filter.image'))}</option>
+          <option value="video">${escapeHtml(t(lang, 'filter.video'))}</option>
+          <option value="audio">${escapeHtml(t(lang, 'filter.audio'))}</option>
+          <option value="doc">${escapeHtml(t(lang, 'filter.doc'))}</option>
+          <option value="archive">${escapeHtml(t(lang, 'filter.archive'))}</option>
+        </select>
+      </div>
       <div class="toolbar-right">
+        <div class="sort-control-group">
+          <select class="dir-type-select" id="gridSortSelect" onchange="changeSortColumn(this.value)" aria-label="${escapeAttr(t(lang, 'sort.label'))}">
+            <option value="name">${escapeHtml(t(lang, 'drive.colName'))}</option>
+            <option value="size">${escapeHtml(t(lang, 'drive.colSize'))}</option>
+            <option value="date">${escapeHtml(t(lang, 'drive.colDate'))}</option>
+          </select>
+          <button class="icon-btn" id="sortDirBtn" type="button" onclick="toggleSortDirection()" title="${escapeAttr(t(lang, 'sort.toggleDir'))}">
+            <span class="material-icons-round">arrow_upward</span>
+          </button>
+        </div>
         <div class="view-toggle">
           <button class="view-toggle-btn" data-view="grid" onclick="setView('grid')" title="${escapeAttr(t(lang, 'drive.gridView'))}">
             <span class="material-icons-round">grid_view</span>
@@ -5404,20 +7696,25 @@ function renderConditionalSharePage(share, options = {}, siteTitle = '', cloudIc
     <div id="fileGrid" class="file-grid">
       ${folders.map(name => {
         const href = base + '/?path=' + encodeURIComponent(currentPath ? currentPath + '/' + name : name);
-          return `<div class="file-card" data-kind="folder" data-name="${escapeAttr(name)}" data-size="0" onclick="${jsAttr(`location.href=${jsString(href)}`)}">
+        return `<div class="file-card" data-kind="folder" data-category="folder" data-name="${escapeAttr(name)}" data-size="0" data-date="" onclick="${jsAttr(`location.href=${jsString(href)}`)}">
           <div class="file-card-icon" style="background:#FFF8E1">
             <span class="material-icons-round" style="color:#F9AB00;font-size:32px">folder</span>
           </div>
-          <div class="file-card-name">${escapeHtml(name)}</div>
+          <div class="file-card-name" title="${escapeAttr(name)}">${escapeHtml(name)}</div>
           <div class="file-card-meta"><span>${escapeHtml(t(lang, 'common.folder'))}</span></div>
+          <div class="file-card-actions">
+            <button class="icon-btn" title="${escapeAttr(t(lang, 'drive.openFolder'))}" onclick="${jsAttr(`event.stopPropagation();location.href=${jsString(href)}`)}">
+              <span class="material-icons-round">folder_open</span>
+            </button>
+          </div>
         </div>`;
       }).join('')}
       ${files.map(file => {
         const { icon, color } = getFileIcon(file.name);
         const relative = currentPath ? currentPath + '/' + file.name : file.name;
-        const href = shareDownloadHref(share, relative);
         const size = Number(file.size) || 0;
-        return `<div class="file-card" data-kind="file" data-name="${escapeAttr(file.name)}" data-size="${size}" onclick="${jsAttr(`openPreview(${jsString(relative)}, ${jsString(file.name)})`)}">
+        const cat = classifySearchFileCategory(file.name);
+        return `<div class="file-card" data-kind="file" data-category="${escapeAttr(cat)}" data-name="${escapeAttr(file.name)}" data-size="${size}" data-date="${escapeAttr(file.uploaded || '')}" onclick="${jsAttr(`openPreview(${jsString(relative)}, ${jsString(file.name)})`)}">
           ${renderCardMediaBox(file.name, relative, size, icon, color)}
           <div class="file-card-name" title="${escapeAttr(file.name)}">${escapeHtml(file.name)}</div>
           <div class="file-card-meta">
@@ -5436,31 +7733,33 @@ function renderConditionalSharePage(share, options = {}, siteTitle = '', cloudIc
       <table class="file-list">
         <thead>
           <tr>
-            <th><div class="th-inner">${escapeHtml(t(lang, 'drive.colName'))}</div></th>
-            <th><div class="th-inner">${escapeHtml(t(lang, 'drive.colSize'))}</div></th>
-            <th><div class="th-inner">${escapeHtml(t(lang, 'drive.colDate'))}</div></th>
+            <th class="sort-th" data-sort="name" onclick="sortTable('name')"><div class="th-inner">${escapeHtml(t(lang, 'drive.colName'))} <span class="material-icons-round sort-arrow" style="font-size:14px">unfold_more</span></div></th>
+            <th class="sort-th" data-sort="size" onclick="sortTable('size')"><div class="th-inner">${escapeHtml(t(lang, 'drive.colSize'))} <span class="material-icons-round sort-arrow" style="font-size:14px">unfold_more</span></div></th>
+            <th class="sort-th" data-sort="date" onclick="sortTable('date')"><div class="th-inner">${escapeHtml(t(lang, 'drive.colDate'))} <span class="material-icons-round sort-arrow" style="font-size:14px">unfold_more</span></div></th>
             <th style="width:80px">${escapeHtml(t(lang, 'drive.colAction'))}</th>
           </tr>
         </thead>
         <tbody>
           ${folders.map(name => {
             const href = base + '/?path=' + encodeURIComponent(currentPath ? currentPath + '/' + name : name);
-            return `<tr onclick="${jsAttr(`location.href=${jsString(href)}`)}">
+            return `<tr data-kind="folder" data-category="folder" data-name="${escapeAttr(name)}" data-size="0" data-date="" onclick="${jsAttr(`location.href=${jsString(href)}`)}">
               <td><div class="file-row-icon">
                 <span class="material-icons-round" style="color:#F9AB00;font-size:22px">folder</span>
                 <span class="file-row-name">${escapeHtml(name)}</span>
               </div></td>
               <td class="file-row-meta">-</td>
               <td class="file-row-meta">-</td>
-              <td></td>
+              <td><button class="icon-btn" title="${escapeAttr(t(lang, 'drive.openFolder'))}" onclick="${jsAttr(`event.stopPropagation();location.href=${jsString(href)}`)}">
+                <span class="material-icons-round">folder_open</span>
+              </button></td>
             </tr>`;
           }).join('')}
           ${files.map(file => {
             const { icon, color } = getFileIcon(file.name);
             const relative = currentPath ? currentPath + '/' + file.name : file.name;
-            const href = shareDownloadHref(share, relative);
             const size = Number(file.size) || 0;
-            return `<tr data-name="${escapeAttr(file.name)}" data-size="${size}" onclick="${jsAttr(`openPreview(${jsString(relative)}, ${jsString(file.name)})`)}">
+            const cat = classifySearchFileCategory(file.name);
+            return `<tr data-kind="file" data-category="${escapeAttr(cat)}" data-name="${escapeAttr(file.name)}" data-size="${size}" data-date="${escapeAttr(file.uploaded || '')}" onclick="${jsAttr(`openPreview(${jsString(relative)}, ${jsString(file.name)})`)}">
               <td><div class="file-row-icon">
                 ${renderRowMediaThumb(file.name, relative, size, icon, color)}
                 <span class="file-row-name">${escapeHtml(file.name)}</span>
@@ -5476,6 +7775,14 @@ function renderConditionalSharePage(share, options = {}, siteTitle = '', cloudIc
           }).join('')}
         </tbody>
       </table>
+    </div>
+    <div class="empty-state filter-empty-state" id="filterEmptyState" style="display:none">
+      <span class="material-icons-round">search_off</span>
+      <h3>${escapeHtml(t(lang, 'filter.emptyTitle'))}</h3>
+      <p>${escapeHtml(t(lang, 'filter.emptyDesc'))}</p>
+      <button class="btn-outlined" onclick="clearCurrentFilter()">
+        <span class="material-icons-round">filter_alt_off</span> ${escapeHtml(t(lang, 'filter.clearBtn'))}
+      </button>
     </div>
     `}
   </main>
@@ -5493,23 +7800,28 @@ function renderDrivePage(folders, files, currentPath, siteTitle = '', cloudIconU
 
   const breadcrumb = `<nav class="breadcrumb">
     <div class="breadcrumb-item">
-      <a class="breadcrumb-link" href="/">
+      <a class="breadcrumb-link" href="/" data-drop-folder="" ondragover="handleFolderDragOver(event)" ondragleave="handleFolderDragLeave(event)" ondrop="handleFolderDrop(event)">
         <span class="material-icons-round" style="font-size:18px;vertical-align:middle">cloud</span> ${escapeHtml(t(lang, 'drive.myDrive'))}
       </a>
     </div>
     ${pathParts.map((part, i) => {
-      const href = '/?path=' + encodeURIComponent(pathParts.slice(0, i + 1).join('/'));
+      const folderTarget = pathParts.slice(0, i + 1).join('/');
+      const href = '/?path=' + encodeURIComponent(folderTarget);
       const isLast = i === pathParts.length - 1;
       return `<div class="breadcrumb-item">
         <span class="material-icons-round breadcrumb-sep">chevron_right</span>
-        ${isLast ? `<span class="breadcrumb-current">${escapeHtml(part)}</span>` : `<a class="breadcrumb-link" href="${escapeAttr(href)}">${escapeHtml(part)}</a>`}
+        ${isLast ? `<span class="breadcrumb-current">${escapeHtml(part)}</span>` : `<a class="breadcrumb-link" href="${escapeAttr(href)}" data-drop-folder="${escapeAttr(folderTarget)}" ondragover="handleFolderDragOver(event)" ondragleave="handleFolderDragLeave(event)" ondrop="handleFolderDrop(event)">${escapeHtml(part)}</a>`}
       </div>`;
     }).join('')}
   </nav>`;
 
-    const renderFolderCard = (name) => {
-    const href = '/?path=' + encodeURIComponent(currentPath ? currentPath + '/' + name : name);
-    return `<div class="file-card" data-kind="folder" data-name="${escapeAttr(name)}" data-size="0" data-date="" onclick="${jsAttr(`handleFolderClick(event, ${jsString(name)}, ${jsString(href)})`)}"
+  const renderFolderCard = (name) => {
+    const folderPath = currentPath ? currentPath + '/' + name : name;
+    const href = '/?path=' + encodeURIComponent(folderPath);
+    return `<div class="file-card" draggable="true" data-kind="folder" data-category="folder" data-name="${escapeAttr(name)}" data-size="0" data-date="" data-drop-folder="${escapeAttr(folderPath)}"
+        ondragstart="${jsAttr(`handleItemDragStart(event, ${jsString(name)})`)}" ondragend="handleItemDragEnd()"
+        ondragover="handleFolderDragOver(event)" ondragleave="handleFolderDragLeave(event)" ondrop="handleFolderDrop(event)"
+        onclick="${jsAttr(`handleFolderClick(event, ${jsString(name)}, ${jsString(href)})`)}"
         oncontextmenu="${jsAttr(`showCtxMenu(event, ${jsString(name)})`)}">
       <div class="file-card-top">
         <button class="row-check" type="button" title="${escapeAttr(t(lang, 'drive.select'))}" onclick="${jsAttr(`event.stopPropagation();toggleSelect(${jsString(name)})`)}"><span class="material-icons-round">check</span></button>
@@ -5517,9 +7829,12 @@ function renderDrivePage(folders, files, currentPath, siteTitle = '', cloudIconU
       <div class="file-card-icon" style="background:#FFF8E1">
         <span class="material-icons-round" style="color:#F9AB00;font-size:32px">folder</span>
       </div>
-      <div class="file-card-name">${escapeHtml(name)}</div>
+      <div class="file-card-name" title="${escapeAttr(name)}">${escapeHtml(name)}</div>
       <div class="file-card-meta"><span>${escapeHtml(t(lang, 'common.folder'))}</span></div>
       <div class="file-card-actions">
+        <button class="icon-btn" title="${escapeAttr(t(lang, 'drive.openFolder'))}" onclick="${jsAttr(`event.stopPropagation();location.href=${jsString(href)}`)}">
+          <span class="material-icons-round">folder_open</span>
+        </button>
         <button class="icon-btn" title="${escapeAttr(t(lang, 'drive.more'))}" onclick="${jsAttr(`event.stopPropagation();showCtxMenu(event, ${jsString(name)})`)}">
           <span class="material-icons-round">more_vert</span>
         </button>
@@ -5527,12 +7842,15 @@ function renderDrivePage(folders, files, currentPath, siteTitle = '', cloudIconU
     </div>`;
   };
 
-    const renderFileCard = (file) => {
+  const renderFileCard = (file) => {
     const { icon, color } = getFileIcon(file.name);
     const path = currentPath ? currentPath + '/' + file.name : file.name;
     const size = Number(file.size) || 0;
     const canPreview = isPreviewableFilename(file.name);
-    return `<div class="file-card" data-kind="file" data-name="${escapeAttr(file.name)}" data-size="${size}" data-date="${escapeAttr(file.uploaded || '')}" onclick="${jsAttr(`handleFileClick(event, ${jsString(file.name)})`)}"
+    const cat = classifySearchFileCategory(file.name);
+    return `<div class="file-card" draggable="true" data-kind="file" data-category="${escapeAttr(cat)}" data-name="${escapeAttr(file.name)}" data-size="${size}" data-date="${escapeAttr(file.uploaded || '')}"
+        ondragstart="${jsAttr(`handleItemDragStart(event, ${jsString(file.name)})`)}" ondragend="handleItemDragEnd()"
+        onclick="${jsAttr(`handleFileClick(event, ${jsString(file.name)})`)}"
         oncontextmenu="${jsAttr(`showCtxMenu(event, ${jsString(file.name)})`)}">
       <div class="file-card-top">
         <button class="row-check" type="button" title="${escapeAttr(t(lang, 'drive.select'))}" onclick="${jsAttr(`event.stopPropagation();toggleSelect(${jsString(file.name)})`)}"><span class="material-icons-round">check</span></button>
@@ -5557,9 +7875,14 @@ function renderDrivePage(folders, files, currentPath, siteTitle = '', cloudIconU
     </div>`;
   };
 
-    const renderFolderRow = (name) => {
-    const href = '/?path=' + encodeURIComponent(currentPath ? currentPath + '/' + name : name);
-    return `<tr data-kind="folder" data-name="${escapeAttr(name)}" data-size="0" data-date="" onclick="${jsAttr(`handleFolderClick(event, ${jsString(name)}, ${jsString(href)})`)}">
+  const renderFolderRow = (name) => {
+    const folderPath = currentPath ? currentPath + '/' + name : name;
+    const href = '/?path=' + encodeURIComponent(folderPath);
+    return `<tr draggable="true" data-kind="folder" data-category="folder" data-name="${escapeAttr(name)}" data-size="0" data-date="" data-drop-folder="${escapeAttr(folderPath)}"
+        ondragstart="${jsAttr(`handleItemDragStart(event, ${jsString(name)})`)}" ondragend="handleItemDragEnd()"
+        ondragover="handleFolderDragOver(event)" ondragleave="handleFolderDragLeave(event)" ondrop="handleFolderDrop(event)"
+        onclick="${jsAttr(`handleFolderClick(event, ${jsString(name)}, ${jsString(href)})`)}"
+        oncontextmenu="${jsAttr(`showCtxMenu(event, ${jsString(name)})`)}">
       <td class="file-row-checkcell"><button class="row-check" type="button" title="${escapeAttr(t(lang, 'drive.select'))}" onclick="${jsAttr(`event.stopPropagation();toggleSelect(${jsString(name)})`)}"><span class="material-icons-round">check</span></button></td>
       <td><div class="file-row-icon">
         <span class="material-icons-round" style="color:#F9AB00;font-size:22px">folder</span>
@@ -5568,6 +7891,9 @@ function renderDrivePage(folders, files, currentPath, siteTitle = '', cloudIconU
       <td class="file-row-meta">—</td>
       <td class="file-row-meta">—</td>
       <td><div class="file-row-actions">
+        <button class="icon-btn" title="${escapeAttr(t(lang, 'drive.openFolder'))}" onclick="${jsAttr(`event.stopPropagation();location.href=${jsString(href)}`)}">
+          <span class="material-icons-round">folder_open</span>
+        </button>
         <button class="icon-btn" title="${escapeAttr(t(lang, 'drive.more'))}" onclick="${jsAttr(`event.stopPropagation();showCtxMenu(event, ${jsString(name)})`)}">
           <span class="material-icons-round">more_vert</span>
         </button>
@@ -5575,12 +7901,16 @@ function renderDrivePage(folders, files, currentPath, siteTitle = '', cloudIconU
     </tr>`;
   };
 
-    const renderFileRow = (file) => {
+  const renderFileRow = (file) => {
     const { icon, color } = getFileIcon(file.name);
     const path = currentPath ? currentPath + '/' + file.name : file.name;
     const size = Number(file.size) || 0;
     const canPreview = isPreviewableFilename(file.name);
-    return `<tr data-kind="file" data-name="${escapeAttr(file.name)}" data-size="${size}" data-date="${escapeAttr(file.uploaded || '')}" onclick="${jsAttr(`handleFileClick(event, ${jsString(file.name)})`)}">
+    const cat = classifySearchFileCategory(file.name);
+    return `<tr draggable="true" data-kind="file" data-category="${escapeAttr(cat)}" data-name="${escapeAttr(file.name)}" data-size="${size}" data-date="${escapeAttr(file.uploaded || '')}"
+        ondragstart="${jsAttr(`handleItemDragStart(event, ${jsString(file.name)})`)}" ondragend="handleItemDragEnd()"
+        onclick="${jsAttr(`handleFileClick(event, ${jsString(file.name)})`)}"
+        oncontextmenu="${jsAttr(`showCtxMenu(event, ${jsString(file.name)})`)}">
       <td class="file-row-checkcell"><button class="row-check" type="button" title="${escapeAttr(t(lang, 'drive.select'))}" onclick="${jsAttr(`event.stopPropagation();toggleSelect(${jsString(file.name)})`)}"><span class="material-icons-round">check</span></button></td>
       <td><div class="file-row-icon">
         ${renderRowMediaThumb(file.name, path, size, icon, color)}
@@ -5615,7 +7945,10 @@ function renderDrivePage(folders, files, currentPath, siteTitle = '', cloudIconU
     <span class="app-bar-title">${escapeHtml(effectiveSiteTitle)}</span>
   </a>
   <div class="app-bar-spacer"></div>
-    <div class="app-bar-actions">
+  <div class="app-bar-actions">
+    <button class="icon-btn" title="${escapeAttr(t(lang, 'search.globalTitle'))}" onclick="openGlobalSearch()">
+      <span class="material-icons-round">search</span>
+    </button>
     ${renderLangToggleButton(lang)}
     <button class="icon-btn" id="darkModeToggle" title="${escapeAttr(t(lang, 'drive.darkMode'))}" onclick="toggleDarkMode(event)">
       <span class="material-icons-round">dark_mode</span>
@@ -5629,7 +7962,7 @@ function renderDrivePage(folders, files, currentPath, siteTitle = '', cloudIconU
     <button class="icon-btn" title="${escapeAttr(t(lang, 'drive.uiSettings'))}" onclick="openSettings()">
       <span class="material-icons-round">palette</span>
     </button>
-    <button class="icon-btn" title="${escapeAttr(t(lang, 'common.refresh'))}" onclick="location.reload()">
+    <button class="icon-btn" title="${escapeAttr(t(lang, 'common.refresh'))}" onclick="refreshDriveView({ silent: false })">
       <span class="material-icons-round">refresh</span>
     </button>
     <button class="icon-btn" title="${escapeAttr(t(lang, 'drive.logout'))}" onclick="logout()">
@@ -5641,7 +7974,7 @@ function renderDrivePage(folders, files, currentPath, siteTitle = '', cloudIconU
 <div class="layout">
   <div class="sidebar-backdrop" id="sidebarBackdrop" onclick="toggleSidebar(false)"></div>
   <nav class="sidebar" id="driveSidebar">
-        <div class="sidebar-section">
+    <div class="sidebar-section">
       <a class="sidebar-item active" href="/">
         <span class="material-icons-round">cloud</span> ${escapeHtml(t(lang, 'drive.myDrive'))}
       </a>
@@ -5667,6 +8000,9 @@ function renderDrivePage(folders, files, currentPath, siteTitle = '', cloudIconU
       <a class="sidebar-item" href="/?path=shared">
         <span class="material-icons-round">folder_shared</span> ${escapeHtml(t(lang, 'shared.folder'))}
       </a>
+      <button class="sidebar-item" onclick="openTrashModal()">
+        <span class="material-icons-round">delete_outline</span> ${escapeHtml(t(lang, 'trash.sidebarMenu'))}
+      </button>
       <button class="sidebar-item" onclick="openOrphanCleanup()">
         <span class="material-icons-round">cleaning_services</span> ${escapeHtml(t(lang, 'drive.cleanupMenu'))}
       </button>
@@ -5684,6 +8020,13 @@ function renderDrivePage(folders, files, currentPath, siteTitle = '', cloudIconU
   </nav>
 
   <main class="main">
+    <div class="global-drop-overlay" id="globalDropOverlay">
+      <div class="global-drop-card">
+        <span class="material-icons-round">cloud_upload</span>
+        <h3>${escapeHtml(t(lang, 'upload.dropTitle'))}</h3>
+        <p>${escapeHtml(t(lang, 'upload.dropDescFolder'))}</p>
+      </div>
+    </div>
     ${breadcrumb}
     ${noAuthBanner}
 
@@ -5694,7 +8037,35 @@ function renderDrivePage(folders, files, currentPath, siteTitle = '', cloudIconU
       <button class="btn-outlined" onclick="openNewFolder()">
         <span class="material-icons-round">create_new_folder</span> ${escapeHtml(t(lang, 'drive.newFolder'))}
       </button>
+      <div class="dir-filter-bar">
+        <div class="dir-search-wrap">
+          <span class="material-icons-round">search</span>
+          <input class="dir-search-input" id="dirSearchInput" type="search" placeholder="${escapeAttr(t(lang, 'search.currentPlaceholder'))}" oninput="filterCurrentView()">
+        </div>
+        <select class="dir-type-select" id="typeFilterSelect" onchange="filterCurrentView()" aria-label="${escapeAttr(t(lang, 'filter.typeLabel'))}">
+          <option value="all">${escapeHtml(t(lang, 'filter.all'))}</option>
+          <option value="folder">${escapeHtml(t(lang, 'filter.folder'))}</option>
+          <option value="image">${escapeHtml(t(lang, 'filter.image'))}</option>
+          <option value="video">${escapeHtml(t(lang, 'filter.video'))}</option>
+          <option value="audio">${escapeHtml(t(lang, 'filter.audio'))}</option>
+          <option value="doc">${escapeHtml(t(lang, 'filter.doc'))}</option>
+          <option value="archive">${escapeHtml(t(lang, 'filter.archive'))}</option>
+        </select>
+        <button class="icon-btn" id="globalSearchBtn" type="button" onclick="openGlobalSearch(document.getElementById('dirSearchInput')?.value || '')" title="${escapeAttr(t(lang, 'search.globalTitle'))}">
+          <span class="material-icons-round">manage_search</span>
+        </button>
+      </div>
       <div class="toolbar-right">
+        <div class="sort-control-group">
+          <select class="dir-type-select" id="gridSortSelect" onchange="changeSortColumn(this.value)" aria-label="${escapeAttr(t(lang, 'sort.label'))}">
+            <option value="name">${escapeHtml(t(lang, 'drive.colName'))}</option>
+            <option value="size">${escapeHtml(t(lang, 'drive.colSize'))}</option>
+            <option value="date">${escapeHtml(t(lang, 'drive.colDate'))}</option>
+          </select>
+          <button class="icon-btn" id="sortDirBtn" type="button" onclick="toggleSortDirection()" title="${escapeAttr(t(lang, 'sort.toggleDir'))}">
+            <span class="material-icons-round">arrow_upward</span>
+          </button>
+        </div>
         <div class="view-toggle">
           <button class="view-toggle-btn" data-view="grid" onclick="setView('grid')" title="${escapeAttr(t(lang, 'drive.gridView'))}">
             <span class="material-icons-round">grid_view</span>
@@ -5704,7 +8075,7 @@ function renderDrivePage(folders, files, currentPath, siteTitle = '', cloudIconU
           </button>
         </div>
       </div>
-        </div>
+    </div>
 
     <!-- ── Horizontal Action Bar ── -->
     <div class="action-bar" id="actionBar">
@@ -5723,6 +8094,16 @@ function renderDrivePage(folders, files, currentPath, siteTitle = '', cloudIconU
       <button class="action-btn" onclick="pasteFiles()" title="${escapeAttr(t(lang, 'drive.paste'))}" id="pasteBtn" disabled>
         <span class="material-icons-round">content_paste</span><span>${escapeHtml(t(lang, 'drive.paste'))}</span>
       </button>
+      <button class="action-btn" onclick="openMoveModal()" title="${escapeAttr(t(lang, 'drive.moveTo'))}">
+        <span class="material-icons-round">drive_file_move</span><span>${escapeHtml(t(lang, 'drive.moveTo'))}</span>
+      </button>
+      <div class="clipboard-pill" id="clipboardPill" style="display:none">
+        <span class="material-icons-round" id="clipboardPillIcon">content_copy</span>
+        <span class="clipboard-pill-text" id="clipboardPillText"></span>
+        <button class="clipboard-pill-clear" type="button" onclick="clearClipboard()" title="${escapeAttr(t(lang, 'clipboard.clear'))}">
+          <span class="material-icons-round">close</span>
+        </button>
+      </div>
       <div class="action-bar-divider"></div>
       <button class="action-btn" onclick="previewSelected()" title="${escapeAttr(t(lang, 'drive.preview'))}">
         <span class="material-icons-round">visibility</span><span>${escapeHtml(t(lang, 'drive.preview'))}</span>
@@ -5772,10 +8153,10 @@ function renderDrivePage(folders, files, currentPath, siteTitle = '', cloudIconU
         <thead>
           <tr>
             <th class="file-row-checkcell"><button class="row-check all" type="button" title="${escapeAttr(t(lang, 'drive.selectAll'))}" onclick="event.stopPropagation();toggleSelectAll()"><span class="material-icons-round">check</span></button></th>
-            <th onclick="sortTable('name')"><div class="th-inner">${escapeHtml(t(lang, 'drive.colName'))} <span class="material-icons-round" style="font-size:14px">unfold_more</span></div></th>
-            <th onclick="sortTable('size')"><div class="th-inner">${escapeHtml(t(lang, 'drive.colSize'))} <span class="material-icons-round" style="font-size:14px">unfold_more</span></div></th>
-            <th onclick="sortTable('date')"><div class="th-inner">${escapeHtml(t(lang, 'drive.colDate'))} <span class="material-icons-round" style="font-size:14px">unfold_more</span></div></th>
-            <th style="width:80px"></th>
+            <th class="sort-th" data-sort="name" onclick="sortTable('name')"><div class="th-inner">${escapeHtml(t(lang, 'drive.colName'))} <span class="material-icons-round sort-arrow" style="font-size:14px">unfold_more</span></div></th>
+            <th class="sort-th" data-sort="size" onclick="sortTable('size')"><div class="th-inner">${escapeHtml(t(lang, 'drive.colSize'))} <span class="material-icons-round sort-arrow" style="font-size:14px">unfold_more</span></div></th>
+            <th class="sort-th" data-sort="date" onclick="sortTable('date')"><div class="th-inner">${escapeHtml(t(lang, 'drive.colDate'))} <span class="material-icons-round sort-arrow" style="font-size:14px">unfold_more</span></div></th>
+            <th style="width:96px"></th>
           </tr>
         </thead>
         <tbody>
@@ -5783,6 +8164,19 @@ function renderDrivePage(folders, files, currentPath, siteTitle = '', cloudIconU
           ${files.map(renderFileRow).join('')}
         </tbody>
       </table>
+    </div>
+    <div class="empty-state filter-empty-state" id="filterEmptyState" style="display:none">
+      <span class="material-icons-round">search_off</span>
+      <h3>${escapeHtml(t(lang, 'filter.emptyTitle'))}</h3>
+      <p>${escapeHtml(t(lang, 'filter.emptyDesc'))}</p>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:8px">
+        <button class="btn-outlined" id="clearFilterBtn" onclick="clearCurrentFilter()">
+          <span class="material-icons-round">filter_alt_off</span> ${escapeHtml(t(lang, 'filter.clearBtn'))}
+        </button>
+        <button class="fab" style="box-shadow:none" onclick="openGlobalSearch(document.getElementById('dirSearchInput')?.value || '')">
+          <span class="material-icons-round">manage_search</span> ${escapeHtml(t(lang, 'search.searchWholeDrive'))}
+        </button>
+      </div>
     </div>
     `}
   </main>
@@ -5806,6 +8200,9 @@ function renderDrivePage(folders, files, currentPath, siteTitle = '', cloudIconU
   <button class="icon-btn" onclick="pasteFiles()" title="${escapeAttr(t(lang, 'drive.paste'))}" id="pasteBtnIsland" disabled>
     <span class="material-icons-round">content_paste</span>
   </button>
+  <button class="icon-btn" onclick="openMoveModal()" title="${escapeAttr(t(lang, 'drive.moveTo'))}">
+    <span class="material-icons-round">drive_file_move</span>
+  </button>
   <button class="icon-btn" id="selectionRenameBtn" onclick="renameSelected()" title="${escapeAttr(t(lang, 'drive.rename'))}" disabled>
     <span class="material-icons-round">drive_file_rename_outline</span>
   </button>
@@ -5814,6 +8211,18 @@ function renderDrivePage(folders, files, currentPath, siteTitle = '', cloudIconU
   </button>
   <button class="icon-btn" onclick="deleteSelected()" title="${escapeAttr(t(lang, 'drive.delete'))}">
     <span class="material-icons-round">delete_outline</span>
+  </button>
+</div>
+
+<!-- Floating Upload Mini Progress Bar -->
+<div class="upload-mini-bar" id="uploadMiniBar" onclick="openUpload()">
+  <span class="material-icons-round spin-subtle" id="uploadMiniIcon">cloud_upload</span>
+  <div class="upload-mini-main">
+    <div class="upload-mini-text" id="uploadMiniText">${escapeHtml(t(lang, 'upload.modalTitle'))}</div>
+    <div class="upload-mini-track"><div class="upload-mini-fill" id="uploadMiniFill"></div></div>
+  </div>
+  <button class="icon-btn" type="button" title="${escapeAttr(t(lang, 'upload.cancelAll'))}" onclick="event.stopPropagation();cancelAllUploads()">
+    <span class="material-icons-round">close</span>
   </button>
 </div>
 
@@ -5829,13 +8238,29 @@ function renderDrivePage(folders, files, currentPath, siteTitle = '', cloudIconU
         ondrop="handleDrop(event)" ondragover="handleDragOver(event)" ondragleave="handleDragLeave()">
         <span class="material-icons-round">upload_file</span>
         <h4>${escapeHtml(t(lang, 'upload.dropTitle'))}</h4>
-        <p>${escapeHtml(t(lang, 'upload.dropDesc'))}</p>
+        <p>${escapeHtml(t(lang, 'upload.dropDescFolder'))}</p>
+      </div>
+      <div class="upload-policy-row">
+        <label class="field-label" for="uploadConflictPolicy" style="margin:0">${escapeHtml(t(lang, 'upload.conflictPolicyLabel'))}</label>
+        <select class="text-field upload-policy-select" id="uploadConflictPolicy">
+          <option value="ask">${escapeHtml(t(lang, 'upload.conflictAsk'))}</option>
+          <option value="rename">${escapeHtml(t(lang, 'upload.conflictRename'))}</option>
+          <option value="overwrite">${escapeHtml(t(lang, 'upload.conflictOverwrite'))}</option>
+          <option value="skip">${escapeHtml(t(lang, 'upload.conflictSkip'))}</option>
+        </select>
       </div>
       <input type="file" id="fileInput" multiple style="display:none" onchange="handleFileInput(event)">
+      <input type="file" id="folderInput" webkitdirectory directory multiple style="display:none" onchange="handleFolderInput(event)">
       <div class="progress-list" id="progressList"></div>
     </div>
     <div class="modal-footer">
+      <button class="btn-outlined" id="uploadCancelAllBtn" onclick="cancelAllUploads()" style="display:none;color:var(--error);border-color:var(--error)">
+        <span class="material-icons-round">cancel</span> ${escapeHtml(t(lang, 'upload.cancelAll'))}
+      </button>
       <button class="btn-outlined" onclick="closeUpload()">${escapeHtml(t(lang, 'common.close'))}</button>
+      <button class="btn-outlined" onclick="document.getElementById('folderInput').click()">
+        <span class="material-icons-round">drive_folder_upload</span> ${escapeHtml(t(lang, 'upload.chooseFolder'))}
+      </button>
       <button class="fab" style="box-shadow:none" onclick="document.getElementById('fileInput').click()">
         <span class="material-icons-round">folder_open</span> ${escapeHtml(t(lang, 'upload.chooseFiles'))}
       </button>
@@ -5888,6 +8313,112 @@ function renderDrivePage(folders, files, currentPath, siteTitle = '', cloudIconU
   </div>
 </div>
 
+<!-- Move / Copy Target Folder Picker Modal -->
+<div class="modal-overlay" id="moveModal" onclick="if(event.target===this)closeMoveModal()">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="material-icons-round" style="color:var(--primary)">drive_file_move</span>
+      <span class="modal-title">${escapeHtml(t(lang, 'move.modalTitle'))}</span>
+    </div>
+    <div class="modal-body">
+      <div class="move-summary" id="moveSummary"></div>
+      <div class="move-path-bar">
+        <button class="icon-btn" id="moveUpBtn" type="button" onclick="navigateMovePickerUp()" title="${escapeAttr(t(lang, 'move.parentDir'))}">
+          <span class="material-icons-round">arrow_upward</span>
+        </button>
+        <div class="move-current-path" id="moveCurrentPath">/</div>
+        <button class="btn-outlined move-mkdir-btn" type="button" onclick="createFolderInMovePicker()">
+          <span class="material-icons-round">create_new_folder</span> ${escapeHtml(t(lang, 'drive.newFolder'))}
+        </button>
+      </div>
+      <div class="move-folder-list" id="moveFolderList"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-outlined" onclick="closeMoveModal()">${escapeHtml(t(lang, 'common.cancel'))}</button>
+      <button class="btn-outlined" id="copyHereBtn" onclick="submitMoveModal('copy')">
+        <span class="material-icons-round">content_copy</span> ${escapeHtml(t(lang, 'move.copyHere'))}
+      </button>
+      <button class="fab" style="box-shadow:none" id="moveHereBtn" onclick="submitMoveModal('cut')">
+        <span class="material-icons-round">drive_file_move</span> ${escapeHtml(t(lang, 'move.moveHere'))}
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Recycle Bin (Trash) Modal -->
+<div class="modal-overlay" id="trashModal" onclick="if(event.target===this)closeTrashModal()">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="material-icons-round" style="color:var(--error)">delete_sweep</span>
+      <span class="modal-title">${escapeHtml(t(lang, 'trash.modalTitle'))}</span>
+    </div>
+    <div class="modal-body">
+      <p class="share-hint" style="margin-bottom:10px">${escapeHtml(t(lang, 'trash.desc'))}</p>
+      <div class="trash-list" id="trashList"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-outlined" onclick="closeTrashModal()">${escapeHtml(t(lang, 'common.close'))}</button>
+      <button class="btn-outlined" id="trashRestoreAllBtn" onclick="restoreAllTrash()" style="display:none">
+        <span class="material-icons-round">restore</span> ${escapeHtml(t(lang, 'trash.restoreAll'))}
+      </button>
+      <button class="fab" style="box-shadow:none;background:var(--error);display:none" id="trashEmptyBtn" onclick="emptyTrash()">
+        <span class="material-icons-round">delete_forever</span> ${escapeHtml(t(lang, 'trash.emptyBtn'))}
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Global Search Modal -->
+<div class="modal-overlay" id="searchModal" onclick="if(event.target===this)closeGlobalSearch()">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="material-icons-round" style="color:var(--primary)">manage_search</span>
+      <span class="modal-title">${escapeHtml(t(lang, 'search.globalTitle'))}</span>
+    </div>
+    <div class="modal-body">
+      <div class="global-search-controls">
+        <input class="text-field" id="globalSearchInput" type="search" placeholder="${escapeAttr(t(lang, 'search.globalPlaceholder'))}"
+          oninput="scheduleGlobalSearch()" onkeydown="if(event.key==='Enter')runGlobalSearch()">
+        <select class="text-field" id="globalSearchType" onchange="runGlobalSearch()" style="width:auto;min-width:110px">
+          <option value="all">${escapeHtml(t(lang, 'filter.all'))}</option>
+          <option value="folder">${escapeHtml(t(lang, 'filter.folder'))}</option>
+          <option value="image">${escapeHtml(t(lang, 'filter.image'))}</option>
+          <option value="video">${escapeHtml(t(lang, 'filter.video'))}</option>
+          <option value="audio">${escapeHtml(t(lang, 'filter.audio'))}</option>
+          <option value="doc">${escapeHtml(t(lang, 'filter.doc'))}</option>
+          <option value="archive">${escapeHtml(t(lang, 'filter.archive'))}</option>
+        </select>
+        <label class="search-scope-check">
+          <input type="checkbox" id="globalSearchScopeCurrent" onchange="runGlobalSearch()">
+          <span>${escapeHtml(t(lang, 'search.currentScopeOnly'))}</span>
+        </label>
+      </div>
+      <div class="search-results-list" id="globalSearchResults">
+        <div class="search-empty-hint">${escapeHtml(t(lang, 'search.typePrompt'))}</div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-outlined" onclick="closeGlobalSearch()">${escapeHtml(t(lang, 'common.close'))}</button>
+    </div>
+  </div>
+</div>
+
+<!-- File / Folder Details Modal -->
+<div class="modal-overlay" id="infoModal" onclick="if(event.target===this)closeInfoModal()">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="material-icons-round" style="color:var(--primary)">info</span>
+      <span class="modal-title">${escapeHtml(t(lang, 'info.modalTitle'))}</span>
+    </div>
+    <div class="modal-body" id="infoModalBody">
+      <div class="search-empty-hint">${escapeHtml(t(lang, 'common.loading'))}</div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-outlined" onclick="closeInfoModal()">${escapeHtml(t(lang, 'common.close'))}</button>
+    </div>
+  </div>
+</div>
+
 <!-- Share Modal -->
 <div class="modal-overlay" id="shareModal" onclick="if(event.target===this)closeShareModal()">
   <div class="modal">
@@ -5936,7 +8467,11 @@ function renderDrivePage(folders, files, currentPath, siteTitle = '', cloudIconU
           <button class="btn-outlined" onclick="copyCreatedShareLink()">
             <span class="material-icons-round">content_copy</span> ${escapeHtml(t(lang, 'common.copy'))}
           </button>
+          <button class="btn-outlined" type="button" onclick="toggleShareQrPanel()">
+            <span class="material-icons-round">qr_code_2</span> QR
+          </button>
         </div>
+        <div class="share-qr-panel" id="shareQrPanel" style="display:none"></div>
       </div>
       <div class="share-records" id="shareRecords">
         <div class="share-record-empty">${escapeHtml(t(lang, 'share.loadingRecords'))}</div>
@@ -5981,6 +8516,10 @@ function renderDrivePage(folders, files, currentPath, siteTitle = '', cloudIconU
           <label class="field-label" for="nodeNameInput">${escapeHtml(t(lang, 'nodes.nameLabel'))}</label>
           <input class="text-field" id="nodeNameInput" type="text" placeholder="${escapeAttr(t(lang, 'nodes.namePlaceholder'))}">
         </div>
+        <div>
+          <label class="field-label" for="nodeWeightInput">${escapeHtml(t(lang, 'nodes.weightLabel'))}</label>
+          <input class="text-field" id="nodeWeightInput" type="number" min="1" max="100" value="1">
+        </div>
         <div class="full">
           <label class="field-label" for="nodeUrlInput">${escapeHtml(t(lang, 'nodes.urlLabel'))}</label>
           <input class="text-field" id="nodeUrlInput" type="url" placeholder="https://node.example.workers.dev">
@@ -5988,13 +8527,20 @@ function renderDrivePage(folders, files, currentPath, siteTitle = '', cloudIconU
         <div class="full">
           <label class="field-label" for="nodeTokenInput">${escapeHtml(t(lang, 'nodes.tokenLabel'))}</label>
           <input class="text-field" id="nodeTokenInput" type="password" placeholder="STORAGE_NODE_TOKEN">
+          <div class="share-hint" id="nodeTokenHint" style="display:none">${escapeHtml(t(lang, 'nodes.tokenKeepHint'))}</div>
+        </div>
+        <div class="full">
+          <label class="share-hint" style="display:flex;align-items:center;gap:8px;margin-top:0">
+            <input type="checkbox" id="nodeEnabledInput" checked> ${escapeHtml(t(lang, 'nodes.enabled'))}
+          </label>
         </div>
       </div>
     </div>
     <div class="modal-footer">
+      <button class="btn-outlined" id="cancelNodeEditBtn" onclick="resetStorageNodeForm()" style="display:none">${escapeHtml(t(lang, 'common.cancel'))}</button>
       <button class="btn-outlined" onclick="closeStorageNodes()">${escapeHtml(t(lang, 'common.close'))}</button>
-      <button class="fab" style="box-shadow:none" onclick="saveStorageNode()">
-        <span class="material-icons-round">add</span> ${escapeHtml(t(lang, 'nodes.addNodeBtn'))}
+      <button class="fab" id="saveNodeBtn" style="box-shadow:none" onclick="saveStorageNode()">
+        <span class="material-icons-round">add</span> <span id="saveNodeBtnText">${escapeHtml(t(lang, 'nodes.addNodeBtn'))}</span>
       </button>
     </div>
   </div>
@@ -6083,6 +8629,7 @@ const MAIN_STORAGE_NODE_ID = 'main';
 const FS_FILE_PREFIX = 'r2drive:fs:file:';
 const FS_FOLDER_PREFIX = 'r2drive:fs:folder:';
 const FS_DIR_PREFIX = 'r2drive:fs:dir:';
+const TRASH_ITEM_PREFIX = 'r2drive:trash:';
 const NODE_PART_PREFIX = 'r2drive_node_part_';
 const STORAGE_NODE_USAGE_PREFIX = 'storage_node_usage:';
 const SHARE_LINK_PREFIX = 'share_link:';
@@ -7611,14 +10158,22 @@ async function hasStorageReference(env, storageKey, excludingPaths = new Set()) 
       const row = await DB.prepare(
         `SELECT 1 FROM ${D1_KV_TABLE} WHERE "key" >= ? AND "key" < ? AND json_extract("value", '$.storageKey') = ? AND (expires_at IS NULL OR expires_at > ?) LIMIT 1`
       ).bind(FS_FILE_PREFIX, bound, storageKey, now).first();
-      return !!row;
+      if (row) return true;
+    } else {
+      const result = await DB.prepare(
+        `SELECT "key" FROM ${D1_KV_TABLE} WHERE "key" >= ? AND "key" < ? AND json_extract("value", '$.storageKey') = ? AND (expires_at IS NULL OR expires_at > ?)`
+      ).bind(FS_FILE_PREFIX, bound, storageKey, now).all();
+      for (const row of (result.results || [])) {
+        const path = row.key.startsWith(FS_FILE_PREFIX) ? row.key.slice(FS_FILE_PREFIX.length) : '';
+        if (path && !excludingPaths.has(normalizeVirtualPath(path))) return true;
+      }
     }
-    const result = await DB.prepare(
-      `SELECT "key" FROM ${D1_KV_TABLE} WHERE "key" >= ? AND "key" < ? AND json_extract("value", '$.storageKey') = ? AND (expires_at IS NULL OR expires_at > ?)`
-    ).bind(FS_FILE_PREFIX, bound, storageKey, now).all();
-    for (const row of (result.results || [])) {
-      const path = row.key.startsWith(FS_FILE_PREFIX) ? row.key.slice(FS_FILE_PREFIX.length) : '';
-      if (path && !excludingPaths.has(normalizeVirtualPath(path))) return true;
+    const trashRes = await DB.prepare(
+      `SELECT "value" FROM ${D1_KV_TABLE} WHERE "key" >= ? AND "key" < ? AND (expires_at IS NULL OR expires_at > ?) LIMIT 1000`
+    ).bind(TRASH_ITEM_PREFIX, prefixUpperBound(TRASH_ITEM_PREFIX), now).all();
+    for (const row of (trashRes.results || [])) {
+      const rec = parseKvJsonSafe(row.value);
+      if ((rec?.files || []).some(f => f?.storageKey === storageKey)) return true;
     }
     return false;
   }
@@ -7627,6 +10182,11 @@ async function hasStorageReference(env, storageKey, excludingPaths = new Set()) 
     if (entry?.storageKey === storageKey && !excludingPaths.has(normalizeVirtualPath(entry.path))) {
       return true;
     }
+  }
+  const trashKeys = await kvListKeys(env, TRASH_ITEM_PREFIX);
+  const trashMap = await batchGetKvJson(env, trashKeys);
+  for (const rec of trashMap.values()) {
+    if ((rec?.files || []).some(f => f?.storageKey === storageKey)) return true;
   }
   return false;
 }
@@ -7643,6 +10203,13 @@ async function findReferencedStorageKeysD1(env, storageKeys) {
     for (const entry of allEntries) {
       if (entry?.storageKey && keySet.has(entry.storageKey)) referenced.add(entry.storageKey);
     }
+    const trashKeys = await kvListKeys(env, TRASH_ITEM_PREFIX);
+    const trashMap = await batchGetKvJson(env, trashKeys);
+    for (const rec of trashMap.values()) {
+      for (const f of (rec?.files || [])) {
+        if (f?.storageKey && keySet.has(f.storageKey)) referenced.add(f.storageKey);
+      }
+    }
     return referenced;
   }
   await ensureD1KvSchema(DB);
@@ -7658,6 +10225,18 @@ async function findReferencedStorageKeysD1(env, storageKeys) {
     ).bind(FS_FILE_PREFIX, bound, now, ...chunk).all();
     for (const row of (result.results || [])) {
       if (row.sk) referenced.add(row.sk);
+    }
+  }
+  if (referenced.size < uniqueKeys.length) {
+    const keySet = new Set(uniqueKeys);
+    const trashRes = await DB.prepare(
+      `SELECT "value" FROM ${D1_KV_TABLE} WHERE "key" >= ? AND "key" < ? AND (expires_at IS NULL OR expires_at > ?) LIMIT 1000`
+    ).bind(TRASH_ITEM_PREFIX, prefixUpperBound(TRASH_ITEM_PREFIX), now).all();
+    for (const row of (trashRes.results || [])) {
+      const rec = parseKvJsonSafe(row.value);
+      for (const f of (rec?.files || [])) {
+        if (f?.storageKey && keySet.has(f.storageKey)) referenced.add(f.storageKey);
+      }
     }
   }
   return referenced;
@@ -9134,6 +11713,558 @@ async function deleteMultipleVirtualPaths(env, R2, paths, ctx) {
   };
 }
 
+// ── Recycle Bin (Trash), Global Search & Detailed File Info ──
+
+function collectTrashFilesToStorageSet(trashMap, allKeys, manifestKeys) {
+  for (const record of trashMap.values()) {
+    for (const file of (record?.files || [])) {
+      if (!file?.storageKey) continue;
+      allKeys.add(file.storageKey);
+      if (file.storageType === 'distributed' || !file.storageType) {
+        manifestKeys.add(file.storageKey);
+      }
+    }
+  }
+}
+
+async function listTrashItems(env) {
+  const records = [];
+  if (env.DB) {
+    await ensureD1KvSchema(env.DB);
+    const now = Math.floor(Date.now() / 1000);
+    const bound = prefixUpperBound(TRASH_ITEM_PREFIX);
+    const PAGE = 500;
+    let lastKey = '';
+    for (let page = 0; page < 1000; page++) {
+      const result = lastKey
+        ? await env.DB.prepare(
+            `SELECT "key", "value" FROM ${D1_KV_TABLE} WHERE "key" > ? AND "key" < ? AND (expires_at IS NULL OR expires_at > ?) ORDER BY "key" LIMIT ?`
+          ).bind(lastKey, bound, now, PAGE).all()
+        : await env.DB.prepare(
+            `SELECT "key", "value" FROM ${D1_KV_TABLE} WHERE "key" >= ? AND "key" < ? AND (expires_at IS NULL OR expires_at > ?) ORDER BY "key" LIMIT ?`
+          ).bind(TRASH_ITEM_PREFIX, bound, now, PAGE).all();
+      const rows = result.results || [];
+      if (!rows.length) break;
+      for (const row of rows) {
+        const parsed = parseKvJsonSafe(row.value);
+        if (parsed?.id) records.push(parsed);
+      }
+      lastKey = rows[rows.length - 1].key;
+      if (rows.length < PAGE) break;
+    }
+  } else {
+    const keys = await kvListKeys(env, TRASH_ITEM_PREFIX);
+    const map = await batchGetKvJson(env, keys);
+    for (const item of map.values()) {
+      if (item?.id) records.push(item);
+    }
+  }
+  return records
+    .sort((a, b) => String(b.deletedAt || '').localeCompare(String(a.deletedAt || '')))
+    .map(item => ({
+      id: item.id,
+      kind: item.kind,
+      originalPath: item.originalPath,
+      name: item.name,
+      parent: item.parent || '',
+      deletedAt: item.deletedAt || '',
+      totalSize: Number(item.totalSize || 0),
+      filesCount: Number(item.filesCount || 0),
+      foldersCount: Number(item.foldersCount || 0)
+    }));
+}
+
+async function removeVirtualPathsMetadataOnly(env, prunedTargets) {
+  if (!prunedTargets.length) return;
+  if (env.DB) {
+    const DB = env.DB;
+    await ensureD1KvSchema(DB);
+    const nowEpoch = Math.floor(Date.now() / 1000);
+    const nowIso = new Date().toISOString();
+    const topParents = [...new Set(prunedTargets.map(p => virtualParentPath(p)))];
+    const selectExactSql = `SELECT "key", "value" FROM ${D1_KV_TABLE} WHERE "key" = ? AND (expires_at IS NULL OR expires_at > ?)`;
+    const selectPrefixSql = `SELECT "key", "value" FROM ${D1_KV_TABLE} WHERE "key" >= ? AND "key" < ? AND (expires_at IS NULL OR expires_at > ?)`;
+
+    const readStmts = [];
+    const targetOffsets = [];
+    for (const p of prunedTargets) {
+      const startIdx = readStmts.length;
+      const fPrefix = FS_FOLDER_PREFIX + p + '/';
+      const filePrefix = FS_FILE_PREFIX + p + '/';
+      const dirPrefix = FS_DIR_PREFIX + p + '/';
+      readStmts.push(
+        DB.prepare(selectExactSql).bind(fileEntryKey(p), nowEpoch),
+        DB.prepare(selectExactSql).bind(folderEntryKey(p), nowEpoch),
+        DB.prepare(selectExactSql).bind(directoryIndexKey(p), nowEpoch),
+        DB.prepare(selectPrefixSql).bind(fPrefix, prefixUpperBound(fPrefix), nowEpoch),
+        DB.prepare(selectPrefixSql).bind(filePrefix, prefixUpperBound(filePrefix), nowEpoch),
+        DB.prepare(selectPrefixSql).bind(dirPrefix, prefixUpperBound(dirPrefix), nowEpoch)
+      );
+      targetOffsets.push({ p, startIdx });
+    }
+    const parentReadStart = readStmts.length;
+    for (const parent of topParents) {
+      readStmts.push(DB.prepare(selectExactSql).bind(directoryIndexKey(parent), nowEpoch));
+    }
+
+    const readResults = await DB.batch(readStmts);
+    const parentRawMap = new Map();
+    topParents.forEach((parent, idx) => {
+      const row = readResults[parentReadStart + idx]?.results?.[0] || null;
+      parentRawMap.set(parent, row ? String(row.value) : null);
+    });
+
+    const deleteKeys = new Set();
+    const parentChanges = new Map();
+    const getParentChange = parent => {
+      const cleanP = assertVirtualPath(parent, { allowRoot: true });
+      if (!parentChanges.has(cleanP)) parentChanges.set(cleanP, { files: new Set(), folders: new Set() });
+      return parentChanges.get(cleanP);
+    };
+
+    for (const { p, startIdx } of targetOffsets) {
+      const fileEntry = parseKvJsonSafe(readResults[startIdx]?.results?.[0]?.value);
+      const folderEntry = parseKvJsonSafe(readResults[startIdx + 1]?.results?.[0]?.value);
+      const selfDirIndex = parseKvJsonSafe(readResults[startIdx + 2]?.results?.[0]?.value);
+      const subFolderRows = readResults[startIdx + 3]?.results || [];
+      const subFileRows = readResults[startIdx + 4]?.results || [];
+      const subDirRows = readResults[startIdx + 5]?.results || [];
+
+      if (fileEntry?.type === 'file') {
+        deleteKeys.add(fileEntryKey(p));
+        getParentChange(virtualParentPath(p)).files.add(virtualPathName(p));
+        continue;
+      }
+
+      if (folderEntry || selfDirIndex || subFolderRows.length || subFileRows.length || subDirRows.length) {
+        deleteKeys.add(folderEntryKey(p));
+        deleteKeys.add(directoryIndexKey(p));
+        getParentChange(virtualParentPath(p)).folders.add(virtualPathName(p));
+        for (const row of subFolderRows) deleteKeys.add(row.key);
+        for (const row of subFileRows) deleteKeys.add(row.key);
+        for (const row of subDirRows) deleteKeys.add(row.key);
+      }
+    }
+
+    const writeStmts = [];
+    const deleteSql = `DELETE FROM ${D1_KV_TABLE} WHERE "key" = ?`;
+    for (const key of deleteKeys) writeStmts.push(DB.prepare(deleteSql).bind(key));
+
+    const casChecks = [];
+    const casSql = `UPDATE ${D1_KV_TABLE} SET "value" = ?, expires_at = NULL WHERE "key" = ? AND "value" = ?`;
+    for (const [parent, change] of parentChanges.entries()) {
+      const raw = parentRawMap.get(parent);
+      const parsed = parseKvJsonSafe(raw);
+      if (raw && parsed?.version === 1) {
+        const idx = normalizeDirectoryIndex(parsed, parent);
+        if (change.files.size) idx.files = idx.files.filter(f => !change.files.has(f.name));
+        if (change.folders.size) idx.folders = idx.folders.filter(n => !change.folders.has(n));
+        idx.updatedAt = nowIso;
+        const nextJson = JSON.stringify(normalizeDirectoryIndex(idx, parent));
+        const stmtIdx = writeStmts.length;
+        writeStmts.push(DB.prepare(casSql).bind(nextJson, directoryIndexKey(parent), raw));
+        casChecks.push({ parent, stmtIdx, change });
+      } else {
+        casChecks.push({ parent, stmtIdx: -1, change });
+      }
+    }
+
+    const writeResults = await executeD1StatementsChunked(DB, writeStmts);
+    for (const item of casChecks) {
+      const updated = item.stmtIdx >= 0 && (writeResults[item.stmtIdx]?.meta?.changes || 0) > 0;
+      if (!updated) {
+        await mutateDirectoryIndex(env, item.parent, index => {
+          if (item.change.files.size) index.files = index.files.filter(f => !item.change.files.has(f.name));
+          if (item.change.folders.size) index.folders = index.folders.filter(n => !item.change.folders.has(n));
+        });
+      }
+    }
+    return;
+  }
+
+  const allFiles = [];
+  const allFolders = [];
+  for (const p of prunedTargets) {
+    const fileEntry = await getFileEntry(env, p);
+    if (fileEntry) {
+      allFiles.push(p);
+      continue;
+    }
+    const { filePaths, folderPaths } = await collectVirtualPathPaths(env, p);
+    allFiles.push(...filePaths);
+    allFolders.push(...folderPaths);
+  }
+  const uniqueFiles = [...new Set(allFiles)];
+  const uniqueFolders = [...new Set(allFolders)];
+  if (uniqueFiles.length || uniqueFolders.length) {
+    await removeDeletedItemsFromParentIndexes(env, uniqueFiles, uniqueFolders);
+  }
+  const keys = [
+    ...uniqueFiles.map(p => fileEntryKey(p)),
+    ...uniqueFolders.flatMap(f => [folderEntryKey(f), directoryIndexKey(f)])
+  ];
+  await batchDeleteKvKeys(env, keys);
+}
+
+async function moveVirtualPathsToTrash(env, paths) {
+  const normalized = [...new Set(paths.map(p => normalizeVirtualPath(p)).filter(Boolean))]
+    .sort((a, b) => a.length - b.length);
+  const prunedTargets = [];
+  for (const p of normalized) {
+    if (!prunedTargets.some(anc => isVirtualChildPath(p, anc))) prunedTargets.push(p);
+  }
+
+  const created = [];
+  const trashedPaths = [];
+  const nowIso = new Date().toISOString();
+
+  for (const p of prunedTargets) {
+    const source = await getVirtualPathSource(env, p, true);
+    if (source.type === 'missing') continue;
+
+    const folderEntries = [];
+    if (source.type === 'folder') {
+      const metas = await batchGetKvJson(env, source.folders.map(f => folderEntryKey(f)));
+      for (const fPath of source.folders) {
+        const meta = metas.get(folderEntryKey(fPath));
+        folderEntries.push({ path: fPath, createdAt: meta?.createdAt || nowIso });
+      }
+    }
+
+    const id = Date.now().toString(36) + '_' + crypto.randomUUID().slice(0, 8);
+    const totalSize = source.files.reduce((s, f) => s + Number(f?.size || 0), 0);
+    const record = {
+      id,
+      kind: source.type,
+      originalPath: source.path,
+      name: virtualPathName(source.path),
+      parent: virtualParentPath(source.path),
+      deletedAt: nowIso,
+      totalSize,
+      filesCount: source.files.length,
+      foldersCount: folderEntries.length,
+      folders: folderEntries,
+      files: source.files
+    };
+    await kvPutJson(env, TRASH_ITEM_PREFIX + id, record);
+    created.push({
+      id,
+      kind: record.kind,
+      name: record.name,
+      originalPath: record.originalPath,
+      deletedAt: record.deletedAt,
+      totalSize: record.totalSize
+    });
+    trashedPaths.push(source.path);
+  }
+
+  if (trashedPaths.length) {
+    await removeVirtualPathsMetadataOnly(env, trashedPaths);
+  }
+
+  return { trashed: created, count: created.length };
+}
+
+async function resolveRestoreTargetPath(env, originalPath, kind) {
+  const cleanOrig = assertVirtualPath(originalPath);
+  const hasConflict = async (candidate) => Boolean(await getFileEntry(env, candidate) || await getFolderEntry(env, candidate));
+  if (!await hasConflict(cleanOrig)) return cleanOrig;
+
+  const parent = virtualParentPath(cleanOrig);
+  const baseName = virtualPathName(cleanOrig);
+  let stem = baseName;
+  let ext = '';
+  if (kind === 'file') {
+    const dot = baseName.lastIndexOf('.');
+    if (dot > 0) {
+      stem = baseName.slice(0, dot);
+      ext = baseName.slice(dot);
+    }
+  }
+  for (let i = 1; i <= 50; i++) {
+    const candidate = joinVirtualPath(parent, `${stem} (${i})${ext}`);
+    if (!await hasConflict(candidate)) return candidate;
+  }
+  return joinVirtualPath(parent, `${stem} (${Date.now()})${ext}`);
+}
+
+async function restoreTrashItems(env, ids) {
+  const keys = ids.map(id => TRASH_ITEM_PREFIX + id);
+  const recordMap = await batchGetKvJson(env, keys);
+  const restored = [];
+  const deleteKeys = [];
+  const nowIso = new Date().toISOString();
+
+  for (const id of ids) {
+    const record = recordMap.get(TRASH_ITEM_PREFIX + id);
+    if (!record || !record.originalPath) continue;
+
+    const targetRoot = await resolveRestoreTargetPath(env, record.originalPath, record.kind);
+    const parentDir = virtualParentPath(targetRoot);
+    if (parentDir) await putFolderEntry(env, parentDir);
+
+    if (record.kind === 'file') {
+      const fileMeta = record.files?.[0];
+      if (!fileMeta?.storageKey) continue;
+      await putFileEntry(env, {
+        ...fileMeta,
+        type: 'file',
+        path: targetRoot,
+        name: virtualPathName(targetRoot),
+        updatedAt: nowIso
+      });
+    } else {
+      const folderList = Array.isArray(record.folders) && record.folders.length
+        ? record.folders
+        : [{ path: record.originalPath, createdAt: nowIso }];
+      const sortedFolders = [...folderList].sort((a, b) => a.path.length - b.path.length);
+      for (const f of sortedFolders) {
+        const rebased = rebaseVirtualPath(f.path, record.originalPath, targetRoot);
+        await putFolderEntry(env, rebased);
+      }
+      for (const fileMeta of (record.files || [])) {
+        if (!fileMeta?.storageKey) continue;
+        const rebased = rebaseVirtualPath(fileMeta.path, record.originalPath, targetRoot);
+        await putFileEntry(env, {
+          ...fileMeta,
+          type: 'file',
+          path: rebased,
+          name: virtualPathName(rebased),
+          updatedAt: nowIso
+        });
+      }
+    }
+
+    deleteKeys.push(TRASH_ITEM_PREFIX + id);
+    restored.push({
+      id,
+      kind: record.kind,
+      originalPath: record.originalPath,
+      restoredPath: targetRoot,
+      name: virtualPathName(targetRoot)
+    });
+  }
+
+  if (deleteKeys.length) {
+    await batchDeleteKvKeys(env, deleteKeys);
+  }
+  return { restored, count: restored.length };
+}
+
+async function purgeTrashItems(env, R2, ids = [], options = {}) {
+  let targetRecords = [];
+  if (options.all) {
+    const items = await listTrashItems(env);
+    const fullMap = await batchGetKvJson(env, items.map(i => TRASH_ITEM_PREFIX + i.id));
+    targetRecords = [...fullMap.values()].filter(Boolean);
+  } else if (ids.length) {
+    const fullMap = await batchGetKvJson(env, ids.map(id => TRASH_ITEM_PREFIX + id));
+    targetRecords = [...fullMap.values()].filter(Boolean);
+  }
+  if (!targetRecords.length) return { purged: 0 };
+
+  const storageEntryMap = new Map();
+  const deleteKeys = [];
+  for (const rec of targetRecords) {
+    if (rec?.id) deleteKeys.push(TRASH_ITEM_PREFIX + rec.id);
+    for (const file of (rec?.files || [])) {
+      if (file?.storageKey && !storageEntryMap.has(file.storageKey)) {
+        storageEntryMap.set(file.storageKey, file);
+      }
+    }
+  }
+
+  await batchDeleteKvKeys(env, deleteKeys);
+  if (storageEntryMap.size) {
+    scheduleStorageCleanup(env, R2, [...storageEntryMap.values()], options.ctx);
+  }
+  return { purged: deleteKeys.length };
+}
+
+function classifySearchFileCategory(name = '') {
+  const ext = (String(name || '').split('.').pop() || '').toLowerCase();
+  if (['jpg','jpeg','png','gif','webp','avif','svg','bmp','ico'].includes(ext)) return 'image';
+  if (['mp4','webm','ogg','avi','mov','m4v','mkv'].includes(ext)) return 'video';
+  if (['mp3','wav','flac','aac','m4a','opus'].includes(ext)) return 'audio';
+  if (['pdf','doc','docx','xls','xlsx','ppt','pptx','txt','md','csv','rtf','odt','json','xml','yaml','yml','log','js','ts','py','html','css'].includes(ext)) return 'doc';
+  if (['zip','rar','7z','tar','gz','bz2','xz'].includes(ext)) return 'archive';
+  return 'other';
+}
+
+async function searchVirtualPaths(env, { query = '', scope = '', type = 'all', limit = 80 } = {}) {
+  const q = String(query || '').trim().toLowerCase();
+  const filterType = String(type || 'all').toLowerCase();
+  if (!q && filterType === 'all') return [];
+
+  const cleanScope = assertVirtualPath(scope || '', { allowRoot: true });
+  const results = [];
+  const matchesQuery = (p, name) => !q || name.toLowerCase().includes(q) || p.toLowerCase().includes(q);
+  const scanFolder = filterType === 'all' || filterType === 'folder';
+  const scanFile = filterType !== 'folder';
+
+  if (env.DB) {
+    await ensureD1KvSchema(env.DB);
+    const now = Math.floor(Date.now() / 1000);
+    const PAGE = 500;
+    const scanPrefix = async (prefix, kind) => {
+      const effectivePrefix = prefix + (cleanScope ? cleanScope + '/' : '');
+      const bound = prefixUpperBound(effectivePrefix);
+      let lastKey = '';
+      for (let page = 0; page < 200; page++) {
+        const res = lastKey
+          ? await env.DB.prepare(
+              `SELECT "key", "value" FROM ${D1_KV_TABLE} WHERE "key" > ? AND "key" < ? AND (expires_at IS NULL OR expires_at > ?) ORDER BY "key" LIMIT ?`
+            ).bind(lastKey, bound, now, PAGE).all()
+          : await env.DB.prepare(
+              `SELECT "key", "value" FROM ${D1_KV_TABLE} WHERE "key" >= ? AND "key" < ? AND (expires_at IS NULL OR expires_at > ?) ORDER BY "key" LIMIT ?`
+            ).bind(effectivePrefix, bound, now, PAGE).all();
+        const rows = res.results || [];
+        if (!rows.length) break;
+        for (const row of rows) {
+          const itemPath = normalizeVirtualPath(row.key.slice(prefix.length));
+          if (!itemPath) continue;
+          const itemName = virtualPathName(itemPath);
+          if (!matchesQuery(itemPath, itemName)) continue;
+          const parsed = parseKvJsonSafe(row.value) || {};
+          if (kind === 'folder') {
+            results.push({
+              kind: 'folder',
+              path: itemPath,
+              name: itemName,
+              parent: virtualParentPath(itemPath),
+              size: 0,
+              uploaded: parsed.createdAt || '',
+              category: 'folder'
+            });
+          } else {
+            const cat = classifySearchFileCategory(itemName);
+            if (filterType !== 'all' && filterType !== cat) continue;
+            results.push({
+              kind: 'file',
+              path: itemPath,
+              name: itemName,
+              parent: virtualParentPath(itemPath),
+              size: Number(parsed.size || 0),
+              uploaded: parsed.uploaded || '',
+              category: cat
+            });
+          }
+          if (results.length >= limit) return;
+        }
+        lastKey = rows[rows.length - 1].key;
+        if (rows.length < PAGE || results.length >= limit) break;
+      }
+    };
+    if (scanFolder && results.length < limit) await scanPrefix(FS_FOLDER_PREFIX, 'folder');
+    if (scanFile && results.length < limit) await scanPrefix(FS_FILE_PREFIX, 'file');
+  } else {
+    if (scanFolder) {
+      const fPrefix = FS_FOLDER_PREFIX + (cleanScope ? cleanScope + '/' : '');
+      const fKeys = await kvListKeys(env, fPrefix);
+      for (const k of fKeys) {
+        if (results.length >= limit) break;
+        const p = normalizeVirtualPath(k.slice(FS_FOLDER_PREFIX.length));
+        if (!p) continue;
+        const name = virtualPathName(p);
+        if (matchesQuery(p, name)) {
+          results.push({ kind: 'folder', path: p, name, parent: virtualParentPath(p), size: 0, uploaded: '', category: 'folder' });
+        }
+      }
+    }
+    if (scanFile && results.length < limit) {
+      const entries = await listAllFileEntries(env, cleanScope);
+      for (const entry of entries) {
+        if (results.length >= limit) break;
+        const p = normalizeVirtualPath(entry.path);
+        const name = entry.name || virtualPathName(p);
+        const cat = classifySearchFileCategory(name);
+        if (filterType !== 'all' && filterType !== cat) continue;
+        if (matchesQuery(p, name)) {
+          results.push({
+            kind: 'file',
+            path: p,
+            name,
+            parent: virtualParentPath(p),
+            size: Number(entry.size || 0),
+            uploaded: entry.uploaded || '',
+            category: cat
+          });
+        }
+      }
+    }
+  }
+  return results;
+}
+
+async function getVirtualItemInfo(env, R2, targetPath) {
+  const cleanPath = assertVirtualPath(targetPath);
+  const file = await getFileEntry(env, cleanPath);
+  if (file) {
+    let r2Meta = null;
+    let partsCount = 0;
+    let nodeDistribution = [];
+    if (file.storageKey) {
+      r2Meta = await R2.head(file.storageKey).catch(() => null);
+      if (file.storageType === 'distributed' || (r2Meta && hasManifestMetadata(r2Meta))) {
+        try {
+          const obj = await R2.get(file.storageKey);
+          const manifest = await readManifestObject(obj);
+          if (isManifestFile(manifest)) {
+            partsCount = manifest.parts.length;
+            const byNode = new Map();
+            for (const part of manifest.parts) {
+              const id = part.nodeId || 'main';
+              const entry = byNode.get(id) || { nodeId: id, nodeName: part.nodeName || id, parts: 0, bytes: 0 };
+              entry.parts++;
+              entry.bytes += Number(part.size || 0);
+              byNode.set(id, entry);
+            }
+            nodeDistribution = [...byNode.values()];
+          }
+        } catch { /* ignore */ }
+      }
+    }
+    return {
+      kind: 'file',
+      path: cleanPath,
+      name: virtualPathName(cleanPath),
+      parent: virtualParentPath(cleanPath),
+      size: Number(file.size || r2Meta?.size || 0),
+      contentType: file.contentType || r2Meta?.httpMetadata?.contentType || getMimeType(cleanPath),
+      uploaded: file.uploaded || '',
+      createdAt: file.createdAt || '',
+      updatedAt: file.updatedAt || '',
+      storageType: file.storageType || (partsCount ? 'distributed' : 'r2'),
+      storageKey: file.storageKey || '',
+      etag: file.etag || r2Meta?.etag || '',
+      partsCount,
+      nodeDistribution
+    };
+  }
+
+  const folder = await getFolderEntry(env, cleanPath);
+  const index = await getDirectoryIndex(env, cleanPath).catch(() => null);
+  const allFiles = await listAllFileEntries(env, cleanPath).catch(() => []);
+  const childFolders = await listFolderPaths(env, cleanPath).catch(() => []);
+  if (!folder && !allFiles.length && !childFolders.length && !(index?.files?.length || index?.folders?.length)) {
+    return null;
+  }
+  const totalSize = allFiles.reduce((s, f) => s + Number(f?.size || 0), 0);
+  return {
+    kind: 'folder',
+    path: cleanPath,
+    name: virtualPathName(cleanPath),
+    parent: virtualParentPath(cleanPath),
+    createdAt: folder?.createdAt || '',
+    updatedAt: index?.updatedAt || '',
+    directFiles: index?.files?.length || 0,
+    directFolders: index?.folders?.length || 0,
+    totalFiles: allFiles.length,
+    totalFolders: childFolders.length,
+    totalSize
+  };
+}
+
 // ── Orphan File Cleanup ──
 // Scans R2 for objects that have no corresponding D1 file entry or manifest part reference.
 
@@ -9177,6 +12308,30 @@ async function findAllReferencedStorageKeys(env) {
       if (rows.length < PAGE) break;
     }
 
+    const trashBound = prefixUpperBound(TRASH_ITEM_PREFIX);
+    let trashCursor = '';
+    for (let page = 0; page < 10000; page++) {
+      const res = trashCursor
+        ? await DB.prepare(
+            `SELECT "key", "value" FROM ${D1_KV_TABLE} WHERE "key" > ? AND "key" < ? AND (expires_at IS NULL OR expires_at > ?) ORDER BY "key" LIMIT ?`
+          ).bind(trashCursor, trashBound, now, PAGE).all()
+        : await DB.prepare(
+            `SELECT "key", "value" FROM ${D1_KV_TABLE} WHERE "key" >= ? AND "key" < ? AND (expires_at IS NULL OR expires_at > ?) ORDER BY "key" LIMIT ?`
+          ).bind(TRASH_ITEM_PREFIX, trashBound, now, PAGE).all();
+      const rows = res.results || [];
+      if (!rows.length) break;
+      for (const row of rows) {
+        const parsed = parseKvJsonSafe(row.value);
+        for (const file of (parsed?.files || [])) {
+          if (!file?.storageKey) continue;
+          allKeys.add(file.storageKey);
+          if (file.storageType === 'distributed' || !file.storageType) manifestKeys.add(file.storageKey);
+        }
+      }
+      trashCursor = rows[rows.length - 1].key;
+      if (rows.length < PAGE) break;
+    }
+
     for (const sessPrefix of [MULTIPART_SESSION_PREFIX, R2_MULTIPART_SESSION_PREFIX]) {
       const sessBound = prefixUpperBound(sessPrefix);
       let sessCursor = '';
@@ -9213,6 +12368,9 @@ async function findAllReferencedStorageKeys(env) {
         }
       }
     }
+    const trashKeys = await kvListKeys(env, TRASH_ITEM_PREFIX);
+    const trashMap = await batchGetKvJson(env, trashKeys);
+    collectTrashFilesToStorageSet(trashMap, allKeys, manifestKeys);
     for (const sessPrefix of [MULTIPART_SESSION_PREFIX, R2_MULTIPART_SESSION_PREFIX]) {
       const sessKeys = await kvListKeys(env, sessPrefix);
       const sessMap = await batchGetKvJson(env, sessKeys);
@@ -10698,13 +13856,14 @@ export default {
         } catch (urlErr) {
           return jsonResponse({ ok: false, error: urlErr?.message || t(lang, 'backend.invalidNodeUrl') }, 400);
         }
+        const nextToken = String(body.token || '').trim() || (existing ? existing.token : '');
         const node = sanitizeNode({
           id: existing ? existing.id : crypto.randomUUID(),
           name: body.name,
           url: validatedUrl,
-          token: body.token,
-          enabled: body.enabled !== false,
-          weight: body.weight,
+          token: nextToken,
+          enabled: body.enabled !== undefined ? body.enabled !== false : (existing ? existing.enabled !== false : true),
+          weight: body.weight !== undefined && body.weight !== '' ? body.weight : (existing ? existing.weight : 1),
           createdAt: existing?.createdAt || new Date().toISOString()
         });
         if (!node.name || !node.url || !node.token) return jsonResponse({ ok: false, error: 'missing fields' }, 400);
@@ -11257,6 +14416,63 @@ export default {
       if (!paths.length) return new Response('Missing paths', { status: 400 });
       const result = await deleteMultipleVirtualPaths(env, R2, paths, ctx);
       return Response.json({ ok: true, ...result });
+    }
+
+    // Recycle bin (Trash): list, move-to-trash, restore, and permanent purge
+    if (path === '/api/trash' && request.method === 'GET') {
+      const items = await listTrashItems(env);
+      return jsonResponse({ ok: true, items });
+    }
+
+    if (path === '/api/trash/move' && request.method === 'POST') {
+      const body = await request.json().catch(() => ({}));
+      const rawPaths = Array.isArray(body.paths) ? body.paths : (body.path ? [body.path] : []);
+      const paths = rawPaths.map(p => String(p || '').trim()).filter(Boolean);
+      if (!paths.length) return jsonResponse({ ok: false, error: 'missing paths' }, 400);
+      const result = await moveVirtualPathsToTrash(env, paths);
+      return jsonResponse({ ok: true, ...result });
+    }
+
+    if (path === '/api/trash/restore' && request.method === 'POST') {
+      const body = await request.json().catch(() => ({}));
+      const rawIds = Array.isArray(body.ids) ? body.ids : (body.id ? [body.id] : []);
+      const ids = rawIds.map(id => String(id || '').trim()).filter(Boolean);
+      if (!ids.length) return jsonResponse({ ok: false, error: 'missing ids' }, 400);
+      const result = await restoreTrashItems(env, ids);
+      return jsonResponse({ ok: true, ...result });
+    }
+
+    if (path === '/api/trash' && request.method === 'DELETE') {
+      const id = String(url.searchParams.get('id') || '').trim();
+      const purgeAll = url.searchParams.get('all') === '1';
+      let ids = id ? [id] : [];
+      let emptyAll = purgeAll;
+      if (!ids.length && !emptyAll) {
+        const body = await request.json().catch(() => ({}));
+        if (Array.isArray(body.ids)) ids = body.ids.map(x => String(x || '').trim()).filter(Boolean);
+        if (body.all === true) emptyAll = true;
+      }
+      const result = await purgeTrashItems(env, R2, ids, { all: emptyAll, ctx });
+      return jsonResponse({ ok: true, ...result });
+    }
+
+    // Global virtual path search
+    if (path === '/api/search' && request.method === 'GET') {
+      const query = String(url.searchParams.get('q') || '').trim();
+      const scope = assertVirtualPath(url.searchParams.get('scope') || '', { allowRoot: true });
+      const type = String(url.searchParams.get('type') || 'all').trim().toLowerCase();
+      const limit = Math.min(200, Math.max(1, parseInt(url.searchParams.get('limit') || '80', 10) || 80));
+      const results = await searchVirtualPaths(env, { query, scope, type, limit });
+      return jsonResponse({ ok: true, query, results });
+    }
+
+    // Detailed file / folder inspection including distributed part breakdown
+    if (path === '/api/file-info' && request.method === 'GET') {
+      const targetPath = url.searchParams.get('path') || '';
+      if (!targetPath) return jsonResponse({ ok: false, error: 'missing path' }, 400);
+      const info = await getVirtualItemInfo(env, R2, targetPath);
+      if (!info) return jsonResponse({ ok: false, error: 'not found' }, 404);
+      return jsonResponse({ ok: true, ...info });
     }
 
     // Orphan file cleanup — scan & clean R2 objects not referenced by D1

@@ -38,13 +38,23 @@
    - **公開／分享頁與預覽改進**：登入與分享頁透過 `window.__isDriveApp` 略過背景 `/api/clipboard` 與 `/api/storage` 請求以消除 `401`；條件分享頁補上 `#downloadProgress` 與資料夾卡片一鍵下載鈕；PDF 預覽附加 `?inline=1`（搭配後端白名單與 `nosniff`，仍阻止 HTML／SVG 內嵌），並為純文字預覽與節點 R2 物件分頁加入競爭序號防護（保留「載入更多」失敗時的既有列表）。
    - **排序、多選下載與剪貼簿同步**：資料夾與檔案標註 `data-kind`／`data-date`，`downloadSelected` 自動略過資料夾並以錯開 `<a>` 觸發多檔下載以避免瀏覽器彈窗阻擋；`sortTable` 同步排序格狀與清單檢視並將資料夾固定置頂；重新命名與刪除成功後同步更新或清理失效剪貼簿項目（`syncClipboardAfterMutation`）。
    - **輸入清理、並發與表單細節**：新增 `normalizeSafeContentType`（過濾 CRLF 與不安全 MIME）、`normalizeClipboardId`（限制 ID 字元／500 項上限與 `no-store`）、`normalizeBackupClientId` 及備份目錄 `addBackupDir`／`removeBackupDir` D1 CAS 原子重試與 200 筆上限；移除 `/api/distributed/init` 冗餘欄位、限制分享有效天數／到期上限防 `Date` 溢位、依 HTTPS 動態設定 `/api/share-access` Cookie `Secure` 旗標、強化 `jsString` 與 CSS `url(...)` 引號跳脫，並補上跨環境剪貼簿複製回退與操作錯誤處理。
-7. **多媒體檔案直接顯示縮圖與快速預覽按鈕**
+7. **多媒體檔案直接顯示縮圖與快速預覽按鈕**（[`414861b`](https://github.com/marker1111014/R2-Cloud-Drive/commit/414861b)）
    - **圖片與影片即時縮圖**：於主網盤、`/shared` 公開分享頁及 `/s/` 條件分享頁（單檔與資料夾檢視）的格狀卡片（`.file-card-icon.is-media`）與清單列（`.file-row-thumb.is-media`）直接顯示圖片（JPG/PNG/GIF/WebP/AVIF/BMP/ICO）與影片（MP4/WebM/OGG/MOV/M4V/MKV/AVI）縮圖，並為影片縮圖加上播放角標（`.media-video-badge`）。
    - **惰性載入與頻寬／安全保護**：透過 `IntersectionObserver`（`observeMediaThumbnails`）僅針對目前可見檢視與可視範圍載入縮圖；影片採離線 `<video preload="metadata">` 限制最多 2 個並發擷取單張關鍵影格至 `<canvas>` JPEG 快取並立即釋放連線與解碼器，支援格狀／清單切換共享快取；自動略過超過上限的大型影像、不透明／毀損媒體平滑回退原本圖示，且刻意排除 `.svg` 縮圖以維持 XSS 防護。
    - **免選取單鍵預覽**：為主網盤與 `/shared` 可預覽檔案卡片及清單列操作區新增「預覽」按鈕（`visibility`），不需先選中檔案也能單擊直接開啟預覽視窗。
+8. **全站人性化與操作效率全面升級（高／中／低優先級共 11 項）**
+   - **觸控單擊直達與行動體驗**：於觸控／手機端無已選取項目時單擊資料夾直接進入、單擊檔案直開預覽／下載（核取方塊仍獨立負責多選），並於資料夾卡片與清單列補上一鍵「開啟資料夾」（`folder_open`）按鈕。
+   - **目錄即時篩選與跨目錄全碟搜尋**：工具列新增即時關鍵字搜尋（`#dirSearchInput`）與類型分類下拉（資料夾／圖片／影片／音訊／文件／壓縮檔），搭配空結果引導畫面與後端 `GET /api/search` 全碟關鍵字＋路徑跳轉／直接預覽視窗（`#searchModal`）。
+   - **預覽體驗、圖片縮放與編輯安全網**：預覽視窗新增「上一個／下一個」導覽按鈕、進度計數（`N / M`）與鍵盤 `←`／`→` 切換；圖片支援縮放按鈕與雙擊放大還原；純文字編輯器追蹤未儲存變更（`codeDirty`），關閉或離開頁面時跳出確認提醒。
+   - **全頁拖曳上傳與資料夾結構保留**：於頁面任意處拖入檔案即顯示全域遮罩直接排隊上傳，並透過遞迴 `webkitGetAsEntry()`（完整分批讀取）與「選擇資料夾」（`webkitdirectory`）自動建立多層資料夾結構。
+   - **上傳可中止、同名策略與背景迷你進度條**：支援單檔或一鍵「取消全部」（中止 XHR 與後端 Multipart／Distributed 工作階段）、關窗後右下角浮動進度條（`#uploadMiniBar`）、同名衝突處理選項（詢問／自動重新命名／覆蓋／略過）以及完成後局部無閃爍重新整理（`refreshDriveView`）。
+   - **網格排序與狀態持久化**：新增格狀模式可用的排序下拉與升降冪切換鈕，表頭動態顯示排序箭頭並持久化至 `localStorage`。
+   - **局部無閃爍更新、資料夾 ZIP 下載與可復原垃圾桶**：日常操作改用局部 DOM 刷新保留已載入縮圖與捲動位置；資料夾與右鍵下載支援零依賴前端 UTF-8 CRC-32 即時打包 ZIP；主介面刪除改走可復原垃圾桶（`/api/trash*` 與側邊欄「垃圾桶」＋Snackbar 一鍵復原），同時受孤兒清理保護，僅於「徹底刪除／清空」時釋放 R2 與節點空間（保留直接永久刪除 API 契約）。
+   - **直覺移動目錄、拖放歸檔與持久化剪貼簿狀態**：新增目標資料夾選擇視窗（`#moveModal`，支援目錄建立與移動／複製）、同視窗拖曳項目至資料夾卡片／麵包屑路徑直接搬移，以及工具列常駐剪貼簿狀態膠囊（`#clipboardPill`）。
+   - **統一 `Escape` 關閉、快捷鍵、節點就地編輯、詳細資訊與內建離線工具**：統一 `Escape` 層疊關閉所有彈窗／右鍵選單／側邊欄並新增桌面端 `Ctrl/Cmd+A/C/X/V`、`F2`、`Delete` 快捷鍵；儲存節點支援就地編輯名稱、權重與啟停（金鑰留空自動保留原值）；新增 `GET /api/file-info` 詳細資訊彈窗（含分散式分片分佈）；內建零外部依賴 ISO-18004 純 JS 分享 QR Code 產生器與防 XSS 的 Markdown 渲染預覽切換，並將更新檢查來源對齊本 Fork 倉庫。
 
 - **檢視改動差異**：[與原專案逐行對比（Compare）](https://github.com/marker1111014/R2-Cloud-Drive/compare/HandsomeMJZ:R2-Cloud-Drive:main...marker1111014:R2-Cloud-Drive:main) ｜ [完整 Commit 紀錄](https://github.com/marker1111014/R2-Cloud-Drive/commits/main)
-- **更新提醒說明**：程式內的版本更新檢查連結與頁尾來源仍指向原專案 `HandsomeMJZ/R2-Cloud-Drive`；若日後畫面提示有新版本，請留意直接套用原版會覆蓋本 Fork 的修復與繁中介面。
+- **更新提醒說明**：頁尾仍保留原作者連結 `Github@HandsomeMJZ` 與原始授權文件；程式內之版本更新檢查網址（`version.json`）已切換為指向本 Fork 倉庫 `marker1111014/R2-Cloud-Drive`。
 
 ---
 
