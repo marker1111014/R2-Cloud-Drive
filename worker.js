@@ -627,8 +627,7 @@ const I18N_MESSAGES = {
     'preview.officeEmptySheet': '此工作表暫無資料',
     'preview.officeEmptySlides': '未偵測到可顯示的投影片內容',
     'preview.officeRowsTruncated': '僅顯示前 {shown} 列（共 {total} 列），完整內容請下載檢視',
-    'preview.officeSlideCounter': '共 {n} 頁投影片',
-    'preview.officeLocalBadge': '本機安全渲染 · 檔案不上傳第三方'
+    'preview.officeSlideCounter': '共 {n} 頁投影片'
   },
   'zh-CN': {
     'common.siteTitle': 'R2 云盘',
@@ -1095,8 +1094,7 @@ const I18N_MESSAGES = {
     'preview.officeEmptySheet': '此工作表暂无数据',
     'preview.officeEmptySlides': '未检测到可显示的幻灯片内容',
     'preview.officeRowsTruncated': '仅显示前 {shown} 行（共 {total} 行），完整内容请下载查看',
-    'preview.officeSlideCounter': '共 {n} 页幻灯片',
-    'preview.officeLocalBadge': '本地安全渲染 · 文件不上传第三方'
+    'preview.officeSlideCounter': '共 {n} 页幻灯片'
   }
 };
 
@@ -2367,7 +2365,6 @@ function renderHTML(content, title = '', lang = DEFAULT_LANG) {
   /* ── Client-Side Office Preview ── */
   .office-viewer { width: 100%; height: 100%; display: flex; flex-direction: column; background: var(--surface); min-height: 0; }
   .office-topbar { display: flex; align-items: center; gap: 10px; padding: 8px 14px; border-bottom: 1px solid var(--outline); background: var(--background); flex-wrap: wrap; flex-shrink: 0; }
-  .office-local-badge { font-size: 11px; font-weight: 600; color: var(--primary); background: var(--primary-light); padding: 3px 10px; border-radius: 999px; white-space: nowrap; }
   .office-slide-counter { font-size: 12px; color: var(--on-surface-variant); font-weight: 500; }
   .office-sheet-tabs { display: flex; align-items: center; gap: 6px; overflow-x: auto; flex: 1; min-width: 0; }
   .office-sheet-tab { padding: 5px 12px; border: 1px solid var(--outline); border-radius: 999px; background: var(--surface); color: var(--on-surface); font-size: 12px; cursor: pointer; white-space: nowrap; transition: background .15s, border-color .15s; }
@@ -3333,9 +3330,6 @@ function renderOfficeSheetViewer(body, workbook) {
   viewer.className = 'office-viewer';
   const topbar = document.createElement('div');
   topbar.className = 'office-topbar';
-  const badge = document.createElement('span');
-  badge.className = 'office-local-badge';
-  badge.textContent = tr('preview.officeLocalBadge');
   const tabs = document.createElement('div');
   tabs.className = 'office-sheet-tabs';
   const wrap = document.createElement('div');
@@ -3386,7 +3380,7 @@ function renderOfficeSheetViewer(body, workbook) {
     tabs.appendChild(btn);
   });
 
-  topbar.append(badge, tabs);
+  topbar.appendChild(tabs);
   viewer.append(topbar, wrap);
   body.innerHTML = '';
   body.appendChild(viewer);
@@ -3445,13 +3439,10 @@ async function renderPptxSlidesViewer(body, buf, reqSeq) {
   viewer.className = 'office-viewer';
   const topbar = document.createElement('div');
   topbar.className = 'office-topbar';
-  const badge = document.createElement('span');
-  badge.className = 'office-local-badge';
-  badge.textContent = tr('preview.officeLocalBadge');
   const counter = document.createElement('span');
   counter.className = 'office-slide-counter';
   counter.textContent = tr('preview.officeSlideCounter', { n: slidePaths.length });
-  topbar.append(badge, counter);
+  topbar.appendChild(counter);
 
   const slidesWrap = document.createElement('div');
   slidesWrap.className = 'office-slides-wrap';
@@ -3573,17 +3564,11 @@ async function loadOfficePreview(name, url, body, reqSeq) {
       if (reqSeq !== previewLoadSeq) return;
       const viewer = document.createElement('div');
       viewer.className = 'office-viewer';
-      const topbar = document.createElement('div');
-      topbar.className = 'office-topbar';
-      const badge = document.createElement('span');
-      badge.className = 'office-local-badge';
-      badge.textContent = tr('preview.officeLocalBadge');
-      topbar.appendChild(badge);
       const frame = document.createElement('iframe');
       frame.className = 'office-docx-frame';
       frame.setAttribute('sandbox', 'allow-same-origin');
       frame.title = name;
-      viewer.append(topbar, frame);
+      viewer.appendChild(frame);
       body.innerHTML = '';
       body.appendChild(viewer);
 
