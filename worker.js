@@ -97,7 +97,7 @@ const PREVIEWABLE_EXTS = new Set([
   'jpg', 'jpeg', 'png', 'gif', 'webp', 'avif', 'svg', 'bmp', 'ico',
   'mp4', 'webm', 'ogg', 'avi', 'mov', 'm4v', 'mkv',
   'mp3', 'wav', 'flac', 'aac', 'm4a', 'opus',
-  'pdf', 'doc', 'docx', 'xls', 'xlsx', 'csv', 'ppt', 'pptx',
+  'pdf', 'doc', 'docx', 'xls', 'xlsx', 'csv', 'ppt', 'pptx', 'zip',
   'txt', 'md', 'html', 'css', 'js', 'ts', 'py', 'java', 'c', 'cpp', 'h', 'hpp',
   'go', 'rs', 'rb', 'php', 'json', 'xml', 'yaml', 'yml', 'log', 'sh', 'bash',
   'sql', 'conf', 'ini', 'cfg', 'toml', 'env', 'gitignore', 'makefile', 'dockerfile',
@@ -627,7 +627,58 @@ const I18N_MESSAGES = {
     'preview.officeEmptySheet': '此工作表暫無資料',
     'preview.officeEmptySlides': '未偵測到可顯示的投影片內容',
     'preview.officeRowsTruncated': '僅顯示前 {shown} 列（共 {total} 列），完整內容請下載檢視',
-    'preview.officeSlideCounter': '共 {n} 頁投影片'
+    'preview.officeSlideCounter': '共 {n} 頁投影片',
+    'preview.rotateLeft': '逆時針旋轉 90°',
+    'preview.rotateRight': '順時針旋轉 90°',
+    'preview.speedLabel': '播放倍速',
+    'preview.wrapBtn': '自動換行',
+    'preview.zipTitle': '壓縮檔預覽',
+    'preview.zipLoading': '正在解析壓縮檔內容...',
+    'preview.zipTooLarge': '壓縮檔超過 30 MB，請下載後使用本機軟體解壓檢視。',
+    'preview.zipLoadFailed': '無法解析此壓縮檔，可能檔案已損壞或受密碼保護。',
+    'preview.zipCount': '共 {count} 個檔案',
+    'preview.zipEmpty': '此壓縮檔為空',
+    'newFile.toolbarBtn': '新增筆記',
+    'newFile.title': '新增文字 / 筆記檔案',
+    'newFile.nameLabel': '檔案名稱（支援 .md / .txt / .json / 程式碼檔案）',
+    'newFile.namePlaceholder': '例如：note.md',
+    'newFile.createBtn': '建立並編輯',
+    'newFile.created': '檔案已建立',
+    'newFile.createFailed': '建立檔案失敗',
+    'batchRename.btnTitle': '批次重新命名',
+    'batchRename.title': '批次重新命名',
+    'batchRename.modeLabel': '命名模式',
+    'batchRename.modePrefixSuffix': '加上前綴 / 後綴',
+    'batchRename.modeReplace': '尋找並取代文字',
+    'batchRename.modeSequence': '序號遞增命名',
+    'batchRename.prefixLabel': '前綴',
+    'batchRename.suffixLabel': '後綴',
+    'batchRename.findLabel': '尋找內容',
+    'batchRename.replaceLabel': '取代為',
+    'batchRename.seqBaseLabel': '基礎名稱',
+    'batchRename.seqStartLabel': '起始編號',
+    'batchRename.previewLabel': '改名預覽',
+    'batchRename.applyBtn': '開始重新命名',
+    'batchRename.needTwo': '請至少勾選 2 個項目',
+    'batchRename.done': '已完成 {count} 個項目的批次重新命名',
+    'batchRename.partial': '已重新命名 {ok}/{total} 個項目（{msg}）',
+    'batchRename.failed': '重新命名失敗',
+    'specialList.starredMenu': '我的最愛',
+    'specialList.recentMenu': '最近檔案',
+    'specialList.largeMenu': '大檔案排行',
+    'specialList.recentTitle': '最近上傳檔案',
+    'specialList.largeTitle': '大檔案佔用排行',
+    'specialList.starredTitle': '我的最愛',
+    'specialList.recentTab': '最近檔案',
+    'specialList.largeTab': '大檔案',
+    'specialList.starredTab': '我的最愛',
+    'specialList.emptyFiles': '暫無檔案紀錄',
+    'specialList.emptyStarred': '尚未收藏任何檔案或資料夾，可在右鍵選單中點擊「加入 / 取消收藏」',
+    'specialList.starToggle': '加入 / 取消收藏',
+    'specialList.unstar': '取消收藏',
+    'specialList.openFolder': '開啟所在資料夾',
+    'specialList.starredToast': '已加入我的最愛',
+    'specialList.unstarredToast': '已取消收藏'
   },
   'zh-CN': {
     'common.siteTitle': 'R2 云盘',
@@ -1094,7 +1145,58 @@ const I18N_MESSAGES = {
     'preview.officeEmptySheet': '此工作表暂无数据',
     'preview.officeEmptySlides': '未检测到可显示的幻灯片内容',
     'preview.officeRowsTruncated': '仅显示前 {shown} 行（共 {total} 行），完整内容请下载查看',
-    'preview.officeSlideCounter': '共 {n} 页幻灯片'
+    'preview.officeSlideCounter': '共 {n} 页幻灯片',
+    'preview.rotateLeft': '逆时针旋转 90°',
+    'preview.rotateRight': '顺时针旋转 90°',
+    'preview.speedLabel': '播放倍速',
+    'preview.wrapBtn': '自动换行',
+    'preview.zipTitle': '压缩包预览',
+    'preview.zipLoading': '正在解析压缩包内容...',
+    'preview.zipTooLarge': '压缩包超过 30 MB，请下载后使用本机软件解压查看。',
+    'preview.zipLoadFailed': '无法解析此压缩包，可能文件已损坏或受密码保护。',
+    'preview.zipCount': '共 {count} 个文件',
+    'preview.zipEmpty': '此压缩包为空',
+    'newFile.toolbarBtn': '新建笔记',
+    'newFile.title': '新建文本 / 笔记文件',
+    'newFile.nameLabel': '文件名称（支持 .md / .txt / .json / 代码文件）',
+    'newFile.namePlaceholder': '例如：note.md',
+    'newFile.createBtn': '创建并编辑',
+    'newFile.created': '文件已创建',
+    'newFile.createFailed': '创建文件失败',
+    'batchRename.btnTitle': '批量重命名',
+    'batchRename.title': '批量重命名',
+    'batchRename.modeLabel': '命名模式',
+    'batchRename.modePrefixSuffix': '添加前缀 / 后缀',
+    'batchRename.modeReplace': '查找并替换文本',
+    'batchRename.modeSequence': '序号递增命名',
+    'batchRename.prefixLabel': '前缀',
+    'batchRename.suffixLabel': '后缀',
+    'batchRename.findLabel': '查找内容',
+    'batchRename.replaceLabel': '替换为',
+    'batchRename.seqBaseLabel': '基础名称',
+    'batchRename.seqStartLabel': '起始编号',
+    'batchRename.previewLabel': '改名预览',
+    'batchRename.applyBtn': '开始重命名',
+    'batchRename.needTwo': '请至少勾选 2 个项目',
+    'batchRename.done': '已完成 {count} 个项目的批量重命名',
+    'batchRename.partial': '已重命名 {ok}/{total} 个项目（{msg}）',
+    'batchRename.failed': '重命名失败',
+    'specialList.starredMenu': '我的收藏',
+    'specialList.recentMenu': '最近文件',
+    'specialList.largeMenu': '大文件排行',
+    'specialList.recentTitle': '最近上传文件',
+    'specialList.largeTitle': '大文件占用排行',
+    'specialList.starredTitle': '我的收藏',
+    'specialList.recentTab': '最近文件',
+    'specialList.largeTab': '大文件',
+    'specialList.starredTab': '我的收藏',
+    'specialList.emptyFiles': '暂无文件记录',
+    'specialList.emptyStarred': '尚未收藏任何文件或文件夹，可在右键菜单中点击「加入 / 取消收藏」',
+    'specialList.starToggle': '加入 / 取消收藏',
+    'specialList.unstar': '取消收藏',
+    'specialList.openFolder': '打开所在文件夹',
+    'specialList.starredToast': '已加入我的收藏',
+    'specialList.unstarredToast': '已取消收藏'
   }
 };
 
@@ -1212,7 +1314,11 @@ function renderHTML(content, title = '', lang = DEFAULT_LANG) {
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#1A73E8">
 <title>${escapeHtml(pageTitle)}</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="apple-touch-icon" href="/icon.svg">
+<link rel="manifest" href="/manifest.webmanifest">
 <link href="https://cdn.jsdelivr.net/npm/material-icons@1.13.12/iconfont/round.css" rel="stylesheet">
 <style>
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -2383,6 +2489,42 @@ function renderHTML(content, title = '', lang = DEFAULT_LANG) {
   .office-slide-text { font-size: 14px; line-height: 1.65; margin: 6px 0; color: var(--on-surface); }
   .office-slide-img { display: block; max-width: 100%; max-height: 420px; margin: 12px auto 4px; border-radius: 8px; border: 1px solid var(--outline); object-fit: contain; }
 
+  /* ── Zip Viewer, Code Gutter/Wrap, Speed Select, Batch Rename, Special List ── */
+  .preview-speed-select { height: 32px; border: 1px solid var(--outline); border-radius: 8px; background: var(--surface); color: var(--on-surface); font-size: 12px; font-weight: 600; padding: 0 6px; cursor: pointer; }
+  .zip-viewer { width: 100%; height: 100%; display: flex; flex-direction: column; background: var(--surface); min-height: 0; }
+  .zip-viewer-header { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-bottom: 1px solid var(--outline); background: var(--background); flex-shrink: 0; font-size: 13px; }
+  .zip-viewer-count { margin-left: auto; font-size: 12px; color: var(--on-surface-variant); }
+  .zip-viewer-list { flex: 1; min-height: 0; overflow-y: auto; padding: 8px; }
+  .zip-entry-row { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 8px; font-size: 13px; }
+  .zip-entry-row:hover { background: var(--background); }
+  .zip-entry-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .zip-entry-size { font-size: 12px; color: var(--on-surface-variant); white-space: nowrap; }
+  .zip-entry-preview { border-bottom: 1px solid var(--outline); background: var(--background); padding: 8px 12px; max-height: 340px; overflow: auto; flex-shrink: 0; }
+  .zip-entry-preview-bar { font-size: 12px; margin-bottom: 6px; color: var(--on-surface-variant); }
+  .zip-entry-text { font-family: monospace; font-size: 12px; white-space: pre-wrap; word-break: break-word; margin: 0; }
+  .code-surface { display: flex !important; align-items: stretch; }
+  .code-gutter { width: 46px; flex-shrink: 0; margin: 0; padding: 14px 8px 14px 6px; text-align: right; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 13px; line-height: 1.55; color: var(--on-surface-variant); background: rgba(128,128,128,.06); border-right: 1px solid var(--outline); user-select: none; overflow: hidden; }
+  .code-pane { position: relative; flex: 1; min-width: 0; overflow: hidden; }
+  .code-pane #codeHighlight, .code-pane #codeTextarea { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .code-surface.wrap-enabled .code-pane #codeHighlight,
+  .code-surface.wrap-enabled .code-pane #codeTextarea { white-space: pre-wrap !important; word-break: break-word !important; overflow-x: hidden !important; }
+  #codeWrapBtn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .batch-rename-preview { max-height: 220px; overflow-y: auto; border: 1px solid var(--outline); border-radius: 10px; padding: 8px; background: var(--background); display: flex; flex-direction: column; gap: 6px; }
+  .batch-rename-row { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; font-size: 12px; }
+  .batch-rename-old { color: var(--on-surface-variant); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .batch-rename-new { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .batch-rename-new.changed { color: var(--primary); font-weight: 600; }
+  .special-list-tabs { display: flex; gap: 6px; padding: 0 20px 8px; border-bottom: 1px solid var(--outline); flex-wrap: wrap; }
+  .special-tab-btn { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--outline); background: var(--surface); color: var(--on-surface); font-size: 12px; cursor: pointer; }
+  .special-tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .special-tab-btn .material-icons-round { font-size: 16px; }
+  .special-list-item { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px; transition: background .15s; }
+  .special-list-item:hover { background: var(--background); }
+  .special-list-main { flex: 1; min-width: 0; cursor: pointer; }
+  .special-list-name { font-size: 13px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .special-list-meta { font-size: 11px; color: var(--on-surface-variant); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .special-list-actions { display: flex; align-items: center; gap: 2px; }
+
   /* ── Version Update Badge ── */
   .version-info {
     display: inline-flex; align-items: center; gap: 6px;
@@ -2484,6 +2626,18 @@ ${content}
         <button class="icon-btn" id="previewZoomBtn" style="display:none" title="${escapeAttr(t(activeLang, 'preview.zoomToggle'))}" onclick="togglePreviewImageZoom()">
           <span class="material-icons-round">zoom_in</span>
         </button>
+        <button class="icon-btn" id="previewRotateLeftBtn" style="display:none" title="${escapeAttr(t(activeLang, 'preview.rotateLeft'))}" onclick="rotatePreviewImage(-90)">
+          <span class="material-icons-round">rotate_left</span>
+        </button>
+        <button class="icon-btn" id="previewRotateRightBtn" style="display:none" title="${escapeAttr(t(activeLang, 'preview.rotateRight'))}" onclick="rotatePreviewImage(90)">
+          <span class="material-icons-round">rotate_right</span>
+        </button>
+        <select class="preview-speed-select" id="previewSpeedSelect" style="display:none" title="${escapeAttr(t(activeLang, 'preview.speedLabel'))}" onchange="setPreviewMediaSpeed(this.value)">
+          <option value="1">1x</option>
+          <option value="1.25">1.25x</option>
+          <option value="1.5">1.5x</option>
+          <option value="2">2x</option>
+        </select>
         <button class="icon-btn" id="previewDlBtn" title="${escapeAttr(t(activeLang, 'drive.download'))}" onclick="doPreviewDownload()">
           <span class="material-icons-round">download</span>
         </button>
@@ -2532,6 +2686,9 @@ ${content}
   </div>
   <div class="context-menu-item" onclick="ctxInfo()">
     <span class="material-icons-round">info</span><span>${escapeHtml(t(activeLang, 'info.modalTitle'))}</span>
+  </div>
+  <div class="context-menu-item" onclick="ctxStar()">
+    <span class="material-icons-round" style="color:#F9AB00">star_outline</span><span>${escapeHtml(t(activeLang, 'specialList.starToggle'))}</span>
   </div>
   <div class="context-menu-divider"></div>
   <div class="context-menu-item danger" onclick="ctxDelete()">
@@ -3137,6 +3294,7 @@ function getPreviewType(name) {
   if (videoExts.includes(ext)) return 'video';
   if (audioExts.includes(ext)) return 'audio';
   if (ext === 'pdf') return 'pdf';
+  if (ext === 'zip') return 'zip';
   if (textExts.includes(ext)) return 'text';
   if (['doc','docx','xls','xlsx','csv','ppt','pptx'].includes(ext)) return 'office';
   return null;
@@ -3208,6 +3366,30 @@ function doPreviewDownload() {
   }
 }
 
+let previewImageAngle = 0;
+let previewMediaSpeed = '1';
+try {
+  const savedSpd = localStorage.getItem('r2drive_mediaSpeed');
+  if (['1', '1.25', '1.5', '2'].includes(savedSpd)) previewMediaSpeed = savedSpd;
+} catch {}
+
+function applyPreviewImageTransform() {
+  const img = document.querySelector('#previewBody img.preview-zoom-img');
+  if (!img) return;
+  const scale = img.classList.contains('zoomed') ? ' scale(1.6)' : '';
+  img.style.transform = (previewImageAngle % 360 !== 0 ? 'rotate(' + previewImageAngle + 'deg)' : '') + scale;
+}
+function rotatePreviewImage(delta) {
+  previewImageAngle = (previewImageAngle + delta + 360) % 360;
+  applyPreviewImageTransform();
+}
+function setPreviewMediaSpeed(val) {
+  previewMediaSpeed = String(val || '1');
+  try { localStorage.setItem('r2drive_mediaSpeed', previewMediaSpeed); } catch {}
+  const media = document.querySelector('#previewBody video, #previewBody audio');
+  if (media) media.playbackRate = Number(previewMediaSpeed) || 1;
+}
+
 function loadPreview(path, name) {
   var body = document.getElementById('previewBody');
   if (!body) return;
@@ -3217,9 +3399,19 @@ function loadPreview(path, name) {
   var url = downloadUrl(path, type === 'pdf');
   codeDirty = false;
   codeOriginalText = '';
+  previewImageAngle = 0;
   setPreviewImageZoom(false);
   var zoomBtn = document.getElementById('previewZoomBtn');
   if (zoomBtn) zoomBtn.style.display = type === 'image' ? '' : 'none';
+  var rotL = document.getElementById('previewRotateLeftBtn');
+  var rotR = document.getElementById('previewRotateRightBtn');
+  if (rotL) rotL.style.display = type === 'image' ? '' : 'none';
+  if (rotR) rotR.style.display = type === 'image' ? '' : 'none';
+  var spdSel = document.getElementById('previewSpeedSelect');
+  if (spdSel) {
+    spdSel.style.display = (type === 'video' || type === 'audio') ? '' : 'none';
+    spdSel.value = previewMediaSpeed;
+  }
   body.innerHTML = '';
 
   if (type === 'image') {
@@ -3228,7 +3420,7 @@ function loadPreview(path, name) {
     img.src = url;
     img.alt = name;
     img.title = tr('preview.zoomHint');
-    img.ondblclick = togglePreviewImageZoom;
+    img.ondblclick = function() { togglePreviewImageZoom(); applyPreviewImageTransform(); };
     img.onerror = function() {
       body.innerHTML = '<div class="preview-unavailable"><span class="material-icons-round">broken_image</span><h3>' + escapeHtml(tr('preview.imgFailTitle')) + '</h3><p>' + escapeHtml(tr('preview.imgFailDesc')) + '</p></div>';
     };
@@ -3239,6 +3431,7 @@ function loadPreview(path, name) {
     vid.src = url;
     vid.controls = true;
     vid.autoplay = true;
+    vid.playbackRate = Number(previewMediaSpeed) || 1;
     vid.style.cssText = 'max-height:100%;max-width:100%';
     body.appendChild(vid);
 
@@ -3247,6 +3440,7 @@ function loadPreview(path, name) {
     aud.src = url;
     aud.controls = true;
     aud.autoplay = true;
+    aud.playbackRate = Number(previewMediaSpeed) || 1;
     aud.style.cssText = 'width:100%';
     body.appendChild(aud);
 
@@ -3280,6 +3474,9 @@ function loadPreview(path, name) {
 
   } else if (type === 'office') {
     loadOfficePreview(name, url, body, reqSeq);
+
+  } else if (type === 'zip') {
+    loadZipPreview(name, url, body, reqSeq);
 
   } else {
     body.innerHTML = '<div class="preview-unavailable"><span class="material-icons-round">insert_drive_file</span><h3>' + escapeHtml(tr('preview.unsupportedTitle')) + '</h3><p>' + escapeHtml(tr('preview.unsupportedDesc')) + '</p><button class="fab" style="box-shadow:none;margin-top:8px" onclick="doPreviewDownload()"><span class="material-icons-round">download</span> ' + escapeHtml(tr('preview.downloadFile')) + '</button></div>';
@@ -3526,6 +3723,132 @@ async function renderPptxSlidesViewer(body, buf, reqSeq) {
   body.appendChild(viewer);
 }
 
+async function loadZipPreview(name, url, body, reqSeq) {
+  const ZIP_PREVIEW_MAX = 30 * 1024 * 1024;
+  body.innerHTML = '<div class="preview-loading"><span class="material-icons-round spin-subtle" style="font-size:42px;color:var(--primary)">folder_zip</span><p>' + escapeHtml(tr('preview.zipLoading')) + '</p></div>';
+  try {
+    const headRes = await fetch(url, { method: 'HEAD' }).catch(() => null);
+    if (reqSeq !== previewLoadSeq) return;
+    const headLen = Number(headRes?.headers?.get('Content-Length') || 0);
+    if (headLen > ZIP_PREVIEW_MAX) {
+      renderOfficeFallback(body, tr('preview.zipTitle'), tr('preview.zipTooLarge'));
+      return;
+    }
+    await ensurePreviewVendorLib('jszip');
+    if (reqSeq !== previewLoadSeq) return;
+    const res = await fetch(url);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const buf = await res.arrayBuffer();
+    if (reqSeq !== previewLoadSeq) return;
+    if (buf.byteLength > ZIP_PREVIEW_MAX) {
+      renderOfficeFallback(body, tr('preview.zipTitle'), tr('preview.zipTooLarge'));
+      return;
+    }
+    const zip = await window.JSZip.loadAsync(buf);
+    if (reqSeq !== previewLoadSeq) return;
+    const entries = Object.values(zip.files).sort((a, b) => {
+      if (a.dir !== b.dir) return a.dir ? -1 : 1;
+      return String(a.name).localeCompare(String(b.name));
+    });
+    const fileCount = entries.filter(e => !e.dir).length;
+    const viewer = document.createElement('div');
+    viewer.className = 'zip-viewer';
+    const header = document.createElement('div');
+    header.className = 'zip-viewer-header';
+    header.innerHTML = '<span class="material-icons-round" style="color:#F9AB00">folder_zip</span>'
+      + '<strong>' + escapeHtml(name) + '</strong>'
+      + '<span class="zip-viewer-count">' + escapeHtml(tr('preview.zipCount', { count: fileCount })) + '</span>';
+    const list = document.createElement('div');
+    list.className = 'zip-viewer-list';
+    const previewPane = document.createElement('div');
+    previewPane.className = 'zip-entry-preview';
+    previewPane.style.display = 'none';
+
+    if (!entries.length) {
+      list.innerHTML = '<div class="search-empty-hint">' + escapeHtml(tr('preview.zipEmpty')) + '</div>';
+    } else {
+      for (const entry of entries) {
+        const row = document.createElement('div');
+        row.className = 'zip-entry-row' + (entry.dir ? ' is-dir' : '');
+        const icon = document.createElement('span');
+        icon.className = 'material-icons-round';
+        icon.style.color = entry.dir ? '#F9AB00' : 'var(--primary)';
+        icon.textContent = entry.dir ? 'folder' : 'insert_drive_file';
+        const nameEl = document.createElement('span');
+        nameEl.className = 'zip-entry-name';
+        nameEl.textContent = entry.name;
+        const sizeEl = document.createElement('span');
+        sizeEl.className = 'zip-entry-size';
+        const rawSize = entry._data && typeof entry._data.uncompressedSize === 'number' ? entry._data.uncompressedSize : 0;
+        sizeEl.textContent = entry.dir ? '' : formatBytes(rawSize);
+        row.append(icon, nameEl, sizeEl);
+
+        if (!entry.dir) {
+          const baseName = entry.name.split('/').pop() || entry.name;
+          const subType = getPreviewType(baseName);
+          if (subType === 'text' || subType === 'image') {
+            const pvBtn = document.createElement('button');
+            pvBtn.type = 'button';
+            pvBtn.className = 'icon-btn';
+            pvBtn.title = tr('drive.preview');
+            pvBtn.innerHTML = '<span class="material-icons-round">visibility</span>';
+            pvBtn.addEventListener('click', async () => {
+              previewPane.style.display = 'block';
+              previewPane.innerHTML = '<div class="search-empty-hint">' + escapeHtml(tr('common.loading')) + '</div>';
+              try {
+                if (subType === 'image') {
+                  const blob = await entry.async('blob');
+                  const blobUrl = URL.createObjectURL(blob);
+                  previewObjectUrls.push(blobUrl);
+                  previewPane.innerHTML = '<div class="zip-entry-preview-bar"><strong>' + escapeHtml(baseName) + '</strong></div><img src="' + blobUrl + '" alt="' + escapeAttr(baseName) + '" style="max-width:100%;max-height:280px;object-fit:contain;display:block;margin:8px auto">';
+                } else {
+                  const text = await entry.async('string');
+                  const pre = document.createElement('pre');
+                  pre.className = 'zip-entry-text';
+                  pre.textContent = text.slice(0, 100000);
+                  previewPane.innerHTML = '<div class="zip-entry-preview-bar"><strong>' + escapeHtml(baseName) + '</strong></div>';
+                  previewPane.appendChild(pre);
+                }
+              } catch {
+                previewPane.innerHTML = '<div class="search-empty-hint">' + escapeHtml(tr('preview.loadFail')) + '</div>';
+              }
+            });
+            row.appendChild(pvBtn);
+          }
+          const dlBtn = document.createElement('button');
+          dlBtn.type = 'button';
+          dlBtn.className = 'icon-btn';
+          dlBtn.title = tr('drive.download');
+          dlBtn.innerHTML = '<span class="material-icons-round">download</span>';
+          dlBtn.addEventListener('click', async () => {
+            try {
+              const blob = await entry.async('blob');
+              const blobUrl = URL.createObjectURL(blob);
+              previewObjectUrls.push(blobUrl);
+              const a = document.createElement('a');
+              a.href = blobUrl;
+              a.download = baseName;
+              document.body.appendChild(a);
+              a.click();
+              a.remove();
+            } catch {
+              showSnackbar(tr('preview.loadFail'));
+            }
+          });
+          row.appendChild(dlBtn);
+        }
+        list.appendChild(row);
+      }
+    }
+    viewer.append(header, previewPane, list);
+    body.innerHTML = '';
+    body.appendChild(viewer);
+  } catch (err) {
+    if (reqSeq !== previewLoadSeq) return;
+    renderOfficeFallback(body, tr('preview.zipTitle'), tr('preview.zipLoadFailed'));
+  }
+}
+
 async function loadOfficePreview(name, url, body, reqSeq) {
   const ext = (String(name || '').split('.').pop() || '').toLowerCase();
   if (ext === 'doc' || ext === 'ppt') {
@@ -3727,6 +4050,16 @@ function highlightCode(text, lang) {
   if (lastIdx < source.length) out += escapeHtml(source.slice(lastIdx));
   return out;
 }
+let codeWrapEnabled = false;
+try { codeWrapEnabled = localStorage.getItem('r2drive_codeWrap') === '1'; } catch {}
+function toggleCodeWrap() {
+  codeWrapEnabled = !codeWrapEnabled;
+  try { localStorage.setItem('r2drive_codeWrap', codeWrapEnabled ? '1' : '0'); } catch {}
+  const surface = document.getElementById('codeSurface');
+  const btn = document.getElementById('codeWrapBtn');
+  if (surface) surface.classList.toggle('wrap-enabled', codeWrapEnabled);
+  if (btn) btn.classList.toggle('active', codeWrapEnabled);
+}
 function renderCodeEditor(text, name, readonly) {
   const body = document.getElementById('previewBody');
   if (!body) return;
@@ -3737,20 +4070,31 @@ function renderCodeEditor(text, name, readonly) {
   codeDirty = false;
   body.innerHTML = '<div class="code-editor">'
     + '<div class="code-toolbar"><span>' + escapeHtml(tr('preview.plainTextPrefix')) + escapeHtml(lang) + '</span><span class="code-status" id="codeStatus">' + escapeHtml(readonly ? tr('preview.readOnlyHint') : tr('preview.editableHint')) + '</span>'
+    + '<button class="btn-outlined' + (codeWrapEnabled ? ' active' : '') + '" id="codeWrapBtn" type="button" onclick="toggleCodeWrap()"><span class="material-icons-round">wrap_text</span> ' + escapeHtml(tr('preview.wrapBtn')) + '</button>'
     + (isMd ? '<button class="btn-outlined" id="mdToggleBtn" type="button" onclick="toggleMarkdownPreview()">' + escapeHtml(tr('preview.mdPreviewBtn')) + '</button>' : '')
     + (readonly ? '' : '<button class="btn-outlined" onclick="saveCodeEditor()"><span class="material-icons-round">save</span> ' + escapeHtml(tr('common.save')) + '</button>')
-    + '</div><div class="code-surface" id="codeSurface"><pre id="codeHighlight"></pre><textarea id="codeTextarea" spellcheck="false" ' + (readonly ? 'readonly' : '') + '></textarea></div>'
+    + '</div><div class="code-surface' + (codeWrapEnabled ? ' wrap-enabled' : '') + '" id="codeSurface"><pre class="code-gutter" id="codeGutter" aria-hidden="true">1</pre><div class="code-pane"><pre id="codeHighlight"></pre><textarea id="codeTextarea" spellcheck="false" ' + (readonly ? 'readonly' : '') + '></textarea></div></div>'
     + (isMd ? '<div class="markdown-preview" id="markdownPreviewBody" style="display:none"></div>' : '')
     + '</div>';
   const textarea = document.getElementById('codeTextarea');
   const pre = document.getElementById('codeHighlight');
+  const gutter = document.getElementById('codeGutter');
   const status = document.getElementById('codeStatus');
+  let lastLineCount = 0;
   const sync = () => {
     codeDirty = !readonly && textarea.value !== codeOriginalText;
     if (status && !readonly && codeDirty) status.textContent = tr('preview.unsavedBadge');
+    const lines = textarea.value.split('\\n').length;
+    if (gutter && lines !== lastLineCount) {
+      lastLineCount = lines;
+      const nums = [];
+      for (let i = 1; i <= lines; i++) nums.push(i);
+      gutter.textContent = nums.join('\\n');
+    }
     pre.innerHTML = highlightCode(textarea.value, lang) + '\\n';
     pre.scrollTop = textarea.scrollTop;
     pre.scrollLeft = textarea.scrollLeft;
+    if (gutter) gutter.scrollTop = textarea.scrollTop;
   };
   textarea.value = text;
   textarea.addEventListener('input', sync);
@@ -3891,6 +4235,8 @@ function updateSelectionBar() {
   if (countEl) countEl.textContent = tr('drive.selectedBarCount', { n });
   const renameBtn = document.getElementById('selectionRenameBtn');
   if (renameBtn) renameBtn.disabled = n !== 1;
+  const batchRenameBtn = document.getElementById('selectionBatchRenameBtn');
+  if (batchRenameBtn) batchRenameBtn.style.display = n >= 2 ? '' : 'none';
   updateSelectAllState();
 }
 function setPasteButtonsDisabled(disabled) {
@@ -5419,6 +5765,12 @@ function ctxInfo() {
   if (!ctxTarget) return;
   openInfoModal(selectedPathFromName(ctxTarget));
 }
+function ctxStar() {
+  if (!ctxTarget) return;
+  const row = getRowByName(ctxTarget);
+  const isDir = row?.dataset?.isdir === '1';
+  toggleStarPath(selectedPathFromName(ctxTarget), isDir);
+}
 
 // ── Smooth Partial DOM Refresh (preserves thumbnails & scroll) ──
 let refreshViewPending = false;
@@ -5954,6 +6306,278 @@ function openNewFolder() {
 }
 function closeNewFolder() {
   document.getElementById('newFolderModal')?.classList.remove('open');
+}
+
+// ── New Note / Text File ──
+let createNewFilePending = false;
+function openNewFileModal() {
+  const input = document.getElementById('newFileNameInput');
+  if (input && !input.value.trim()) input.value = 'note.md';
+  document.getElementById('newFileModal')?.classList.add('open');
+  setTimeout(() => {
+    if (!input) return;
+    input.focus();
+    const dotIdx = input.value.lastIndexOf('.');
+    if (dotIdx > 0) input.setSelectionRange(0, dotIdx);
+    else input.select();
+  }, 80);
+}
+function closeNewFileModal() {
+  document.getElementById('newFileModal')?.classList.remove('open');
+}
+function applyNewFilePreset(presetName) {
+  const input = document.getElementById('newFileNameInput');
+  if (!input) return;
+  input.value = presetName;
+  input.focus();
+  const dotIdx = presetName.lastIndexOf('.');
+  if (dotIdx > 0) input.setSelectionRange(0, dotIdx);
+}
+async function createNewTextFile() {
+  if (createNewFilePending) return;
+  const input = document.getElementById('newFileNameInput');
+  const name = input?.value?.trim();
+  if (!name) return;
+  if (name.includes('/') || name.includes('\\\\')) {
+    showSnackbar(tr('clipboard.renameInvalidSlash'));
+    return;
+  }
+  if (name === '.' || name === '..') {
+    showSnackbar(tr('clipboard.renameInvalidDot'));
+    return;
+  }
+  const targetPath = currentPath ? currentPath + '/' + name : name;
+  const initialContent = name.toLowerCase().endsWith('.json') ? '{\\n}\\n' : (name.toLowerCase().endsWith('.md') ? '# ' + name.replace(/\\.md$/i, '') + '\\n\\n' : '');
+  createNewFilePending = true;
+  try {
+    const res = await fetch('/api/text-file?path=' + encodeURIComponent(targetPath), {
+      method: 'PUT',
+      headers: Object.assign({ 'Content-Type': 'text/plain;charset=UTF-8' }, CSRF_HEADER),
+      body: initialContent
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || tr('newFile.createFailed'));
+    closeNewFileModal();
+    if (input) input.value = '';
+    showSnackbar(tr('newFile.created'));
+    if (typeof refreshDriveView === 'function') await refreshDriveView({ silent: true });
+    openPreview(targetPath, name);
+  } catch (err) {
+    showSnackbar(err?.message || tr('newFile.createFailed'));
+  } finally {
+    createNewFilePending = false;
+  }
+}
+
+// ── Batch Rename ──
+let batchRenameItems = [];
+let batchRenamePending = false;
+function openBatchRenameModal() {
+  const names = [...selectedFiles];
+  if (names.length < 2) {
+    showSnackbar(tr('batchRename.needTwo'));
+    return;
+  }
+  batchRenameItems = names.map(name => {
+    const row = getRowByName(name);
+    const isDir = row?.dataset?.isdir === '1';
+    return { name, isDir, path: selectedPathFromName(name) };
+  });
+  document.getElementById('batchRenameModal')?.classList.add('open');
+  updateBatchRenamePreview();
+  setTimeout(() => document.getElementById('batchPrefixInput')?.focus(), 80);
+}
+function closeBatchRenameModal() {
+  document.getElementById('batchRenameModal')?.classList.remove('open');
+}
+function computeBatchRenameTarget(name, isDir, idx, mode) {
+  const dot = !isDir ? name.lastIndexOf('.') : -1;
+  const stem = dot > 0 ? name.slice(0, dot) : name;
+  const ext = dot > 0 ? name.slice(dot) : '';
+  if (mode === 'replace') {
+    const findVal = document.getElementById('batchFindInput')?.value || '';
+    const replVal = document.getElementById('batchReplaceInput')?.value || '';
+    if (!findVal) return name;
+    return name.split(findVal).join(replVal);
+  }
+  if (mode === 'sequence') {
+    const base = (document.getElementById('batchSeqBaseInput')?.value || 'file').trim() || 'file';
+    const startNum = parseInt(document.getElementById('batchSeqStartInput')?.value || '1', 10);
+    const num = (Number.isFinite(startNum) ? startNum : 1) + idx;
+    const width = Math.max(3, String((Number.isFinite(startNum) ? startNum : 1) + batchRenameItems.length).length);
+    return base + '_' + String(num).padStart(width, '0') + ext;
+  }
+  const prefix = document.getElementById('batchPrefixInput')?.value || '';
+  const suffix = document.getElementById('batchSuffixInput')?.value || '';
+  return prefix + stem + suffix + ext;
+}
+function updateBatchRenamePreview() {
+  const mode = document.getElementById('batchRenameMode')?.value || 'prefix_suffix';
+  const pFields = document.getElementById('batchRenamePrefixFields');
+  const rFields = document.getElementById('batchRenameReplaceFields');
+  const sFields = document.getElementById('batchRenameSeqFields');
+  if (pFields) pFields.style.display = mode === 'prefix_suffix' ? 'grid' : 'none';
+  if (rFields) rFields.style.display = mode === 'replace' ? 'grid' : 'none';
+  if (sFields) sFields.style.display = mode === 'sequence' ? 'grid' : 'none';
+  const previewEl = document.getElementById('batchRenamePreview');
+  if (!previewEl) return;
+  previewEl.innerHTML = batchRenameItems.map((item, idx) => {
+    const nextName = computeBatchRenameTarget(item.name, item.isDir, idx, mode);
+    const changed = nextName && nextName !== item.name;
+    return '<div class="batch-rename-row">'
+      + '<span class="batch-rename-old">' + escapeHtml(item.name) + '</span>'
+      + '<span class="material-icons-round" style="font-size:16px;opacity:.55">arrow_forward</span>'
+      + '<span class="batch-rename-new' + (changed ? ' changed' : '') + '">' + escapeHtml(nextName || item.name) + '</span>'
+      + '</div>';
+  }).join('');
+}
+async function submitBatchRename() {
+  if (batchRenamePending || !batchRenameItems.length) return;
+  const mode = document.getElementById('batchRenameMode')?.value || 'prefix_suffix';
+  const ops = [];
+  for (let i = 0; i < batchRenameItems.length; i++) {
+    const item = batchRenameItems[i];
+    const nextName = computeBatchRenameTarget(item.name, item.isDir, i, mode).trim();
+    if (!nextName || nextName === item.name) continue;
+    if (nextName.includes('/') || nextName.includes('\\\\')) {
+      showSnackbar(tr('clipboard.renameInvalidSlash'));
+      return;
+    }
+    const newPath = currentPath ? currentPath + '/' + nextName : nextName;
+    ops.push({ oldPath: item.path, newPath, isDir: item.isDir });
+  }
+  if (!ops.length) {
+    closeBatchRenameModal();
+    return;
+  }
+  batchRenamePending = true;
+  const btn = document.getElementById('batchRenameSubmitBtn');
+  if (btn) btn.disabled = true;
+  let okCount = 0;
+  let lastErr = '';
+  try {
+    for (const op of ops) {
+      const res = await fetch('/api/rename', {
+        method: 'POST',
+        headers: jsonHeaders(),
+        body: JSON.stringify(op)
+      });
+      if (res.ok) okCount++;
+      else lastErr = await fetchErrorMessage(res, tr('batchRename.failed'));
+    }
+    closeBatchRenameModal();
+    clearSelection();
+    if (okCount === ops.length) {
+      showSnackbar(tr('batchRename.done', { count: okCount }));
+    } else {
+      showSnackbar(tr('batchRename.partial', { ok: okCount, total: ops.length, msg: lastErr }));
+    }
+    if (typeof refreshDriveView === 'function') await refreshDriveView({ silent: true });
+    else location.reload();
+  } finally {
+    batchRenamePending = false;
+    if (btn) btn.disabled = false;
+  }
+}
+
+// ── Special List (Recent / Large / Starred) ──
+let activeSpecialMode = 'recent';
+async function openSpecialListModal(mode = 'recent') {
+  activeSpecialMode = mode;
+  const modal = document.getElementById('specialListModal');
+  const titleEl = document.getElementById('specialListTitle');
+  const iconEl = document.getElementById('specialListIcon');
+  const body = document.getElementById('specialListBody');
+  if (!modal || !body) return;
+  const metaMap = {
+    recent: { icon: 'schedule', title: tr('specialList.recentTitle') },
+    large: { icon: 'bar_chart', title: tr('specialList.largeTitle') },
+    starred: { icon: 'star', title: tr('specialList.starredTitle') }
+  };
+  const meta = metaMap[mode] || metaMap.recent;
+  if (iconEl) iconEl.textContent = meta.icon;
+  if (titleEl) titleEl.textContent = meta.title;
+  document.getElementById('specialTabRecent')?.classList.toggle('active', mode === 'recent');
+  document.getElementById('specialTabLarge')?.classList.toggle('active', mode === 'large');
+  document.getElementById('specialTabStarred')?.classList.toggle('active', mode === 'starred');
+  modal.classList.add('open');
+  body.innerHTML = '<div class="search-empty-hint">' + escapeHtml(tr('common.loading')) + '</div>';
+  try {
+    const endpoint = mode === 'starred' ? '/api/starred' : '/api/special-list?mode=' + encodeURIComponent(mode) + '&limit=60';
+    const res = await fetch(endpoint);
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || tr('common.unknownError'));
+    const items = Array.isArray(data.items) ? data.items : [];
+    if (!items.length) {
+      const emptyKey = mode === 'starred' ? 'specialList.emptyStarred' : 'specialList.emptyFiles';
+      body.innerHTML = '<div class="search-empty-hint">' + escapeHtml(tr(emptyKey)) + '</div>';
+      return;
+    }
+    body.innerHTML = items.map(item => {
+      const isDir = item.kind === 'folder' || item.isDir;
+      const safePath = escapeAttr(item.path || '');
+      const safeName = escapeAttr(item.name || '');
+      const parentText = item.parent ? '/' + item.parent : '/';
+      const sizeText = isDir ? tr('drive.folderKind') : formatBytes(Number(item.size || 0));
+      const dateText = item.uploaded ? String(item.uploaded).slice(0, 10) : '';
+      const iconName = isDir ? 'folder' : 'insert_drive_file';
+      const iconColor = isDir ? 'color:#F9AB00' : 'color:var(--primary)';
+      return '<div class="special-list-item">'
+        + '<span class="material-icons-round" style="' + iconColor + '">' + iconName + '</span>'
+        + '<div class="special-list-main" data-path="' + safePath + '" data-name="' + safeName + '" data-isdir="' + (isDir ? '1' : '0') + '">'
+        + '  <div class="special-list-name">' + escapeHtml(item.name || item.path) + '</div>'
+        + '  <div class="special-list-meta">' + escapeHtml(parentText) + ' · ' + escapeHtml(sizeText) + (dateText ? ' · ' + escapeHtml(dateText) : '') + '</div>'
+        + '</div>'
+        + '<div class="special-list-actions">'
+        + (mode === 'starred'
+            ? '<button type="button" class="icon-btn" title="' + escapeAttr(tr('specialList.unstar')) + '" onclick="event.stopPropagation();unstarFromModal(\\'' + safePath.replace(/\\x27/g, '\\\\\\x27') + '\\')"><span class="material-icons-round" style="color:#F9AB00">star</span></button>'
+            : '')
+        + '<button type="button" class="icon-btn" title="' + escapeAttr(tr('specialList.openFolder')) + '" onclick="event.stopPropagation();jumpToFolder(\\'' + escapeAttr(item.parent || '').replace(/\\x27/g, '\\\\\\x27') + '\\')"><span class="material-icons-round">folder_open</span></button>'
+        + '</div>'
+        + '</div>';
+    }).join('');
+    body.querySelectorAll('.special-list-main').forEach(el => {
+      el.addEventListener('click', () => {
+        const p = el.dataset.path || '';
+        const n = el.dataset.name || '';
+        const isDir = el.dataset.isdir === '1';
+        closeSpecialListModal();
+        if (isDir) {
+          jumpToFolder(p);
+        } else {
+          openPreview(p, n);
+        }
+      });
+    });
+  } catch (err) {
+    body.innerHTML = '<div class="search-empty-hint">' + escapeHtml(err?.message || tr('common.unknownError')) + '</div>';
+  }
+}
+function closeSpecialListModal() {
+  document.getElementById('specialListModal')?.classList.remove('open');
+}
+function jumpToFolder(folderPath) {
+  closeSpecialListModal();
+  const url = folderPath ? '/?path=' + encodeURIComponent(folderPath) : '/';
+  location.href = url;
+}
+async function toggleStarPath(targetPath, isDir = false) {
+  try {
+    const res = await fetch('/api/starred', {
+      method: 'POST',
+      headers: jsonHeaders(),
+      body: JSON.stringify({ path: targetPath, isDir: !!isDir })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || tr('common.unknownError'));
+    showSnackbar(data.starred ? tr('specialList.starredToast') : tr('specialList.unstarredToast'));
+  } catch (err) {
+    showSnackbar(err?.message || tr('common.unknownError'));
+  }
+}
+async function unstarFromModal(targetPath) {
+  await toggleStarPath(targetPath, false);
+  openSpecialListModal('starred');
 }
 
 function isExternalFileDragEvent(e) {
@@ -7442,6 +8066,9 @@ function closeTopOpenModal() {
   }
   const stack = [
     ['infoModal', closeInfoModal],
+    ['specialListModal', closeSpecialListModal],
+    ['batchRenameModal', closeBatchRenameModal],
+    ['newFileModal', closeNewFileModal],
     ['searchModal', closeGlobalSearch],
     ['trashModal', closeTrashModal],
     ['moveModal', closeMoveModal],
@@ -8370,6 +8997,15 @@ function renderDrivePage(folders, files, currentPath, siteTitle = '', cloudIconU
       <a class="sidebar-item" href="/?path=shared">
         <span class="material-icons-round">folder_shared</span> ${escapeHtml(t(lang, 'shared.folder'))}
       </a>
+      <button class="sidebar-item" onclick="openSpecialListModal('starred')">
+        <span class="material-icons-round">star_outline</span> ${escapeHtml(t(lang, 'specialList.starredMenu'))}
+      </button>
+      <button class="sidebar-item" onclick="openSpecialListModal('recent')">
+        <span class="material-icons-round">schedule</span> ${escapeHtml(t(lang, 'specialList.recentMenu'))}
+      </button>
+      <button class="sidebar-item" onclick="openSpecialListModal('large')">
+        <span class="material-icons-round">bar_chart</span> ${escapeHtml(t(lang, 'specialList.largeMenu'))}
+      </button>
       <button class="sidebar-item" onclick="openTrashModal()">
         <span class="material-icons-round">delete_outline</span> ${escapeHtml(t(lang, 'trash.sidebarMenu'))}
       </button>
@@ -8406,6 +9042,9 @@ function renderDrivePage(folders, files, currentPath, siteTitle = '', cloudIconU
       </button>
       <button class="btn-outlined" onclick="openNewFolder()">
         <span class="material-icons-round">create_new_folder</span> ${escapeHtml(t(lang, 'drive.newFolder'))}
+      </button>
+      <button class="btn-outlined" onclick="openNewFileModal()">
+        <span class="material-icons-round">note_add</span> ${escapeHtml(t(lang, 'newFile.toolbarBtn'))}
       </button>
       <div class="dir-filter-bar">
         <div class="dir-search-wrap">
@@ -8576,6 +9215,9 @@ function renderDrivePage(folders, files, currentPath, siteTitle = '', cloudIconU
   <button class="icon-btn" id="selectionRenameBtn" onclick="renameSelected()" title="${escapeAttr(t(lang, 'drive.rename'))}" disabled>
     <span class="material-icons-round">drive_file_rename_outline</span>
   </button>
+  <button class="icon-btn" id="selectionBatchRenameBtn" onclick="openBatchRenameModal()" title="${escapeAttr(t(lang, 'batchRename.btnTitle'))}" style="display:none">
+    <span class="material-icons-round">format_list_numbered</span>
+  </button>
   <button class="icon-btn" onclick="downloadSelected()" title="${escapeAttr(t(lang, 'drive.download'))}">
     <span class="material-icons-round">download</span>
   </button>
@@ -8655,6 +9297,116 @@ function renderDrivePage(folders, files, currentPath, siteTitle = '', cloudIconU
       <button class="fab" style="box-shadow:none" onclick="createFolder()">
         <span class="material-icons-round">check</span> ${escapeHtml(t(lang, 'folderModal.createBtn'))}
       </button>
+    </div>
+  </div>
+</div>
+
+<!-- New Note / Text File Modal -->
+<div class="modal-overlay" id="newFileModal" onclick="if(event.target===this)closeNewFileModal()">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="material-icons-round" style="color:var(--primary)">note_add</span>
+      <span class="modal-title">${escapeHtml(t(lang, 'newFile.title'))}</span>
+    </div>
+    <div class="modal-body">
+      <label class="field-label" for="newFileNameInput">${escapeHtml(t(lang, 'newFile.nameLabel'))}</label>
+      <input class="text-field" id="newFileNameInput" type="text" placeholder="${escapeAttr(t(lang, 'newFile.namePlaceholder'))}"
+        onkeydown="if(event.key==='Enter')createNewTextFile()">
+      <div class="new-file-presets" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
+        <button type="button" class="btn-outlined" style="height:28px;font-size:12px;padding:0 10px" onclick="applyNewFilePreset('note.md')">Markdown (.md)</button>
+        <button type="button" class="btn-outlined" style="height:28px;font-size:12px;padding:0 10px" onclick="applyNewFilePreset('readme.txt')">Text (.txt)</button>
+        <button type="button" class="btn-outlined" style="height:28px;font-size:12px;padding:0 10px" onclick="applyNewFilePreset('config.json')">JSON (.json)</button>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-outlined" onclick="closeNewFileModal()">${escapeHtml(t(lang, 'common.cancel'))}</button>
+      <button class="fab" style="box-shadow:none" onclick="createNewTextFile()">
+        <span class="material-icons-round">check</span> ${escapeHtml(t(lang, 'newFile.createBtn'))}
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Batch Rename Modal -->
+<div class="modal-overlay" id="batchRenameModal" onclick="if(event.target===this)closeBatchRenameModal()">
+  <div class="modal" style="max-width:560px">
+    <div class="modal-header">
+      <span class="material-icons-round" style="color:var(--primary)">drive_file_rename_outline</span>
+      <span class="modal-title">${escapeHtml(t(lang, 'batchRename.title'))}</span>
+    </div>
+    <div class="modal-body">
+      <label class="field-label" for="batchRenameMode">${escapeHtml(t(lang, 'batchRename.modeLabel'))}</label>
+      <select class="text-field" id="batchRenameMode" onchange="updateBatchRenamePreview()" style="margin-bottom:10px">
+        <option value="prefix_suffix">${escapeHtml(t(lang, 'batchRename.modePrefixSuffix'))}</option>
+        <option value="replace">${escapeHtml(t(lang, 'batchRename.modeReplace'))}</option>
+        <option value="sequence">${escapeHtml(t(lang, 'batchRename.modeSequence'))}</option>
+      </select>
+      <div id="batchRenamePrefixFields" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">
+        <div>
+          <label class="field-label" for="batchPrefixInput">${escapeHtml(t(lang, 'batchRename.prefixLabel'))}</label>
+          <input class="text-field" id="batchPrefixInput" type="text" oninput="updateBatchRenamePreview()" placeholder="2026_">
+        </div>
+        <div>
+          <label class="field-label" for="batchSuffixInput">${escapeHtml(t(lang, 'batchRename.suffixLabel'))}</label>
+          <input class="text-field" id="batchSuffixInput" type="text" oninput="updateBatchRenamePreview()" placeholder="_final">
+        </div>
+      </div>
+      <div id="batchRenameReplaceFields" style="display:none;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">
+        <div>
+          <label class="field-label" for="batchFindInput">${escapeHtml(t(lang, 'batchRename.findLabel'))}</label>
+          <input class="text-field" id="batchFindInput" type="text" oninput="updateBatchRenamePreview()">
+        </div>
+        <div>
+          <label class="field-label" for="batchReplaceInput">${escapeHtml(t(lang, 'batchRename.replaceLabel'))}</label>
+          <input class="text-field" id="batchReplaceInput" type="text" oninput="updateBatchRenamePreview()">
+        </div>
+      </div>
+      <div id="batchRenameSeqFields" style="display:none;grid-template-columns:2fr 1fr;gap:8px;margin-bottom:10px">
+        <div>
+          <label class="field-label" for="batchSeqBaseInput">${escapeHtml(t(lang, 'batchRename.seqBaseLabel'))}</label>
+          <input class="text-field" id="batchSeqBaseInput" type="text" oninput="updateBatchRenamePreview()" placeholder="photo">
+        </div>
+        <div>
+          <label class="field-label" for="batchSeqStartInput">${escapeHtml(t(lang, 'batchRename.seqStartLabel'))}</label>
+          <input class="text-field" id="batchSeqStartInput" type="number" min="0" value="1" oninput="updateBatchRenamePreview()">
+        </div>
+      </div>
+      <div class="field-label">${escapeHtml(t(lang, 'batchRename.previewLabel'))}</div>
+      <div class="batch-rename-preview" id="batchRenamePreview"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-outlined" onclick="closeBatchRenameModal()">${escapeHtml(t(lang, 'common.cancel'))}</button>
+      <button class="fab" style="box-shadow:none" id="batchRenameSubmitBtn" onclick="submitBatchRename()">
+        <span class="material-icons-round">check</span> ${escapeHtml(t(lang, 'batchRename.applyBtn'))}
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Special List Modal (Recent / Large / Starred) -->
+<div class="modal-overlay" id="specialListModal" onclick="if(event.target===this)closeSpecialListModal()">
+  <div class="modal" style="max-width:680px">
+    <div class="modal-header">
+      <span class="material-icons-round" id="specialListIcon" style="color:var(--primary)">schedule</span>
+      <span class="modal-title" id="specialListTitle">${escapeHtml(t(lang, 'specialList.recentTitle'))}</span>
+      <button class="icon-btn" style="margin-left:auto" onclick="closeSpecialListModal()" title="${escapeAttr(t(lang, 'common.close'))}">
+        <span class="material-icons-round">close</span>
+      </button>
+    </div>
+    <div class="special-list-tabs">
+      <button type="button" class="special-tab-btn" id="specialTabRecent" onclick="openSpecialListModal('recent')">
+        <span class="material-icons-round">schedule</span> ${escapeHtml(t(lang, 'specialList.recentTab'))}
+      </button>
+      <button type="button" class="special-tab-btn" id="specialTabLarge" onclick="openSpecialListModal('large')">
+        <span class="material-icons-round">bar_chart</span> ${escapeHtml(t(lang, 'specialList.largeTab'))}
+      </button>
+      <button type="button" class="special-tab-btn" id="specialTabStarred" onclick="openSpecialListModal('starred')">
+        <span class="material-icons-round">star</span> ${escapeHtml(t(lang, 'specialList.starredTab'))}
+      </button>
+    </div>
+    <div class="modal-body" id="specialListBody" style="max-height:58vh;overflow:auto;padding-top:8px"></div>
+    <div class="modal-footer">
+      <button class="btn-outlined" onclick="closeSpecialListModal()">${escapeHtml(t(lang, 'common.close'))}</button>
     </div>
   </div>
 </div>
@@ -12635,6 +13387,89 @@ async function getVirtualItemInfo(env, R2, targetPath) {
   };
 }
 
+const STARRED_KV_KEY = 'r2drive:starred';
+
+async function listSpecialFiles(env, mode = 'recent', limit = 60) {
+  const entries = await listAllFileEntries(env, '');
+  const normalized = entries.map(entry => {
+    const p = normalizeVirtualPath(entry.path);
+    const name = entry.name || virtualPathName(p);
+    return {
+      kind: 'file',
+      path: p,
+      name,
+      parent: virtualParentPath(p),
+      size: Number(entry.size || 0),
+      uploaded: entry.uploaded || '',
+      category: classifySearchFileCategory(name)
+    };
+  });
+  if (mode === 'large') {
+    normalized.sort((a, b) => (b.size - a.size) || String(b.uploaded).localeCompare(String(a.uploaded)));
+  } else {
+    normalized.sort((a, b) => String(b.uploaded).localeCompare(String(a.uploaded)));
+  }
+  return normalized.slice(0, limit);
+}
+
+async function getStarredEntries(env) {
+  const raw = await kvGetJson(env, STARRED_KV_KEY);
+  return Array.isArray(raw) ? raw : [];
+}
+
+async function listStarredItems(env) {
+  const starred = await getStarredEntries(env);
+  const items = [];
+  for (const item of starred) {
+    if (!item || !item.path) continue;
+    const p = normalizeVirtualPath(item.path);
+    if (!p) continue;
+    if (item.isDir) {
+      const folder = await getFolderEntry(env, p).catch(() => null);
+      if (!folder) continue;
+      items.push({
+        kind: 'folder',
+        isDir: true,
+        path: p,
+        name: virtualPathName(p),
+        parent: virtualParentPath(p),
+        size: 0,
+        uploaded: folder.created || item.addedAt || ''
+      });
+    } else {
+      const file = await getFileEntry(env, p).catch(() => null);
+      if (!file) continue;
+      const name = file.name || virtualPathName(p);
+      items.push({
+        kind: 'file',
+        isDir: false,
+        path: p,
+        name,
+        parent: virtualParentPath(p),
+        size: Number(file.size || 0),
+        uploaded: file.uploaded || item.addedAt || '',
+        category: classifySearchFileCategory(name)
+      });
+    }
+  }
+  return items;
+}
+
+async function toggleStarredPath(env, targetPath, isDir = false, forceStarred = undefined) {
+  const cleanPath = assertVirtualPath(targetPath);
+  const entries = await getStarredEntries(env);
+  const idx = entries.findIndex(e => e && normalizeVirtualPath(e.path) === cleanPath);
+  const currentlyStarred = idx !== -1;
+  const nextStarred = typeof forceStarred === 'boolean' ? forceStarred : !currentlyStarred;
+  if (nextStarred && idx === -1) {
+    entries.unshift({ path: cleanPath, isDir: !!isDir, addedAt: new Date().toISOString() });
+  } else if (!nextStarred && idx !== -1) {
+    entries.splice(idx, 1);
+  }
+  await kvPutJson(env, STARRED_KV_KEY, entries.slice(0, 500));
+  return { starred: nextStarred, path: cleanPath, paths: entries.map(e => normalizeVirtualPath(e.path)) };
+}
+
 // ── Orphan File Cleanup ──
 // Scans R2 for objects that have no corresponding D1 file entry or manifest part reference.
 
@@ -13769,6 +14604,51 @@ export default {
       return handleStorageNodeApi(request, env);
     }
 
+    if ((path === '/favicon.svg' || path === '/icon.svg') && request.method === 'GET') {
+      const svg = [
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">',
+        '  <defs>',
+        '    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">',
+        '      <stop offset="0%" stop-color="#1A73E8"/>',
+        '      <stop offset="100%" stop-color="#0D47A1"/>',
+        '    </linearGradient>',
+        '  </defs>',
+        '  <rect width="64" height="64" rx="16" fill="url(#g)"/>',
+        '  <path d="M44.5 42H20.5a8.5 8.5 0 0 1-1.3-16.9A12 12 0 0 1 42 22.8a9.5 9.5 0 0 1 2.5 19.2Z" fill="#FFFFFF" fill-opacity="0.96"/>',
+        '  <path d="M27 33h10v3.5H27zm0-6h10v3.5H27z" fill="#1A73E8"/>',
+        '  <circle cx="43.5" cy="23.5" r="3" fill="#34A853"/>',
+        '</svg>'
+      ].join('');
+      return new Response(svg, {
+        headers: {
+          'Content-Type': 'image/svg+xml; charset=utf-8',
+          'Cache-Control': 'public, max-age=86400'
+        }
+      });
+    }
+
+    if (path === '/manifest.webmanifest' && request.method === 'GET') {
+      const manifest = {
+        name: 'R2 Cloud Drive',
+        short_name: 'R2 Drive',
+        description: 'Private Cloud Storage powered by Cloudflare Workers & R2',
+        start_url: '/',
+        display: 'standalone',
+        background_color: '#FFFFFF',
+        theme_color: '#1A73E8',
+        icons: [
+          { src: '/icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any maskable' },
+          { src: '/favicon.svg', sizes: 'any', type: 'image/svg+xml' }
+        ]
+      };
+      return new Response(JSON.stringify(manifest), {
+        headers: {
+          'Content-Type': 'application/manifest+json; charset=utf-8',
+          'Cache-Control': 'public, max-age=3600'
+        }
+      });
+    }
+
     if (!hasMetadataStore(env)) {
       return new Response(t(fallbackLang, 'backend.missingDb'), {
         status: 500,
@@ -14843,6 +15723,32 @@ export default {
       const info = await getVirtualItemInfo(env, R2, targetPath);
       if (!info) return jsonResponse({ ok: false, error: 'not found' }, 404);
       return jsonResponse({ ok: true, ...info });
+    }
+
+    if (path === '/api/special-list' && request.method === 'GET') {
+      const mode = url.searchParams.get('mode') === 'large' ? 'large' : 'recent';
+      const limitParam = parseInt(url.searchParams.get('limit') || '60', 10);
+      const limit = Number.isFinite(limitParam) ? Math.min(Math.max(limitParam, 1), 200) : 60;
+      const items = await listSpecialFiles(env, mode, limit);
+      return jsonResponse({ ok: true, mode, items });
+    }
+
+    if (path === '/api/starred' && request.method === 'GET') {
+      const items = await listStarredItems(env);
+      return jsonResponse({ ok: true, items });
+    }
+
+    if (path === '/api/starred' && request.method === 'POST') {
+      try {
+        const body = await request.json();
+        const targetPath = String(body?.path || '').trim();
+        const isDir = !!body?.isDir;
+        if (!targetPath) return jsonResponse({ ok: false, error: 'missing path' }, 400);
+        const result = await toggleStarredPath(env, targetPath, isDir, body?.starred);
+        return jsonResponse({ ok: true, ...result });
+      } catch (e) {
+        return jsonResponse({ ok: false, error: e?.message || 'failed to update starred' }, 400);
+      }
     }
 
     // Orphan file cleanup — scan & clean R2 objects not referenced by D1

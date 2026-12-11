@@ -55,6 +55,14 @@
 9. **純前端安全模式 Office 文件線上預覽（`.docx` / `.xlsx` / `.xls` / `.csv` / `.pptx`）**
    - **隱私零外洩設計**：所有文件均透過同源憑證抓取至瀏覽器記憶體內解析渲染，檔案內容不經過任何第三方線上檢視伺服器；依賴套件僅於預覽 Office 檔案時按需動態載入。
    - **分格式安全渲染**：`.docx` 以 `jszip` + `docx-preview` 渲染於嚴格禁止腳本執行的 `sandbox="allow-same-origin"` + CSP `default-src 'none'` 隔離框架；`.xlsx` / `.xls` / `.csv` 透過 `SheetJS` 解析並以純文字節點渲染多工作表分頁表格（單表上限 5,000 列防卡頓）；`.pptx` 以 `JSZip` + `DOMParser` 解析投影片文字與內嵌圖片（關閉預覽時自動釋放 `Blob` URL）；舊版二進位 `.doc` / `.ppt` 與超過 30 MB 檔案則優雅提示下載。
+10. **七項常用人性化功能與網站分頁圖示（Favicon / PWA）**
+    - **`.zip` 壓縮檔線上檢視與單檔解壓**：瀏覽器端以 `JSZip` 解析壓縮包目錄（上限 30 MB），支援單檔一鍵下載與純文字／圖片項目即時內嵌預覽。
+    - **最近檔案與大檔案排行**：新增 `GET /api/special-list?mode=recent|large` 與側邊欄快速存取分頁（`#specialListModal`），一鍵預覽或跳轉所在資料夾。
+    - **我的最愛（星號收藏）**：新增 `GET/POST /api/starred` 儲存於 D1 KV（無需改表），支援右鍵選單收藏／取消收藏與側邊欄「我的最愛」集中管理。
+    - **圖片 90° 旋轉與影音播放倍速**：預覽圖片新增左／右旋轉 90° 按鈕；影片與音訊新增 `1x / 1.25x / 1.5x / 2x` 倍速選擇並持久化至 `localStorage`。
+    - **批次重新命名**：選取 2 個以上項目時於選取列顯示批次改名鈕，支援「加上前綴／後綴」、「尋找並取代」與「序號遞增」三種模式及即時改名預覽。
+    - **程式編輯器行號／自動換行與工具列「新增筆記」**：編輯器左側新增同步捲動行號欄與自動換行切換鈕；工具列新增「新增筆記」可快速建立 `.md`／`.txt`／`.json` 並立即開啟編輯。
+    - **PWA 支援與專屬 SVG 網站小圖示**：公開提供 `/favicon.svg`、`/icon.svg`（Material 藍雲端硬碟識別圖示）與 `/manifest.webmanifest`，支援瀏覽器分頁識別及加入主畫面／桌面安裝。
 
 - **檢視改動差異**：[與原專案逐行對比（Compare）](https://github.com/marker1111014/R2-Cloud-Drive/compare/HandsomeMJZ:R2-Cloud-Drive:main...marker1111014:R2-Cloud-Drive:main) ｜ [完整 Commit 紀錄](https://github.com/marker1111014/R2-Cloud-Drive/commits/main)
 - **更新提醒說明**：頁尾仍保留原作者連結 `Github@HandsomeMJZ` 與原始授權文件；程式內之版本更新檢查網址（`version.json`）已切換為指向本 Fork 倉庫 `marker1111014/R2-Cloud-Drive`。
