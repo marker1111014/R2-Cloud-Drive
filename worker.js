@@ -1316,9 +1316,9 @@ function renderHTML(content, title = '', lang = DEFAULT_LANG) {
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#F97316">
 <title>${escapeHtml(pageTitle)}</title>
-<link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<link rel="apple-touch-icon" href="/icon.svg">
-<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2">
+<link rel="apple-touch-icon" href="/icon.svg?v=2">
+<link rel="manifest" href="/manifest.webmanifest?v=2">
 <link href="https://cdn.jsdelivr.net/npm/material-icons@1.13.12/iconfont/round.css" rel="stylesheet">
 <style>
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -14635,8 +14635,8 @@ export default {
         background_color: '#FFFFFF',
         theme_color: '#F97316',
         icons: [
-          { src: '/icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any maskable' },
-          { src: '/favicon.svg', sizes: 'any', type: 'image/svg+xml' }
+          { src: '/icon.svg?v=2', sizes: 'any', type: 'image/svg+xml', purpose: 'any maskable' },
+          { src: '/favicon.svg?v=2', sizes: 'any', type: 'image/svg+xml' }
         ]
       };
       return new Response(JSON.stringify(manifest), {
