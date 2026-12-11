@@ -1314,7 +1314,7 @@ function renderHTML(content, title = '', lang = DEFAULT_LANG) {
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#1A73E8">
+<meta name="theme-color" content="#F97316">
 <title>${escapeHtml(pageTitle)}</title>
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="apple-touch-icon" href="/icon.svg">
@@ -14609,14 +14609,12 @@ export default {
         '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">',
         '  <defs>',
         '    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">',
-        '      <stop offset="0%" stop-color="#1A73E8"/>',
-        '      <stop offset="100%" stop-color="#0D47A1"/>',
+        '      <stop offset="0%" stop-color="#FB923C"/>',
+        '      <stop offset="100%" stop-color="#EA580C"/>',
         '    </linearGradient>',
         '  </defs>',
         '  <rect width="64" height="64" rx="16" fill="url(#g)"/>',
-        '  <path d="M44.5 42H20.5a8.5 8.5 0 0 1-1.3-16.9A12 12 0 0 1 42 22.8a9.5 9.5 0 0 1 2.5 19.2Z" fill="#FFFFFF" fill-opacity="0.96"/>',
-        '  <path d="M27 33h10v3.5H27zm0-6h10v3.5H27z" fill="#1A73E8"/>',
-        '  <circle cx="43.5" cy="23.5" r="3" fill="#34A853"/>',
+        '  <path d="M44.5 42H20.5a8.5 8.5 0 0 1-1.3-16.9A12 12 0 0 1 42 22.8a9.5 9.5 0 0 1 2.5 19.2Z" fill="#FFFFFF"/>',
         '</svg>'
       ].join('');
       return new Response(svg, {
@@ -14635,7 +14633,7 @@ export default {
         start_url: '/',
         display: 'standalone',
         background_color: '#FFFFFF',
-        theme_color: '#1A73E8',
+        theme_color: '#F97316',
         icons: [
           { src: '/icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any maskable' },
           { src: '/favicon.svg', sizes: 'any', type: 'image/svg+xml' }
