@@ -42,7 +42,7 @@
    - **圖片與影片即時縮圖**：於主網盤、`/shared` 公開分享頁及 `/s/` 條件分享頁（單檔與資料夾檢視）的格狀卡片（`.file-card-icon.is-media`）與清單列（`.file-row-thumb.is-media`）直接顯示圖片（JPG/PNG/GIF/WebP/AVIF/BMP/ICO）與影片（MP4/WebM/OGG/MOV/M4V/MKV/AVI）縮圖，並為影片縮圖加上播放角標（`.media-video-badge`）。
    - **惰性載入與頻寬／安全保護**：透過 `IntersectionObserver`（`observeMediaThumbnails`）僅針對目前可見檢視與可視範圍載入縮圖；影片採離線 `<video preload="metadata">` 限制最多 2 個並發擷取單張關鍵影格至 `<canvas>` JPEG 快取並立即釋放連線與解碼器，支援格狀／清單切換共享快取；自動略過超過上限的大型影像、不透明／毀損媒體平滑回退原本圖示，且刻意排除 `.svg` 縮圖以維持 XSS 防護。
    - **免選取單鍵預覽**：為主網盤與 `/shared` 可預覽檔案卡片及清單列操作區新增「預覽」按鈕（`visibility`），不需先選中檔案也能單擊直接開啟預覽視窗。
-8. **全站人性化與操作效率全面升級（高／中／低優先級共 11 項）**
+8. **全站人性化與操作效率全面升級（高／中／低優先級共 11 項）**（[`c19bce1`](https://github.com/marker1111014/R2-Cloud-Drive/commit/c19bce1)）
    - **觸控單擊直達與行動體驗**：於觸控／手機端無已選取項目時單擊資料夾直接進入、單擊檔案直開預覽／下載（核取方塊仍獨立負責多選），並於資料夾卡片與清單列補上一鍵「開啟資料夾」（`folder_open`）按鈕。
    - **目錄即時篩選與跨目錄全碟搜尋**：工具列新增即時關鍵字搜尋（`#dirSearchInput`）與類型分類下拉（資料夾／圖片／影片／音訊／文件／壓縮檔），搭配空結果引導畫面與後端 `GET /api/search` 全碟關鍵字＋路徑跳轉／直接預覽視窗（`#searchModal`）。
    - **預覽體驗、圖片縮放與編輯安全網**：預覽視窗新增「上一個／下一個」導覽按鈕、進度計數（`N / M`）與鍵盤 `←`／`→` 切換；圖片支援縮放按鈕與雙擊放大還原；純文字編輯器追蹤未儲存變更（`codeDirty`），關閉或離開頁面時跳出確認提醒。
@@ -52,6 +52,9 @@
    - **局部無閃爍更新、資料夾 ZIP 下載與可復原垃圾桶**：日常操作改用局部 DOM 刷新保留已載入縮圖與捲動位置；資料夾與右鍵下載支援零依賴前端 UTF-8 CRC-32 即時打包 ZIP；主介面刪除改走可復原垃圾桶（`/api/trash*` 與側邊欄「垃圾桶」＋Snackbar 一鍵復原），同時受孤兒清理保護，僅於「徹底刪除／清空」時釋放 R2 與節點空間（保留直接永久刪除 API 契約）。
    - **直覺移動目錄、拖放歸檔與持久化剪貼簿狀態**：新增目標資料夾選擇視窗（`#moveModal`，支援目錄建立與移動／複製）、同視窗拖曳項目至資料夾卡片／麵包屑路徑直接搬移，以及工具列常駐剪貼簿狀態膠囊（`#clipboardPill`）。
    - **統一 `Escape` 關閉、快捷鍵、節點就地編輯、詳細資訊與內建離線工具**：統一 `Escape` 層疊關閉所有彈窗／右鍵選單／側邊欄並新增桌面端 `Ctrl/Cmd+A/C/X/V`、`F2`、`Delete` 快捷鍵；儲存節點支援就地編輯名稱、權重與啟停（金鑰留空自動保留原值）；新增 `GET /api/file-info` 詳細資訊彈窗（含分散式分片分佈）；內建零外部依賴 ISO-18004 純 JS 分享 QR Code 產生器與防 XSS 的 Markdown 渲染預覽切換，並將更新檢查來源對齊本 Fork 倉庫。
+9. **純前端安全模式 Office 文件線上預覽（`.docx` / `.xlsx` / `.xls` / `.csv` / `.pptx`）**
+   - **隱私零外洩設計**：所有文件均透過同源憑證抓取至瀏覽器記憶體內解析渲染，檔案內容不經過任何第三方線上檢視伺服器；依賴套件僅於預覽 Office 檔案時按需動態載入。
+   - **分格式安全渲染**：`.docx` 以 `jszip` + `docx-preview` 渲染於嚴格禁止腳本執行的 `sandbox="allow-same-origin"` + CSP `default-src 'none'` 隔離框架；`.xlsx` / `.xls` / `.csv` 透過 `SheetJS` 解析並以純文字節點渲染多工作表分頁表格（單表上限 5,000 列防卡頓）；`.pptx` 以 `JSZip` + `DOMParser` 解析投影片文字與內嵌圖片（關閉預覽時自動釋放 `Blob` URL）；舊版二進位 `.doc` / `.ppt` 與超過 30 MB 檔案則優雅提示下載。
 
 - **檢視改動差異**：[與原專案逐行對比（Compare）](https://github.com/marker1111014/R2-Cloud-Drive/compare/HandsomeMJZ:R2-Cloud-Drive:main...marker1111014:R2-Cloud-Drive:main) ｜ [完整 Commit 紀錄](https://github.com/marker1111014/R2-Cloud-Drive/commits/main)
 - **更新提醒說明**：頁尾仍保留原作者連結 `Github@HandsomeMJZ` 與原始授權文件；程式內之版本更新檢查網址（`version.json`）已切換為指向本 Fork 倉庫 `marker1111014/R2-Cloud-Drive`。

@@ -97,7 +97,7 @@ const PREVIEWABLE_EXTS = new Set([
   'jpg', 'jpeg', 'png', 'gif', 'webp', 'avif', 'svg', 'bmp', 'ico',
   'mp4', 'webm', 'ogg', 'avi', 'mov', 'm4v', 'mkv',
   'mp3', 'wav', 'flac', 'aac', 'm4a', 'opus',
-  'pdf', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx',
+  'pdf', 'doc', 'docx', 'xls', 'xlsx', 'csv', 'ppt', 'pptx',
   'txt', 'md', 'html', 'css', 'js', 'ts', 'py', 'java', 'c', 'cpp', 'h', 'hpp',
   'go', 'rs', 'rb', 'php', 'json', 'xml', 'yaml', 'yml', 'log', 'sh', 'bash',
   'sql', 'conf', 'ini', 'cfg', 'toml', 'env', 'gitignore', 'makefile', 'dockerfile',
@@ -620,7 +620,15 @@ const I18N_MESSAGES = {
     'nodes.weightLabel': '權重 (1-100)',
     'nodes.tokenKeepHint': '編輯節點時金鑰留空將保留原金鑰',
     'nodes.weightPrefix': '權重 {w}',
-    'nodes.editBtn': '編輯節點'
+    'nodes.editBtn': '編輯節點',
+    'preview.officeLoading': '正在於本機安全解析 Office 文件...',
+    'preview.officeLegacyDesc': '舊版二進位 .doc / .ppt 格式暫不支援瀏覽器本機解析，請下載或另存為 .docx / .pptx 後預覽。',
+    'preview.officeParseFail': '無法在瀏覽器中解析此文件（可能是加密檔案、格式損壞或依賴庫載入失敗），請下載後檢視。',
+    'preview.officeEmptySheet': '此工作表暫無資料',
+    'preview.officeEmptySlides': '未偵測到可顯示的投影片內容',
+    'preview.officeRowsTruncated': '僅顯示前 {shown} 列（共 {total} 列），完整內容請下載檢視',
+    'preview.officeSlideCounter': '共 {n} 頁投影片',
+    'preview.officeLocalBadge': '本機安全渲染 · 檔案不上傳第三方'
   },
   'zh-CN': {
     'common.siteTitle': 'R2 云盘',
@@ -1080,7 +1088,15 @@ const I18N_MESSAGES = {
     'nodes.weightLabel': '权重 (1-100)',
     'nodes.tokenKeepHint': '编辑节点时密钥留空将保留原密钥',
     'nodes.weightPrefix': '权重 {w}',
-    'nodes.editBtn': '编辑节点'
+    'nodes.editBtn': '编辑节点',
+    'preview.officeLoading': '正在于本地安全解析 Office 文档...',
+    'preview.officeLegacyDesc': '旧版二进制 .doc / .ppt 格式暂不支持浏览器本地解析，请下载或另存为 .docx / .pptx 后预览。',
+    'preview.officeParseFail': '无法在浏览器中解析此文档（可能是加密文件、格式损坏或依赖库加载失败），请下载后查看。',
+    'preview.officeEmptySheet': '此工作表暂无数据',
+    'preview.officeEmptySlides': '未检测到可显示的幻灯片内容',
+    'preview.officeRowsTruncated': '仅显示前 {shown} 行（共 {total} 行），完整内容请下载查看',
+    'preview.officeSlideCounter': '共 {n} 页幻灯片',
+    'preview.officeLocalBadge': '本地安全渲染 · 文件不上传第三方'
   }
 };
 
@@ -2348,6 +2364,28 @@ function renderHTML(content, title = '', lang = DEFAULT_LANG) {
     .sort-control-group .dir-type-select { max-width: 96px; }
   }
 
+  /* ── Client-Side Office Preview ── */
+  .office-viewer { width: 100%; height: 100%; display: flex; flex-direction: column; background: var(--surface); min-height: 0; }
+  .office-topbar { display: flex; align-items: center; gap: 10px; padding: 8px 14px; border-bottom: 1px solid var(--outline); background: var(--background); flex-wrap: wrap; flex-shrink: 0; }
+  .office-local-badge { font-size: 11px; font-weight: 600; color: var(--primary); background: var(--primary-light); padding: 3px 10px; border-radius: 999px; white-space: nowrap; }
+  .office-slide-counter { font-size: 12px; color: var(--on-surface-variant); font-weight: 500; }
+  .office-sheet-tabs { display: flex; align-items: center; gap: 6px; overflow-x: auto; flex: 1; min-width: 0; }
+  .office-sheet-tab { padding: 5px 12px; border: 1px solid var(--outline); border-radius: 999px; background: var(--surface); color: var(--on-surface); font-size: 12px; cursor: pointer; white-space: nowrap; transition: background .15s, border-color .15s; }
+  .office-sheet-tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .office-sheet-wrap { flex: 1; min-height: 0; overflow: auto; padding: 12px; background: var(--surface); }
+  .office-table { border-collapse: collapse; width: max-content; min-width: 100%; font-size: 13px; color: var(--on-surface); }
+  .office-table th, .office-table td { border: 1px solid var(--outline); padding: 6px 10px; text-align: left; max-width: 360px; word-break: break-word; }
+  .office-table th { background: var(--background); font-weight: 600; position: sticky; top: 0; z-index: 1; }
+  .office-table tr:nth-child(even) td { background: rgba(128,128,128,.04); }
+  .office-trunc-note { padding: 10px; font-size: 12px; color: var(--on-surface-variant); text-align: center; }
+  .office-docx-frame { flex: 1; min-height: 0; width: 100%; border: 0; background: #e8eaed; }
+  .office-slides-wrap { flex: 1; min-height: 0; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 16px; background: var(--background); align-items: center; }
+  .office-slide-card { width: min(860px, 100%); background: var(--surface); border: 1px solid var(--outline); border-radius: 14px; padding: 24px 28px; box-shadow: var(--shadow-1); position: relative; text-align: left; }
+  .office-slide-num { position: absolute; top: 12px; right: 16px; font-size: 11px; font-weight: 600; color: var(--on-surface-variant); background: var(--background); padding: 2px 8px; border-radius: 999px; }
+  .office-slide-title { font-size: 18px; font-weight: 600; margin-bottom: 10px; color: var(--on-surface); padding-right: 48px; }
+  .office-slide-text { font-size: 14px; line-height: 1.65; margin: 6px 0; color: var(--on-surface); }
+  .office-slide-img { display: block; max-width: 100%; max-height: 420px; margin: 12px auto 4px; border-radius: 8px; border: 1px solid var(--outline); object-fit: contain; }
+
   /* ── Version Update Badge ── */
   .version-info {
     display: inline-flex; align-items: center; gap: 6px;
@@ -3103,7 +3141,7 @@ function getPreviewType(name) {
   if (audioExts.includes(ext)) return 'audio';
   if (ext === 'pdf') return 'pdf';
   if (textExts.includes(ext)) return 'text';
-  if (['doc','docx','xls','xlsx','ppt','pptx'].includes(ext)) return 'office';
+  if (['doc','docx','xls','xlsx','csv','ppt','pptx'].includes(ext)) return 'office';
   return null;
 }
 
@@ -3133,9 +3171,19 @@ function navigatePreview(delta) {
   loadPreview(target.path, target.name);
 }
 
+let officeObjectUrls = [];
+function cleanupOfficePreviewResources() {
+  if (!officeObjectUrls.length) return;
+  for (const u of officeObjectUrls) {
+    try { URL.revokeObjectURL(u); } catch {}
+  }
+  officeObjectUrls = [];
+}
+
 function closePreview() {
   if (!confirmDiscardDirtyCode()) return;
   previewLoadSeq++;
+  cleanupOfficePreviewResources();
   codeDirty = false;
   codeOriginalText = '';
   previewImageZoomed = false;
@@ -3167,6 +3215,7 @@ function loadPreview(path, name) {
   var body = document.getElementById('previewBody');
   if (!body) return;
   var reqSeq = ++previewLoadSeq;
+  cleanupOfficePreviewResources();
   var type = getPreviewType(name);
   var url = downloadUrl(path, type === 'pdf');
   codeDirty = false;
@@ -3233,10 +3282,346 @@ function loadPreview(path, name) {
       });
 
   } else if (type === 'office') {
-    body.innerHTML = '<div class="preview-unavailable"><span class="material-icons-round">description</span><h3>' + escapeHtml(tr('preview.officeTitle')) + '</h3><p>' + escapeHtml(tr('preview.officeDesc')) + '</p><button class="fab" style="box-shadow:none;margin-top:8px" onclick="doPreviewDownload()"><span class="material-icons-round">download</span> ' + escapeHtml(tr('preview.downloadFile')) + '</button></div>';
+    loadOfficePreview(name, url, body, reqSeq);
 
   } else {
     body.innerHTML = '<div class="preview-unavailable"><span class="material-icons-round">insert_drive_file</span><h3>' + escapeHtml(tr('preview.unsupportedTitle')) + '</h3><p>' + escapeHtml(tr('preview.unsupportedDesc')) + '</p><button class="fab" style="box-shadow:none;margin-top:8px" onclick="doPreviewDownload()"><span class="material-icons-round">download</span> ' + escapeHtml(tr('preview.downloadFile')) + '</button></div>';
+  }
+}
+
+const previewScriptCache = new Map();
+function loadPreviewScript(urls) {
+  const list = Array.isArray(urls) ? urls : [urls];
+  const cacheKey = list[0];
+  if (previewScriptCache.has(cacheKey)) return previewScriptCache.get(cacheKey);
+  const promise = (async () => {
+    let lastErr = null;
+    for (const src of list) {
+      try {
+        await new Promise((resolve, reject) => {
+          const s = document.createElement('script');
+          s.src = src;
+          s.async = true;
+          s.onload = () => resolve();
+          s.onerror = () => { s.remove(); reject(new Error('script load failed: ' + src)); };
+          document.head.appendChild(s);
+        });
+        return;
+      } catch (err) {
+        lastErr = err;
+      }
+    }
+    previewScriptCache.delete(cacheKey);
+    throw lastErr || new Error('script load failed');
+  })();
+  previewScriptCache.set(cacheKey, promise);
+  return promise;
+}
+
+function renderOfficeFallback(body, title, desc) {
+  if (!body) return;
+  body.innerHTML = '<div class="preview-unavailable"><span class="material-icons-round">description</span><h3>' + escapeHtml(title) + '</h3><p>' + escapeHtml(desc) + '</p><button class="fab" style="box-shadow:none;margin-top:8px" onclick="doPreviewDownload()"><span class="material-icons-round">download</span> ' + escapeHtml(tr('preview.downloadFile')) + '</button></div>';
+}
+
+function renderOfficeSheetViewer(body, workbook) {
+  const names = Array.isArray(workbook?.SheetNames) ? workbook.SheetNames : [];
+  if (!names.length) {
+    renderOfficeFallback(body, tr('preview.officeTitle'), tr('preview.officeEmptySheet'));
+    return;
+  }
+  const viewer = document.createElement('div');
+  viewer.className = 'office-viewer';
+  const topbar = document.createElement('div');
+  topbar.className = 'office-topbar';
+  const badge = document.createElement('span');
+  badge.className = 'office-local-badge';
+  badge.textContent = tr('preview.officeLocalBadge');
+  const tabs = document.createElement('div');
+  tabs.className = 'office-sheet-tabs';
+  const wrap = document.createElement('div');
+  wrap.className = 'office-sheet-wrap';
+
+  const MAX_ROWS = 5000;
+  const renderSheet = (sheetName) => {
+    tabs.querySelectorAll('.office-sheet-tab').forEach(btn => btn.classList.toggle('active', btn.dataset.sheet === sheetName));
+    wrap.innerHTML = '';
+    const sheet = workbook.Sheets[sheetName];
+    const rows = window.XLSX.utils.sheet_to_json(sheet, { header: 1, raw: false, defval: '' });
+    if (!rows.length) {
+      wrap.innerHTML = '<div class="search-empty-hint">' + escapeHtml(tr('preview.officeEmptySheet')) + '</div>';
+      return;
+    }
+    const maxCols = rows.slice(0, MAX_ROWS).reduce((m, r) => Math.max(m, Array.isArray(r) ? r.length : 0), 0);
+    const table = document.createElement('table');
+    table.className = 'office-table';
+    const tbody = document.createElement('tbody');
+    const limit = Math.min(rows.length, MAX_ROWS);
+    for (let r = 0; r < limit; r++) {
+      const trEl = document.createElement('tr');
+      const rowData = Array.isArray(rows[r]) ? rows[r] : [];
+      for (let c = 0; c < maxCols; c++) {
+        const cell = document.createElement(r === 0 ? 'th' : 'td');
+        cell.textContent = rowData[c] !== undefined && rowData[c] !== null ? String(rowData[c]) : '';
+        trEl.appendChild(cell);
+      }
+      tbody.appendChild(trEl);
+    }
+    table.appendChild(tbody);
+    wrap.appendChild(table);
+    if (rows.length > MAX_ROWS) {
+      const note = document.createElement('div');
+      note.className = 'office-trunc-note';
+      note.textContent = tr('preview.officeRowsTruncated', { shown: MAX_ROWS, total: rows.length });
+      wrap.appendChild(note);
+    }
+  };
+
+  names.forEach((sName, idx) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'office-sheet-tab' + (idx === 0 ? ' active' : '');
+    btn.dataset.sheet = sName;
+    btn.textContent = sName;
+    btn.addEventListener('click', () => renderSheet(sName));
+    tabs.appendChild(btn);
+  });
+
+  topbar.append(badge, tabs);
+  viewer.append(topbar, wrap);
+  body.innerHTML = '';
+  body.appendChild(viewer);
+  renderSheet(names[0]);
+}
+
+function officeResolveZipPath(baseDir, target) {
+  const cleanTarget = String(target || '').replace(/^\\/+/, '');
+  if (!cleanTarget) return '';
+  if (cleanTarget.startsWith('ppt/')) return cleanTarget;
+  const parts = (baseDir ? baseDir.split('/') : []).concat(cleanTarget.split('/'));
+  const resolved = [];
+  for (const p of parts) {
+    if (!p || p === '.') continue;
+    if (p === '..') resolved.pop();
+    else resolved.push(p);
+  }
+  return resolved.join('/');
+}
+
+async function renderPptxSlidesViewer(body, buf, reqSeq) {
+  const zip = await window.JSZip.loadAsync(buf);
+  if (reqSeq !== previewLoadSeq) return;
+  const parser = new DOMParser();
+
+  // Resolve slide order via ppt/presentation.xml + _rels
+  let slidePaths = [];
+  const presFile = zip.file('ppt/presentation.xml');
+  const presRelsFile = zip.file('ppt/_rels/presentation.xml.rels');
+  if (presFile && presRelsFile) {
+    const presXml = parser.parseFromString(await presFile.async('text'), 'application/xml');
+    const relsXml = parser.parseFromString(await presRelsFile.async('text'), 'application/xml');
+    const relMap = new Map();
+    relsXml.querySelectorAll('Relationship').forEach(r => {
+      const id = r.getAttribute('Id');
+      const target = r.getAttribute('Target');
+      if (id && target) relMap.set(id, officeResolveZipPath('ppt', target));
+    });
+    const sldIds = presXml.getElementsByTagNameNS('*', 'sldId');
+    for (let i = 0; i < sldIds.length; i++) {
+      const rId = sldIds[i].getAttribute('r:id') || sldIds[i].getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'id');
+      if (rId && relMap.has(rId)) slidePaths.push(relMap.get(rId));
+    }
+  }
+  if (!slidePaths.length) {
+    slidePaths = Object.keys(zip.files)
+      .filter(k => /^ppt\\/slides\\/slide\\d+\\.xml$/i.test(k))
+      .sort((a, b) => (parseInt(a.match(/\\d+/)?.[0] || '0', 10)) - (parseInt(b.match(/\\d+/)?.[0] || '0', 10)));
+  }
+  if (!slidePaths.length) {
+    renderOfficeFallback(body, tr('preview.officeTitle'), tr('preview.officeEmptySlides'));
+    return;
+  }
+
+  const viewer = document.createElement('div');
+  viewer.className = 'office-viewer';
+  const topbar = document.createElement('div');
+  topbar.className = 'office-topbar';
+  const badge = document.createElement('span');
+  badge.className = 'office-local-badge';
+  badge.textContent = tr('preview.officeLocalBadge');
+  const counter = document.createElement('span');
+  counter.className = 'office-slide-counter';
+  counter.textContent = tr('preview.officeSlideCounter', { n: slidePaths.length });
+  topbar.append(badge, counter);
+
+  const slidesWrap = document.createElement('div');
+  slidesWrap.className = 'office-slides-wrap';
+
+  for (let idx = 0; idx < slidePaths.length; idx++) {
+    const sPath = slidePaths[idx];
+    const sFile = zip.file(sPath);
+    if (!sFile) continue;
+    const sXml = parser.parseFromString(await sFile.async('text'), 'application/xml');
+    if (reqSeq !== previewLoadSeq) return;
+
+    const card = document.createElement('div');
+    card.className = 'office-slide-card';
+    const numTag = document.createElement('div');
+    numTag.className = 'office-slide-num';
+    numTag.textContent = '#' + (idx + 1);
+    card.appendChild(numTag);
+
+    // Load slide relationships for embedded images
+    const slideName = sPath.split('/').pop();
+    const relsPath = 'ppt/slides/_rels/' + slideName + '.rels';
+    const relMap = new Map();
+    const relFile = zip.file(relsPath);
+    if (relFile) {
+      const rXml = parser.parseFromString(await relFile.async('text'), 'application/xml');
+      rXml.querySelectorAll('Relationship').forEach(r => {
+        const id = r.getAttribute('Id');
+        const target = r.getAttribute('Target');
+        if (id && target) relMap.set(id, officeResolveZipPath('ppt/slides', target));
+      });
+    }
+
+    // Extract text paragraphs cleanly
+    const paragraphs = sXml.getElementsByTagNameNS('*', 'p');
+    const seenTexts = new Set();
+    let pCount = 0;
+    for (let p = 0; p < paragraphs.length; p++) {
+      const runs = paragraphs[p].getElementsByTagNameNS('*', 't');
+      let line = '';
+      for (let t = 0; t < runs.length; t++) line += runs[t].textContent || '';
+      line = line.trim();
+      if (!line || seenTexts.has(line)) continue;
+      seenTexts.add(line);
+      const pEl = document.createElement(pCount === 0 ? 'h3' : 'p');
+      pEl.className = pCount === 0 ? 'office-slide-title' : 'office-slide-text';
+      pEl.textContent = line;
+      card.appendChild(pEl);
+      pCount++;
+    }
+
+    // Extract embedded images
+    const blips = sXml.getElementsByTagNameNS('*', 'blip');
+    const seenImgPaths = new Set();
+    for (let b = 0; b < blips.length; b++) {
+      const rId = blips[b].getAttribute('r:embed') || blips[b].getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'embed');
+      const mediaPath = rId ? relMap.get(rId) : '';
+      if (!mediaPath || seenImgPaths.has(mediaPath)) continue;
+      seenImgPaths.add(mediaPath);
+      const mediaFile = zip.file(mediaPath);
+      if (!mediaFile) continue;
+      const ext = (mediaPath.split('.').pop() || '').toLowerCase();
+      const mimeMap = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', webp: 'image/webp', bmp: 'image/bmp' };
+      const mime = mimeMap[ext];
+      if (!mime) continue;
+      const blob = new Blob([await mediaFile.async('uint8array')], { type: mime });
+      if (reqSeq !== previewLoadSeq) return;
+      const objUrl = URL.createObjectURL(blob);
+      officeObjectUrls.push(objUrl);
+      const img = document.createElement('img');
+      img.className = 'office-slide-img';
+      img.src = objUrl;
+      img.alt = '';
+      card.appendChild(img);
+    }
+
+    slidesWrap.appendChild(card);
+  }
+
+  viewer.append(topbar, slidesWrap);
+  body.innerHTML = '';
+  body.appendChild(viewer);
+}
+
+async function loadOfficePreview(name, url, body, reqSeq) {
+  const ext = (String(name || '').split('.').pop() || '').toLowerCase();
+  if (ext === 'doc' || ext === 'ppt') {
+    renderOfficeFallback(body, tr('preview.officeTitle'), tr('preview.officeLegacyDesc'));
+    return;
+  }
+
+  const OFFICE_PREVIEW_MAX = 30 * 1024 * 1024;
+  body.innerHTML = '<div class="preview-loading"><span class="material-icons-round" style="font-size:44px;opacity:.5;animation:spin 1s linear infinite">sync</span><p>' + escapeHtml(tr('preview.officeLoading')) + '</p></div>';
+
+  try {
+    const res = await fetch(url);
+    if (reqSeq !== previewLoadSeq) return;
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const declaredLen = Number(res.headers.get('Content-Length') || 0);
+    if (declaredLen > OFFICE_PREVIEW_MAX) {
+      renderOfficeFallback(body, tr('preview.officeTitle'), tr('preview.tooLarge'));
+      return;
+    }
+    const buf = await res.arrayBuffer();
+    if (reqSeq !== previewLoadSeq) return;
+    if (buf.byteLength > OFFICE_PREVIEW_MAX) {
+      renderOfficeFallback(body, tr('preview.officeTitle'), tr('preview.tooLarge'));
+      return;
+    }
+
+    if (ext === 'docx') {
+      await loadPreviewScript([
+        'https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js',
+        'https://unpkg.com/jszip@3.10.1/dist/jszip.min.js'
+      ]);
+      await loadPreviewScript([
+        'https://cdn.jsdelivr.net/npm/docx-preview@0.3.3/dist/docx-preview.min.js',
+        'https://unpkg.com/docx-preview@0.3.3/dist/docx-preview.min.js'
+      ]);
+      if (reqSeq !== previewLoadSeq) return;
+      const viewer = document.createElement('div');
+      viewer.className = 'office-viewer';
+      const topbar = document.createElement('div');
+      topbar.className = 'office-topbar';
+      const badge = document.createElement('span');
+      badge.className = 'office-local-badge';
+      badge.textContent = tr('preview.officeLocalBadge');
+      topbar.appendChild(badge);
+      const frame = document.createElement('iframe');
+      frame.className = 'office-docx-frame';
+      frame.setAttribute('sandbox', 'allow-same-origin');
+      frame.title = name;
+      viewer.append(topbar, frame);
+      body.innerHTML = '';
+      body.appendChild(viewer);
+
+      const frameDoc = frame.contentDocument || frame.contentWindow?.document;
+      if (!frameDoc) throw new Error('sandbox frame unavailable');
+      frameDoc.open();
+      frameDoc.write('<!DOCTYPE html><html><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src \\'none\\'; style-src \\'unsafe-inline\\'; img-src data: blob:; font-src data:;"><style>html,body{margin:0;padding:0;background:#e8eaed;}body{font-family:sans-serif;}</style></head><body></body></html>');
+      frameDoc.close();
+      await window.docx.renderAsync(buf, frameDoc.body, frameDoc.head, {
+        className: 'docx',
+        inWrapper: true,
+        ignoreWidth: false,
+        ignoreHeight: false
+      });
+    } else if (ext === 'xlsx' || ext === 'xls' || ext === 'csv') {
+      await loadPreviewScript([
+        'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js',
+        'https://unpkg.com/xlsx@0.18.5/dist/xlsx.full.min.js'
+      ]);
+      if (reqSeq !== previewLoadSeq) return;
+      const workbook = ext === 'csv'
+        ? window.XLSX.read(new TextDecoder('utf-8').decode(new Uint8Array(buf)), { type: 'string' })
+        : window.XLSX.read(new Uint8Array(buf), { type: 'array' });
+      renderOfficeSheetViewer(body, workbook);
+    } else if (ext === 'pptx') {
+      await loadPreviewScript([
+        'https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js',
+        'https://unpkg.com/jszip@3.10.1/dist/jszip.min.js'
+      ]);
+      if (reqSeq !== previewLoadSeq) return;
+      await renderPptxSlidesViewer(body, buf, reqSeq);
+    } else {
+      renderOfficeFallback(body, tr('preview.officeTitle'), tr('preview.officeDesc'));
+    }
+  } catch (err) {
+    if (reqSeq !== previewLoadSeq) return;
+    console.warn('[office preview error]', err?.message || err);
+    renderOfficeFallback(body, tr('preview.officeTitle'), tr('preview.officeParseFail'));
   }
 }
 
