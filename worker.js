@@ -1314,11 +1314,11 @@ function renderHTML(content, title = '', lang = DEFAULT_LANG) {
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#F97316">
+<meta name="theme-color" content="#FB8C00">
 <title>${escapeHtml(pageTitle)}</title>
-<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2">
-<link rel="apple-touch-icon" href="/icon.svg?v=2">
-<link rel="manifest" href="/manifest.webmanifest?v=2">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=3">
+<link rel="apple-touch-icon" href="/icon.svg?v=3">
+<link rel="manifest" href="/manifest.webmanifest?v=3">
 <link href="https://cdn.jsdelivr.net/npm/material-icons@1.13.12/iconfont/round.css" rel="stylesheet">
 <style>
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -14609,12 +14609,12 @@ export default {
         '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">',
         '  <defs>',
         '    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">',
-        '      <stop offset="0%" stop-color="#FB923C"/>',
-        '      <stop offset="100%" stop-color="#EA580C"/>',
+        '      <stop offset="0%" stop-color="#FFB74D"/>',
+        '      <stop offset="100%" stop-color="#FB8C00"/>',
         '    </linearGradient>',
         '  </defs>',
-        '  <rect width="64" height="64" rx="16" fill="url(#g)"/>',
-        '  <path d="M44.5 42H20.5a8.5 8.5 0 0 1-1.3-16.9A12 12 0 0 1 42 22.8a9.5 9.5 0 0 1 2.5 19.2Z" fill="#FFFFFF"/>',
+        '  <rect width="64" height="64" rx="19" fill="url(#g)"/>',
+        '  <path transform="translate(12.8 12.8) scale(1.6)" d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96z" fill="#FFFFFF"/>',
         '</svg>'
       ].join('');
       return new Response(svg, {
@@ -14633,10 +14633,10 @@ export default {
         start_url: '/',
         display: 'standalone',
         background_color: '#FFFFFF',
-        theme_color: '#F97316',
+        theme_color: '#FB8C00',
         icons: [
-          { src: '/icon.svg?v=2', sizes: 'any', type: 'image/svg+xml', purpose: 'any maskable' },
-          { src: '/favicon.svg?v=2', sizes: 'any', type: 'image/svg+xml' }
+          { src: '/icon.svg?v=3', sizes: 'any', type: 'image/svg+xml', purpose: 'any maskable' },
+          { src: '/favicon.svg?v=3', sizes: 'any', type: 'image/svg+xml' }
         ]
       };
       return new Response(JSON.stringify(manifest), {
