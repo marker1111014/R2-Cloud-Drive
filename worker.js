@@ -3805,7 +3805,7 @@ async function loadZipPreview(name, url, body, reqSeq) {
                   const blob = await entry.async('blob');
                   const blobUrl = URL.createObjectURL(blob);
                   officeObjectUrls.push(blobUrl);
-                  previewPane.innerHTML = '<div class="zip-entry-preview-bar"><strong>' + escapeHtml(baseName) + '</strong></div><img src="' + blobUrl + '" alt="' + escapeAttr(baseName) + '" style="max-width:100%;max-height:280px;object-fit:contain;display:block;margin:8px auto">';
+                  previewPane.innerHTML = '<div class="zip-entry-preview-bar"><strong>' + escapeHtml(baseName) + '</strong></div><img src="' + blobUrl + '" alt="' + escapeHtml(baseName) + '" style="max-width:100%;max-height:280px;object-fit:contain;display:block;margin:8px auto">';
                 } else {
                   const text = await entry.async('string');
                   const pre = document.createElement('pre');
@@ -6518,9 +6518,9 @@ async function openSpecialListModal(mode = 'recent') {
     }
     body.innerHTML = items.map(item => {
       const isDir = item.kind === 'folder' || item.isDir;
-      const safePath = escapeAttr(item.path || '');
-      const safeName = escapeAttr(item.name || '');
-      const safeParent = escapeAttr(item.parent || '');
+      const safePath = escapeHtml(item.path || '');
+      const safeName = escapeHtml(item.name || '');
+      const safeParent = escapeHtml(item.parent || '');
       const parentText = item.parent ? '/' + item.parent : '/';
       const sizeText = isDir ? tr('drive.folderKind') : formatSize(Number(item.size || 0));
       const dateText = item.uploaded ? String(item.uploaded).slice(0, 10) : '';
@@ -6534,9 +6534,9 @@ async function openSpecialListModal(mode = 'recent') {
         + '</div>'
         + '<div class="special-list-actions">'
         + (mode === 'starred'
-            ? '<button type="button" class="icon-btn special-unstar-btn" data-path="' + safePath + '" title="' + escapeAttr(tr('specialList.unstar')) + '"><span class="material-icons-round" style="color:#F9AB00">star</span></button>'
+            ? '<button type="button" class="icon-btn special-unstar-btn" data-path="' + safePath + '" title="' + escapeHtml(tr('specialList.unstar')) + '"><span class="material-icons-round" style="color:#F9AB00">star</span></button>'
             : '')
-        + '<button type="button" class="icon-btn special-jump-btn" data-parent="' + safeParent + '" title="' + escapeAttr(tr('specialList.openFolder')) + '"><span class="material-icons-round">folder_open</span></button>'
+        + '<button type="button" class="icon-btn special-jump-btn" data-parent="' + safeParent + '" title="' + escapeHtml(tr('specialList.openFolder')) + '"><span class="material-icons-round">folder_open</span></button>'
         + '</div>'
         + '</div>';
     }).join('');
