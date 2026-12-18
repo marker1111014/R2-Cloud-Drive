@@ -645,6 +645,7 @@ const I18N_MESSAGES = {
     'newFile.createBtn': '建立並編輯',
     'newFile.created': '檔案已建立',
     'newFile.createFailed': '建立檔案失敗',
+    'newFile.alreadyExists': '同名檔案已存在',
     'batchRename.btnTitle': '批次重新命名',
     'batchRename.title': '批次重新命名',
     'batchRename.modeLabel': '命名模式',
@@ -1163,6 +1164,7 @@ const I18N_MESSAGES = {
     'newFile.createBtn': '创建并编辑',
     'newFile.created': '文件已创建',
     'newFile.createFailed': '创建文件失败',
+    'newFile.alreadyExists': '同名文件已存在',
     'batchRename.btnTitle': '批量重命名',
     'batchRename.title': '批量重命名',
     'batchRename.modeLabel': '命名模式',
@@ -2503,7 +2505,7 @@ function renderHTML(content, title = '', lang = DEFAULT_LANG) {
   .zip-entry-preview-bar { font-size: 12px; margin-bottom: 6px; color: var(--on-surface-variant); }
   .zip-entry-text { font-family: monospace; font-size: 12px; white-space: pre-wrap; word-break: break-word; margin: 0; }
   .code-surface { display: flex !important; align-items: stretch; }
-  .code-gutter { width: 46px; flex-shrink: 0; margin: 0; padding: 14px 8px 14px 6px; text-align: right; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 13px; line-height: 1.55; color: var(--on-surface-variant); background: rgba(128,128,128,.06); border-right: 1px solid var(--outline); user-select: none; overflow: hidden; }
+  .code-gutter { position: static !important; inset: auto !important; width: 46px !important; height: auto !important; flex-shrink: 0; margin: 0; padding: 16px 8px 16px 6px !important; text-align: right; font: 14px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace !important; color: var(--on-surface-variant) !important; background: rgba(128,128,128,.06) !important; border-right: 1px solid var(--outline); user-select: none; overflow: hidden !important; }
   .code-pane { position: relative; flex: 1; min-width: 0; overflow: hidden; }
   .code-pane #codeHighlight, .code-pane #codeTextarea { position: absolute; inset: 0; width: 100%; height: 100%; }
   .code-surface.wrap-enabled .code-pane #codeHighlight,
@@ -3734,7 +3736,10 @@ async function loadZipPreview(name, url, body, reqSeq) {
       renderOfficeFallback(body, tr('preview.zipTitle'), tr('preview.zipTooLarge'));
       return;
     }
-    await ensurePreviewVendorLib('jszip');
+    await loadPreviewScript([
+      'https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js',
+      'https://unpkg.com/jszip@3.10.1/dist/jszip.min.js'
+    ]);
     if (reqSeq !== previewLoadSeq) return;
     const res = await fetch(url);
     if (!res.ok) throw new Error('HTTP ' + res.status);
@@ -3780,7 +3785,7 @@ async function loadZipPreview(name, url, body, reqSeq) {
         const sizeEl = document.createElement('span');
         sizeEl.className = 'zip-entry-size';
         const rawSize = entry._data && typeof entry._data.uncompressedSize === 'number' ? entry._data.uncompressedSize : 0;
-        sizeEl.textContent = entry.dir ? '' : formatBytes(rawSize);
+        sizeEl.textContent = entry.dir ? '' : formatSize(rawSize);
         row.append(icon, nameEl, sizeEl);
 
         if (!entry.dir) {
@@ -3799,7 +3804,7 @@ async function loadZipPreview(name, url, body, reqSeq) {
                 if (subType === 'image') {
                   const blob = await entry.async('blob');
                   const blobUrl = URL.createObjectURL(blob);
-                  previewObjectUrls.push(blobUrl);
+                  officeObjectUrls.push(blobUrl);
                   previewPane.innerHTML = '<div class="zip-entry-preview-bar"><strong>' + escapeHtml(baseName) + '</strong></div><img src="' + blobUrl + '" alt="' + escapeAttr(baseName) + '" style="max-width:100%;max-height:280px;object-fit:contain;display:block;margin:8px auto">';
                 } else {
                   const text = await entry.async('string');
@@ -3824,7 +3829,7 @@ async function loadZipPreview(name, url, body, reqSeq) {
             try {
               const blob = await entry.async('blob');
               const blobUrl = URL.createObjectURL(blob);
-              previewObjectUrls.push(blobUrl);
+              officeObjectUrls.push(blobUrl);
               const a = document.createElement('a');
               a.href = blobUrl;
               a.download = baseName;
@@ -5767,8 +5772,7 @@ function ctxInfo() {
 }
 function ctxStar() {
   if (!ctxTarget) return;
-  const row = getRowByName(ctxTarget);
-  const isDir = row?.dataset?.isdir === '1';
+  const isDir = isFolderItemName(ctxTarget);
   toggleStarPath(selectedPathFromName(ctxTarget), isDir);
 }
 
@@ -6350,7 +6354,7 @@ async function createNewTextFile() {
   const initialContent = name.toLowerCase().endsWith('.json') ? '{\\n}\\n' : (name.toLowerCase().endsWith('.md') ? '# ' + name.replace(/\\.md$/i, '') + '\\n\\n' : '');
   createNewFilePending = true;
   try {
-    const res = await fetch('/api/text-file?path=' + encodeURIComponent(targetPath), {
+    const res = await fetch('/api/text-file?path=' + encodeURIComponent(targetPath) + '&create=1', {
       method: 'PUT',
       headers: Object.assign({ 'Content-Type': 'text/plain;charset=UTF-8' }, CSRF_HEADER),
       body: initialContent
@@ -6379,8 +6383,7 @@ function openBatchRenameModal() {
     return;
   }
   batchRenameItems = names.map(name => {
-    const row = getRowByName(name);
-    const isDir = row?.dataset?.isdir === '1';
+    const isDir = isFolderItemName(name);
     return { name, isDir, path: selectedPathFromName(name) };
   });
   document.getElementById('batchRenameModal')?.classList.add('open');
@@ -6517,8 +6520,9 @@ async function openSpecialListModal(mode = 'recent') {
       const isDir = item.kind === 'folder' || item.isDir;
       const safePath = escapeAttr(item.path || '');
       const safeName = escapeAttr(item.name || '');
+      const safeParent = escapeAttr(item.parent || '');
       const parentText = item.parent ? '/' + item.parent : '/';
-      const sizeText = isDir ? tr('drive.folderKind') : formatBytes(Number(item.size || 0));
+      const sizeText = isDir ? tr('drive.folderKind') : formatSize(Number(item.size || 0));
       const dateText = item.uploaded ? String(item.uploaded).slice(0, 10) : '';
       const iconName = isDir ? 'folder' : 'insert_drive_file';
       const iconColor = isDir ? 'color:#F9AB00' : 'color:var(--primary)';
@@ -6530,9 +6534,9 @@ async function openSpecialListModal(mode = 'recent') {
         + '</div>'
         + '<div class="special-list-actions">'
         + (mode === 'starred'
-            ? '<button type="button" class="icon-btn" title="' + escapeAttr(tr('specialList.unstar')) + '" onclick="event.stopPropagation();unstarFromModal(\\'' + safePath.replace(/\\x27/g, '\\\\\\x27') + '\\')"><span class="material-icons-round" style="color:#F9AB00">star</span></button>'
+            ? '<button type="button" class="icon-btn special-unstar-btn" data-path="' + safePath + '" title="' + escapeAttr(tr('specialList.unstar')) + '"><span class="material-icons-round" style="color:#F9AB00">star</span></button>'
             : '')
-        + '<button type="button" class="icon-btn" title="' + escapeAttr(tr('specialList.openFolder')) + '" onclick="event.stopPropagation();jumpToFolder(\\'' + escapeAttr(item.parent || '').replace(/\\x27/g, '\\\\\\x27') + '\\')"><span class="material-icons-round">folder_open</span></button>'
+        + '<button type="button" class="icon-btn special-jump-btn" data-parent="' + safeParent + '" title="' + escapeAttr(tr('specialList.openFolder')) + '"><span class="material-icons-round">folder_open</span></button>'
         + '</div>'
         + '</div>';
     }).join('');
@@ -6547,6 +6551,18 @@ async function openSpecialListModal(mode = 'recent') {
         } else {
           openPreview(p, n);
         }
+      });
+    });
+    body.querySelectorAll('.special-unstar-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        unstarFromModal(btn.dataset.path || '');
+      });
+    });
+    body.querySelectorAll('.special-jump-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        jumpToFolder(btn.dataset.parent || '');
       });
     });
   } catch (err) {
@@ -13389,8 +13405,29 @@ async function getVirtualItemInfo(env, R2, targetPath) {
 
 const STARRED_KV_KEY = 'r2drive:starred';
 
+async function listAllFileEntriesFast(env) {
+  if (env.DB) {
+    await ensureD1KvSchema(env.DB);
+    const now = Date.now();
+    const { results } = await env.DB.prepare(
+      `SELECT "value" FROM ${D1_KV_TABLE} WHERE "key" >= ? AND "key" < ? AND ("expires_at" IS NULL OR "expires_at" > ?)`
+    ).bind(FS_FILE_PREFIX, prefixUpperBound(FS_FILE_PREFIX), now).all();
+    const out = [];
+    for (const row of results || []) {
+      try {
+        const entry = JSON.parse(row.value);
+        if (entry?.type === 'file' && entry.storageKey && entry.path) {
+          out.push({ ...entry, path: normalizeVirtualPath(entry.path), name: entry.name || virtualPathName(entry.path) });
+        }
+      } catch { /* ignore */ }
+    }
+    return out;
+  }
+  return listAllFileEntries(env, '');
+}
+
 async function listSpecialFiles(env, mode = 'recent', limit = 60) {
-  const entries = await listAllFileEntries(env, '');
+  const entries = await listAllFileEntriesFast(env);
   const normalized = entries.map(entry => {
     const p = normalizeVirtualPath(entry.path);
     const name = entry.name || virtualPathName(p);
@@ -14213,11 +14250,32 @@ function isEditableTextFile(path = '') {
 async function textFileResponse(request, env, R2, path, lang = DEFAULT_LANG) {
   const clean = assertVirtualPath(path);
   if (!isEditableTextFile(clean)) return jsonResponse({ ok: false, error: 'not an editable text file' }, 400);
+  const maxTextBytes = 2 * 1024 * 1024;
+  const urlObj = new URL(request.url);
+  const isCreate = request.method === 'PUT' && urlObj.searchParams.get('create') === '1';
   const entry = await getFileEntry(env, clean);
-  if (!entry) return jsonResponse({ ok: false, error: 'file not found' }, 404);
+  if (!entry) {
+    if (!isCreate) return jsonResponse({ ok: false, error: 'file not found' }, 404);
+    const declaredLen = Number(request.headers.get('Content-Length') || 0);
+    if (declaredLen > maxTextBytes) return jsonResponse({ ok: false, error: 'text file too large (max 2MB)' }, 413);
+    const text = await request.text();
+    const bytes = new TextEncoder().encode(text);
+    if (bytes.byteLength > maxTextBytes) return jsonResponse({ ok: false, error: 'text file too large (max 2MB)' }, 413);
+    const mime = getMimeType(clean);
+    const contentType = mime === 'application/octet-stream' ? 'text/plain;charset=UTF-8' : mime;
+    const storageKey = await createStorageKeyForPath(env, R2, clean, 'file');
+    const object = await R2.put(storageKey, bytes, { httpMetadata: { contentType } });
+    await replaceFileEntry(env, R2, fileEntryFromR2Meta(clean, storageKey, object, {
+      contentType,
+      storageType: 'r2'
+    }));
+    return jsonResponse({ ok: true, size: bytes.byteLength, etag: object?.etag || '' });
+  }
+  if (isCreate) {
+    return jsonResponse({ ok: false, error: t(lang, 'newFile.alreadyExists') }, 409);
+  }
   const meta = await R2.head(entry.storageKey);
   if (!meta) return jsonResponse({ ok: false, error: 'storage object not found' }, 404);
-  const maxTextBytes = 2 * 1024 * 1024;
   if (request.method === 'GET') {
     const actualSize = manifestSizeFromMetadata(meta) ?? Number(entry.size || meta.size || 0);
     if (actualSize > maxTextBytes) {
@@ -15724,11 +15782,15 @@ export default {
     }
 
     if (path === '/api/special-list' && request.method === 'GET') {
-      const mode = url.searchParams.get('mode') === 'large' ? 'large' : 'recent';
-      const limitParam = parseInt(url.searchParams.get('limit') || '60', 10);
-      const limit = Number.isFinite(limitParam) ? Math.min(Math.max(limitParam, 1), 200) : 60;
-      const items = await listSpecialFiles(env, mode, limit);
-      return jsonResponse({ ok: true, mode, items });
+      try {
+        const mode = url.searchParams.get('mode') === 'large' ? 'large' : 'recent';
+        const limitParam = parseInt(url.searchParams.get('limit') || '60', 10);
+        const limit = Number.isFinite(limitParam) ? Math.min(Math.max(limitParam, 1), 200) : 60;
+        const items = await listSpecialFiles(env, mode, limit);
+        return jsonResponse({ ok: true, mode, items });
+      } catch (e) {
+        return jsonResponse({ ok: false, error: e?.message || 'failed to list files' }, 500);
+      }
     }
 
     if (path === '/api/starred' && request.method === 'GET') {
